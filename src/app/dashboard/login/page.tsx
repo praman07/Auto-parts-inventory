@@ -49,27 +49,27 @@ export default function AdminLogin() {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl relative z-10"
+                className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl relative z-10"
             >
                 <div className="text-center mb-8">
-                    <div className="w-16 h-16 bg-zinc-950 rounded-2xl mx-auto flex items-center justify-center border border-white/5 mb-6 shadow-xl">
+                    <div className="w-16 h-16 bg-zinc-50 dark:bg-zinc-950 rounded-2xl mx-auto flex items-center justify-center border border-zinc-200 dark:border-white/5 mb-6 shadow-xl">
                         <Shield className="w-8 h-8 text-orange-500" />
                     </div>
-                    <h1 className="text-3xl font-black text-white italic tracking-tight mb-2">Restricted Area</h1>
+                    <h1 className="text-3xl font-black text-zinc-900 dark:text-white italic tracking-tight mb-2">Restricted Area</h1>
                     <p className="text-sm font-bold text-zinc-500 uppercase tracking-widest">Admin Authorization Required</p>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-6">
                     <div className="space-y-2 relative">
-                        <label className="text-xs font-black uppercase tracking-widest text-zinc-400 ml-1">Master Password</label>
+                        <label className="text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400 ml-1">Master Password</label>
                         <div className="relative">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 dark:text-zinc-500" />
                             <Input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Enter your key..."
-                                className="h-16 pl-12 pr-6 rounded-2xl bg-zinc-950 border-white/5 text-white font-bold placeholder:text-zinc-600 focus:border-orange-500/50 transition-all font-mono tracking-widest text-lg"
+                                className="h-16 pl-12 pr-6 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-white/5 text-zinc-900 dark:text-white font-bold placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-orange-500/50 transition-all font-mono tracking-widest text-lg"
                                 autoFocus
                             />
                         </div>

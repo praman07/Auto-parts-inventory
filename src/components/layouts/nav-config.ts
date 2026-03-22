@@ -44,7 +44,7 @@ export const navItems = [
     },
     {
         title: "Sales History",
-        href: "/dashboard/sales",
+        href: "/dashboard/orders",
         icon: ShoppingCart,
     },
     {

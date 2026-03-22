@@ -31,22 +31,22 @@ export default function DashboardLayout({
         }
     }, [pathname, router]);
 
-    if (isAuthenticated === null) return <div className="min-h-screen bg-zinc-950" />;
+    if (isAuthenticated === null) return <div className="min-h-screen bg-background" />;
 
     if (pathname === '/dashboard/login') {
-        return <div className="bg-zinc-950 min-h-screen">{children}</div>;
+        return <div className="bg-background min-h-screen">{children}</div>;
     }
 
     if (!isAuthenticated) return null;
 
     return (
-        <div className="flex h-screen overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950">
+        <div className="flex h-screen overflow-hidden bg-background dark:bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
             {/* Sidebar - Desktop */}
             <Sidebar className="hidden md:flex flex-shrink-0" />
 
             {/* Mobile Sidebar (Drawer) */}
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                <SheetContent side="left" className="p-0 w-52 bg-zinc-950 border-white/[0.06]">
+                <SheetContent side="left" className="p-0 w-52 bg-background dark:bg-zinc-950 border-border dark:border-white/[0.06]">
                     <Sidebar className="flex w-full h-full" />
                 </SheetContent>
             </Sheet>

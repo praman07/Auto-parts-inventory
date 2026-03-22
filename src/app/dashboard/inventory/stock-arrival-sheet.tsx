@@ -285,21 +285,21 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
 
     return (
         <div className="fixed inset-0 z-50 flex justify-end">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
+            <div className="absolute inset-0 bg-white dark:bg-black/60 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
 
-            <div className="relative w-full bg-zinc-950 border-l border-white/[0.08] flex flex-col animate-in slide-in-from-right duration-200 text-white">
+            <div className="relative w-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-white/[0.08] flex flex-col animate-in slide-in-from-right duration-200 text-zinc-900 dark:text-white">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/[0.06]">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
                             <Plus className="w-4 h-4" />
                         </div>
                         <div>
-                            <h2 className="text-[15px] font-bold text-white">Stock Arrival</h2>
-                            <p className="text-[11px] text-white/30">Update quantities for existing parts</p>
+                            <h2 className="text-[15px] font-bold text-zinc-900 dark:text-white">Stock Arrival</h2>
+                            <p className="text-[11px] text-zinc-500 dark:text-white/30">Update quantities for existing parts</p>
                         </div>
                     </div>
-                    <button onClick={() => onOpenChange(false)} className="p-1.5 text-white/25 hover:text-white/50 hover:bg-white/[0.04] rounded-lg transition-colors">
+                    <button onClick={() => onOpenChange(false)} className="p-1.5 text-zinc-400 dark:text-white/25 hover:text-zinc-600 dark:text-white/50 hover:bg-zinc-50 dark:bg-white/[0.04] rounded-lg transition-colors">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -308,18 +308,18 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                     <div className="p-6 space-y-6">
 
                         {/* PO Selection (Optional) */}
-                        <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] space-y-3">
+                        <div className="p-4 rounded-xl bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] space-y-3">
                             <div className="flex items-center gap-2 mb-1">
                                 <Clipboard className="w-4 h-4 text-emerald-400" />
-                                <h3 className="text-xs font-bold text-white/70">Receive Purchase Order</h3>
+                                <h3 className="text-xs font-bold text-zinc-600 dark:text-white/70">Receive Purchase Order</h3>
                             </div>
                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                                 {/* Supplier Select */}
                                 <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-                                    <SelectTrigger className="flex-1 h-9 bg-white/[0.04] border-white/[0.08] text-xs">
+                                    <SelectTrigger className="flex-1 h-9 bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] text-xs">
                                         <SelectValue placeholder="Select Supplier" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-zinc-950 border-white/10 text-white">
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white">
                                         <SelectItem value="none">Manual Entry (No Supplier)</SelectItem>
                                         {suppliers.map(s => (
                                             <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
@@ -333,10 +333,10 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                     onValueChange={setSelectedOrder}
                                     disabled={selectedSupplier === "none"}
                                 >
-                                    <SelectTrigger className="flex-1 h-9 bg-white/[0.04] border-white/[0.08] text-xs disabled:opacity-50 [&_.order-delete-btn]:hidden">
+                                    <SelectTrigger className="flex-1 h-9 bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] text-xs disabled:opacity-50 [&_.order-delete-btn]:hidden">
                                         <SelectValue placeholder={loadingOrders ? "Loading..." : "Select Order"} />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-zinc-950 border-white/10 text-white">
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white">
                                         <SelectItem value="none">No Order Selected</SelectItem>
                                         {pendingOrders.map(o => {
                                             const date = new Date(o.created_at)
@@ -374,43 +374,43 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                             )}
                         </div>
 
-                        <div className="w-full h-px bg-white/[0.06]" />
+                        <div className="w-full h-px bg-zinc-50 dark:bg-white/[0.06]" />
 
                         {/* 🔍 Searchbox */}
                         <div className="relative group">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-emerald-400 transition-colors" />
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 dark:text-white/20 group-focus-within:text-emerald-400 transition-colors" />
                             <input
                                 ref={searchRef}
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search part by name or SKU..."
-                                className="w-full h-12 pl-11 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 transition-all font-medium"
+                                className="w-full h-12 pl-11 pr-4 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 transition-all font-medium"
                             />
 
                             {search.length > 0 && (
-                                <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-900 border border-white/[0.1] rounded-xl shadow-2xl z-20 overflow-hidden">
+                                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-2xl z-20 overflow-hidden">
                                     <div className="max-h-60 overflow-y-auto">
                                         {filtered.length > 0 ? (
                                             filtered.map(p => (
                                                 <button
                                                     key={p.id}
                                                     onClick={() => addItem(p)}
-                                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/[0.05] transition-colors group"
+                                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-50 dark:bg-white/[0.05] transition-colors group"
                                                 >
                                                     <div className="text-left">
-                                                        <p className="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">{p.name}</p>
-                                                        <p className="text-[10px] text-white/30 font-mono">{p.sku || "NO SKU"}</p>
+                                                        <p className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors">{p.name}</p>
+                                                        <p className="text-[10px] text-zinc-500 dark:text-white/30 font-mono">{p.sku || "NO SKU"}</p>
                                                     </div>
                                                     <div className="text-right">
-                                                        <p className="text-[10px] font-bold text-white/40 uppercase">Stock</p>
-                                                        <p className="text-xs font-bold text-white/60 tabular-nums">{p.stock_quantity}</p>
+                                                        <p className="text-[10px] font-bold text-zinc-500 dark:text-white/40 uppercase">Stock</p>
+                                                        <p className="text-xs font-bold text-zinc-600 dark:text-white/60 tabular-nums">{p.stock_quantity}</p>
                                                     </div>
                                                 </button>
                                             ))
                                         ) : (
                                             <div className="p-4 text-center">
-                                                <p className="text-xs text-white/20">No matching parts found</p>
+                                                <p className="text-xs text-zinc-500 dark:text-white/20">No matching parts found</p>
                                             </div>
                                         )}
                                     </div>
@@ -421,30 +421,30 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                         {/* 📋 Selected Items */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-[11px] font-bold uppercase tracking-wider text-white/30">Arrived Stock List</h3>
-                                <span className="text-[10px] font-medium text-white/20">{selectedItems.length} items</span>
+                                <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-white/30">Arrived Stock List</h3>
+                                <span className="text-[10px] font-medium text-zinc-500 dark:text-white/20">{selectedItems.length} items</span>
                             </div>
 
-                            <div className="flex items-center justify-between text-[10px] text-white/30 px-2 pb-1">
+                            <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-white/30 px-2 pb-1">
                                 <span>Item</span>
                                 <span className="mr-12">Qty Received</span>
                             </div>
 
                             {selectedItems.length === 0 ? (
-                                <div className="py-12 flex flex-col items-center justify-center text-white/10 border-2 border-dashed border-white/[0.03] rounded-2xl">
+                                <div className="py-12 flex flex-col items-center justify-center text-zinc-500 dark:text-white/10 border-2 border-dashed border-zinc-200 dark:border-white/[0.03] rounded-2xl">
                                     <Package className="w-10 h-10 mb-2" strokeWidth={1} />
                                     <p className="text-xs">Search and add parts to update stock</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
                                     {selectedItems.map(item => (
-                                        <div key={item.id} className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-4 flex items-center gap-4 group animate-in slide-in-from-left-2 duration-200">
+                                        <div key={item.id} className="bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-2xl p-4 flex items-center gap-4 group animate-in slide-in-from-left-2 duration-200">
                                             <div className="flex-1">
-                                                <p className="text-xs font-bold text-white/90">{item.name}</p>
+                                                <p className="text-xs font-bold text-zinc-900 dark:text-white/90">{item.name}</p>
                                                 <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className="text-[10px] font-mono text-white/30">{item.sku || "No SKU"}</span>
-                                                    <span className="text-white/10 text-[8px]">•</span>
-                                                    <span className="text-[10px] font-bold text-white/30">Current: {item.current}</span>
+                                                    <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{item.sku || "No SKU"}</span>
+                                                    <span className="text-zinc-500 dark:text-white/10 text-[8px]">•</span>
+                                                    <span className="text-[10px] font-bold text-zinc-500 dark:text-white/30">Current: {item.current}</span>
                                                     {item.cost > 0 && <span className="text-[10px] font-mono text-emerald-400/50">Cost: ₹{item.cost}</span>}
                                                 </div>
                                             </div>
@@ -456,12 +456,12 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                                         value={item.arrived}
                                                         onChange={(e) => updateArrived(item.id, e.target.value)}
                                                         placeholder="+ 0"
-                                                        className="w-full h-10 px-3 bg-white/[0.04] border border-white/[0.1] rounded-lg text-white font-bold text-sm placeholder:text-white/10 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 text-center tabular-nums"
+                                                        className="w-full h-10 px-3 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.1] rounded-lg text-zinc-900 dark:text-white font-bold text-sm placeholder:text-zinc-500 dark:text-white/10 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 text-center tabular-nums"
                                                     />
                                                 </div>
                                                 <button
                                                     onClick={() => removeItem(item.id)}
-                                                    className="p-2 text-white/20 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                    className="p-2 text-zinc-500 dark:text-white/20 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -475,10 +475,10 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-white/[0.06] flex gap-3">
+                <div className="p-6 border-t border-zinc-200 dark:border-white/[0.06] flex gap-3">
                     <button
                         onClick={() => onOpenChange(false)}
-                        className="flex-1 h-12 text-[13px] font-bold text-white/40 hover:text-white hover:bg-white/[0.04] rounded-xl transition-colors"
+                        className="flex-1 h-12 text-[13px] font-bold text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.04] rounded-xl transition-colors"
                     >
                         Cancel
                     </button>
@@ -494,7 +494,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
             </div>
 
             <Dialog open={!!orderToDelete} onOpenChange={(open) => !open && setOrderToDelete(null)}>
-                <DialogContent className="sm:max-w-md bg-zinc-950 border-white/10 text-white">
+                <DialogContent className="sm:max-w-md bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white">
                     <DialogHeader>
                         <DialogTitle>Delete Purchase Order</DialogTitle>
                         <DialogDescription className="text-zinc-400">
@@ -505,7 +505,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                         <Button
                             variant="outline"
                             onClick={() => setOrderToDelete(null)}
-                            className="bg-transparent border-white/10 text-white hover:bg-white/5 hover:text-white"
+                            className="bg-transparent border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white hover:bg-zinc-100 dark:bg-white/5 hover:text-zinc-900 dark:text-white"
                         >
                             Cancel
                         </Button>

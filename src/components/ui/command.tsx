@@ -21,7 +21,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "bg-zinc-950 text-white flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-white/5",
+        "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white flex h-full w-full flex-col overflow-hidden rounded-[2rem] border border-zinc-200 dark:border-white/5 shadow-xl dark:shadow-none",
         className
       )}
       {...props}
@@ -67,13 +67,13 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-9 items-center gap-2 border-b px-3"
+      className="flex h-9 items-center gap-2 border-b border-zinc-200 dark:border-white/10 px-3"
     >
-      <SearchIcon className="size-4 shrink-0 text-orange-500/50" />
+      <SearchIcon className="size-4 shrink-0 text-orange-500/60" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+          "placeholder:text-zinc-400 dark:placeholder:text-muted-foreground text-zinc-900 dark:text-white flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}

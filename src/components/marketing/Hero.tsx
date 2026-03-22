@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
     Search,
     Calendar,
@@ -25,8 +25,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/animated-button";
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { motion, useScroll, useTransform, useSpring, useInView } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useInView, useMotionValueEvent } from "framer-motion";
 
 const BRANDS = [
     "Minda", "Hero", "Honda", "Bajaj", "TVS",
@@ -78,7 +79,7 @@ function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: strin
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true });
     const numericPart = value.replace(/[^0-9.]/g, "");
-    const prefix = value.replace(/[0-9.+★]/g, "");
+    const prefix = value.replace(/[0-9.]/g, "");
 
     return (
         <span ref={ref} className="tabular-nums">
@@ -97,9 +98,10 @@ export function Hero() {
     const gearY = useTransform(springScroll, [0, 1], [0, -400]);
 
     const defaultImages = [
-        "/hero_non_human_1.png",
-        "/hero_non_human_2.png",
-        "/hero_non_human_3.png"
+        "/hero_headlight.jpg",
+        "/hero_exhaust.jpg",
+        "/hero_engine.jpg",
+        "/hero_parts.jpg"
     ];
 
     const [bgImages, setBgImages] = useState<string[]>(defaultImages);
@@ -152,19 +154,6 @@ export function Hero() {
                         />
                     ))}
 
-                    {/* Gears */}
-                    <motion.div style={{ rotate: fastRotatePositive, y: gearY }} className="absolute top-[20%] left-[10%] opacity-20">
-                        <GearIcon size={64} strokeWidth={1.5} className="text-white" />
-                    </motion.div>
-                    <motion.div style={{ rotate: fastRotateNegative, y: gearY }} className="absolute top-[60%] left-[25%] opacity-15">
-                        <GearIcon size={48} strokeWidth={1} className="text-white" />
-                    </motion.div>
-                    <motion.div style={{ rotate: fastRotatePositive, y: gearY }} className="absolute top-[40%] right-[15%] opacity-20">
-                        <GearIcon size={72} strokeWidth={1.2} className="text-white" />
-                    </motion.div>
-                    <motion.div style={{ rotate: fastRotateNegative, y: gearY }} className="absolute bottom-[20%] right-[30%] opacity-15">
-                        <GearIcon size={56} strokeWidth={1.5} className="text-white" />
-                    </motion.div>
 
                     <div className="absolute inset-0 opacity-[0.05] bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] mix-blend-overlay" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-transparent pointer-events-none" />
@@ -173,11 +162,7 @@ export function Hero() {
                 {/* Hero Content */}
                 <div className="relative z-10 h-full flex items-center justify-center pt-16">
                     <section className="container mx-auto px-4">
-                        <div className="w-full max-w-4xl mx-auto bg-white/[0.015] border border-white/[0.05] p-8 sm:p-12 md:p-14 rounded-[4rem] sm:rounded-[5rem] shadow-[inset_0_2px_10px_rgba(255,255,255,0.1),inset_0_-5px_20px_rgba(0,0,0,0.4),0_60px_100px_-30px_rgba(0,0,0,0.95)] relative overflow-hidden flex flex-col items-center text-center group">
-                            <div className="absolute inset-0 backdrop-blur-[160px] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,black_85%)] pointer-events-none" />
-                            <div className="absolute -top-[15%] left-[20%] w-[60%] h-[40%] bg-gradient-to-b from-white/[0.18] to-transparent rounded-[100%] blur-[30px] pointer-events-none" />
-                            <div className="absolute -bottom-[10%] right-[30%] w-[40%] h-[25%] bg-gradient-to-t from-white/[0.08] to-transparent rounded-[100%] blur-[40px] pointer-events-none" />
-                            <div className="absolute inset-0 rounded-[4rem] sm:rounded-[5rem] border border-white/[0.03] ring-1 ring-white/5 pointer-events-none" />
+                        <div className="w-full max-w-4xl mx-auto p-8 sm:p-12 md:p-14 relative overflow-hidden flex flex-col items-center text-center group">
 
                             <div className="relative z-10 flex flex-col items-center">
                                 <motion.div
@@ -391,15 +376,15 @@ export function Hero() {
                         <div className="relative overflow-hidden bg-orange-600 rounded-3xl p-10 sm:p-16 md:p-20 text-center">
                             <div className="relative z-10">
                                 <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white mb-5">
-                                    Ready to Ride?
+                                    Book a Service Today
                                 </h2>
                                 <p className="text-base sm:text-lg text-white/80 font-medium mb-10 max-w-xl mx-auto leading-relaxed">
-                                    Book your service today. No hidden charges, no surprises.
+                                    Schedule your workshop booking in seconds. No hidden charges, no surprises — just honest service.
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                     <Link href="/book">
                                         <Button size="lg" className="h-14 px-10 text-sm font-black rounded-xl bg-white text-zinc-950 hover:bg-zinc-100 w-full sm:w-auto gap-2">
-                                            <Calendar className="h-4 w-4" /> Book Now — It's Free
+                                            <Calendar className="h-4 w-4" /> Workshop Booking
                                         </Button>
                                     </Link>
                                     {settings && (

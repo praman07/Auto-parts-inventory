@@ -7,7 +7,7 @@ import {
     SheetContent,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { userNavItems } from "./user-nav-config";
@@ -36,6 +36,53 @@ export function UserHeader({ className }: UserHeaderProps) {
         return () => subscription.unsubscribe();
     }, []);
 
+    // Scroll-based logo rotation: spins fast, decelerates smoothly, snaps upright
+    const [logoRotation, setLogoRotation] = useState(0);
+    const lastScrollY = useRef(0);
+    const logoAnimFrame = useRef<number>(0);
+    const scrollVelocity = useRef(0);
+    const momentum = useRef(0);
+    const isUserScrolling = useRef(false);
+    const scrollStopTimer = useRef<NodeJS.Timeout | undefined>(undefined);
+
+    useEffect(() => {
+        const onScroll = () => {
+            const y = window.scrollY;
+            scrollVelocity.current = (y - lastScrollY.current) * 3;
+            lastScrollY.current = y;
+            isUserScrolling.current = true;
+            momentum.current = scrollVelocity.current;
+            if (scrollStopTimer.current) clearTimeout(scrollStopTimer.current);
+            scrollStopTimer.current = setTimeout(() => { isUserScrolling.current = false; }, 80);
+        };
+        const tick = () => {
+            if (isUserScrolling.current) {
+                // While scrolling, follow scroll velocity
+                setLogoRotation(prev => prev + scrollVelocity.current);
+            } else if (Math.abs(momentum.current) > 0.3) {
+                // Coast with friction — smooth deceleration
+                momentum.current *= 0.96;
+                setLogoRotation(prev => prev + momentum.current);
+            } else {
+                // Nearly stopped — gently ease to nearest upright (360°)
+                momentum.current = 0;
+                setLogoRotation(prev => {
+                    const target = Math.round(prev / 360) * 360;
+                    const diff = target - prev;
+                    return Math.abs(diff) < 0.3 ? target : prev + diff * 0.08;
+                });
+            }
+            logoAnimFrame.current = requestAnimationFrame(tick);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        logoAnimFrame.current = requestAnimationFrame(tick);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            cancelAnimationFrame(logoAnimFrame.current);
+            if (scrollStopTimer.current) clearTimeout(scrollStopTimer.current);
+        };
+    }, []);
+
     // Close mobile menu when route changes
     useEffect(() => {
         setMobileOpen(false);
@@ -60,8 +107,11 @@ export function UserHeader({ className }: UserHeaderProps) {
             <div className="flex items-center gap-8">
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-3 group">
-                    <div className="w-9 h-9 rounded-xl overflow-hidden bg-black flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-105 transition-transform">
-                        <Image src="/logo.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-cover" />
+                    <div
+                        className="w-9 h-9 rounded-xl overflow-hidden bg-white flex items-center justify-center group-hover:scale-105 transition-transform"
+                        style={{ transform: `rotate(${logoRotation}deg)`, willChange: 'transform' }}
+                    >
+                        <Image src="/logo-new.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-contain" />
                     </div>
                     <span className="text-sm sm:text-lg font-black tracking-tighter text-white uppercase italic hidden sm:block">
                         Bhogal <span className="text-orange-500">Auto Service</span>
@@ -173,8 +223,8 @@ export function UserHeader({ className }: UserHeaderProps) {
                                         </div>
                                     ) : (
                                         <div className="flex items-center gap-3">
-                                            <div className="w-9 h-9 rounded-xl overflow-hidden bg-black flex items-center justify-center shadow-lg shadow-orange-500/20">
-                                                <Image src="/logo.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-cover" />
+                                            <div className="w-9 h-9 rounded-xl overflow-hidden bg-white flex items-center justify-center">
+                                                <Image src="/logo-new.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-contain" />
                                             </div>
                                             <span className="text-lg font-black tracking-tighter text-white uppercase italic">
                                                 Bhogal <span className="text-orange-500">Auto Service</span>

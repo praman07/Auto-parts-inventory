@@ -111,7 +111,7 @@ export default function SettingsPage() {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-white/5 pb-8">
                 <div>
-                    <h1 className="text-4xl font-black text-white tracking-tight flex items-center gap-3">
+                    <h1 className="text-4xl font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-3">
                         <Store className="text-orange-500 w-8 h-8" /> Shop Control
                     </h1>
                     <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2 italic">Dynamically sync shop details across the entire platform</p>
@@ -120,7 +120,7 @@ export default function SettingsPage() {
                     <Button
                         onClick={handleSave}
                         disabled={saving}
-                        className="bg-white text-zinc-950 hover:bg-zinc-100 h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-white/5"
+                        className="bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 h-12 px-8 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-black/10 dark:shadow-white/5"
                     >
                         {saving ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <CheckCircle className="w-4 h-4 mr-2" />}
                         Commit Changes
@@ -131,8 +131,8 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Left Column: Essential Info */}
                 <div className="space-y-8">
-                    <section className="bg-zinc-900/40 border border-white/5 rounded-[2.5rem] p-8 space-y-6">
-                        <h3 className="flex items-center gap-3 text-lg font-black text-white uppercase tracking-tighter">
+                    <section className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 space-y-6 shadow-sm dark:shadow-none">
+                        <h3 className="flex items-center gap-3 text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tighter">
                             <Info className="text-blue-500 w-5 h-5" /> Public Identity
                         </h3>
 
@@ -140,7 +140,7 @@ export default function SettingsPage() {
                             <div>
                                 <label className="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1">Shop Bio / About</label>
                                 <Textarea
-                                    className="bg-black/50 border-white/10 rounded-2xl min-h-[120px] text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all"
+                                    className="bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl min-h-[120px] text-zinc-900 dark:text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all"
                                     placeholder="Enter shop description for the footer..."
                                     value={settings.about_text}
                                     onChange={(e) => setSettings({ ...settings, about_text: e.target.value })}
@@ -150,7 +150,7 @@ export default function SettingsPage() {
                             <div>
                                 <label className="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1">Physical Location</label>
                                 <Textarea
-                                    className="bg-black/50 border-white/10 rounded-2xl min-h-[80px] text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all"
+                                    className="bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl min-h-[80px] text-zinc-900 dark:text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all"
                                     placeholder="Street, City, Pin..."
                                     value={settings.address}
                                     onChange={(e) => setSettings({ ...settings, address: e.target.value })}
@@ -211,7 +211,7 @@ export default function SettingsPage() {
                                     </div>
                                 </div>
                                 <Textarea
-                                    className="bg-black/50 border-white/10 rounded-2xl min-h-[100px] text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all font-mono text-xs"
+                                    className="bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl min-h-[100px] text-zinc-900 dark:text-zinc-300 font-medium p-4 focus:border-orange-500/50 transition-all font-mono text-xs"
                                     placeholder="/hero_1.png, /hero_2.png ..."
                                     value={settings.hero_images}
                                     onChange={(e) => setSettings({ ...settings, hero_images: e.target.value })}
@@ -221,15 +221,15 @@ export default function SettingsPage() {
                         </div>
                     </section>
 
-                    <section className="bg-zinc-900/40 border border-white/5 rounded-[2.5rem] p-8 space-y-6">
-                        <h3 className="flex items-center gap-3 text-lg font-black text-white uppercase tracking-tighter">
+                    <section className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 space-y-6 shadow-sm dark:shadow-none">
+                        <h3 className="flex items-center gap-3 text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tighter">
                             <Clock className="text-emerald-500 w-5 h-5" /> Operational Hours
                         </h3>
                         <div className="space-y-4">
                             <div>
                                 <label className="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1">Display Text</label>
                                 <Input
-                                    className="h-14 bg-black/50 border-white/10 rounded-2xl text-zinc-300 font-bold px-4 focus:border-orange-500/50 transition-all"
+                                    className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 focus:border-orange-500/50 transition-all"
                                     placeholder="e.g. Mon - Sat: 9:00 AM - 7:00 PM"
                                     value={settings.working_hours}
                                     onChange={(e) => setSettings({ ...settings, working_hours: e.target.value })}
@@ -237,14 +237,14 @@ export default function SettingsPage() {
                                 <p className="text-[9px] text-zinc-600 font-bold uppercase mt-3 px-1">Visible on home page and contact section</p>
                             </div>
 
-                            <div className="pt-4 border-t border-white/5">
+                            <div className="pt-4 border-t border-zinc-200 dark:border-white/5">
                                 <label className="block text-[10px] font-black text-orange-500 uppercase tracking-widest mb-2 px-1 flex items-center gap-2">
                                     <Lock className="w-3 h-3" /> Master Admin Password
                                 </label>
                                 <div className="relative">
                                     <Input
                                         type={showPin ? "text" : "password"}
-                                        className="h-14 bg-black/50 border-white/10 rounded-2xl text-zinc-300 font-bold px-4 pr-12 focus:border-orange-500/50 transition-all tracking-widest font-mono"
+                                        className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 pr-12 focus:border-orange-500/50 transition-all tracking-widest font-mono"
                                         placeholder="Enter new master password..."
                                         value={settings.admin_password}
                                         onChange={(e) => setSettings({ ...settings, admin_password: e.target.value })}
@@ -252,7 +252,7 @@ export default function SettingsPage() {
                                     <button
                                         type="button"
                                         onClick={() => setShowPin(!showPin)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
                                     >
                                         {showPin ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                     </button>
@@ -265,8 +265,8 @@ export default function SettingsPage() {
 
                 {/* Right Column: Communication */}
                 <div className="space-y-8">
-                    <section className="bg-zinc-900/40 border border-white/5 rounded-[2.5rem] p-8 space-y-6">
-                        <h3 className="flex items-center gap-3 text-lg font-black text-white uppercase tracking-tighter">
+                    <section className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 space-y-6 shadow-sm dark:shadow-none">
+                        <h3 className="flex items-center gap-3 text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tighter">
                             <Globe className="text-orange-500 w-5 h-5" /> Connectivity
                         </h3>
 
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                                     <Phone className="w-3 h-3" /> Voice Contact
                                 </label>
                                 <Input
-                                    className="h-14 bg-black/50 border-white/10 rounded-2xl text-zinc-300 font-bold px-4 transition-all"
+                                    className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 transition-all"
                                     value={settings.contact_phone}
                                     onChange={(e) => setSettings({ ...settings, contact_phone: e.target.value })}
                                 />
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                                     <MessageCircle className="w-3 h-3 text-emerald-500" /> WhatsApp (Digits Only)
                                 </label>
                                 <Input
-                                    className="h-14 bg-black/50 border-white/10 rounded-2xl text-zinc-300 font-bold px-4 transition-all font-mono"
+                                    className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 transition-all font-mono"
                                     placeholder="e.g. 918727061407"
                                     value={settings.contact_whatsapp}
                                     onChange={(e) => setSettings({ ...settings, contact_whatsapp: e.target.value })}
@@ -299,7 +299,7 @@ export default function SettingsPage() {
                                     <Store className="w-3 h-3 text-violet-500" /> Business Email
                                 </label>
                                 <Input
-                                    className="h-14 bg-black/50 border-white/10 rounded-2xl text-zinc-300 font-bold px-4 transition-all"
+                                    className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 transition-all"
                                     value={settings.contact_email}
                                     onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
                                 />
@@ -307,13 +307,13 @@ export default function SettingsPage() {
                         </div>
                     </section>
 
-                    <div className="bg-orange-500/5 border border-orange-500/10 rounded-[2.5rem] p-8">
+                    <div className="bg-orange-50 dark:bg-orange-500/5 border border-orange-200 dark:border-orange-500/10 rounded-[2.5rem] p-8">
                         <div className="flex items-start gap-4">
                             <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center shrink-0">
                                 <MapPin className="text-orange-500 w-5 h-5" />
                             </div>
                             <div>
-                                <h4 className="text-white font-black text-sm uppercase tracking-tight mb-2">Sync Intelligence</h4>
+                                <h4 className="text-zinc-900 dark:text-white font-black text-sm uppercase tracking-tight mb-2">Sync Intelligence</h4>
                                 <p className="text-xs text-zinc-500 leading-relaxed font-bold">
                                     Updating these parameters will instantly refresh the Hero, Footer, and Contact components across the public-facing website. No rebuild required.
                                 </p>

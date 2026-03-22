@@ -92,7 +92,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                     {monthLabels.map((m) => (
                         <div
                             key={m.name}
-                            className="absolute text-[10px] text-white/40 font-medium"
+                            className="absolute text-[10px] text-zinc-500 dark:text-white/40 font-medium"
                             style={{ left: `${m.weekIndex * 13}px` }}
                         >
                             {m.name}
@@ -102,7 +102,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
 
                 <div className="flex gap-0 px-1">
                     {/* Day labels */}
-                    <div className="flex flex-col justify-between text-[9px] text-white/30 pb-2 h-[88px] shrink-0" style={{ width: "32px" }}>
+                    <div className="flex flex-col justify-between text-[9px] text-zinc-400 dark:text-white/30 pb-2 h-[88px] shrink-0" style={{ width: "32px" }}>
                         <span>Mon</span>
                         <span>Wed</span>
                         <span>Fri</span>
@@ -127,11 +127,11 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                                                         }}
                                                         className={cn(
                                                             "w-[10px] h-[10px] rounded-[2px] transition-all duration-300",
-                                                            day.level === 0 ? "bg-white/5" : "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] cursor-pointer hover:scale-125 hover:z-10 relative"
+                                                            day.level === 0 ? "bg-zinc-200 dark:bg-white/5" : "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] cursor-pointer hover:scale-125 hover:z-10 relative"
                                                         )}
                                                     />
                                                 </TooltipTrigger>
-                                                <TooltipContent side="top" className="text-[10px] bg-zinc-950 border-white/10 text-white px-2 py-1 shadow-2xl">
+                                                <TooltipContent side="top" className="text-[10px] bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white px-2 py-1 shadow-2xl">
                                                     <p>
                                                         {day.count > 0 ? (
                                                             <><span className="font-bold text-emerald-400">{day.count} sales</span> on {day.date.toLocaleDateString("en-IN", { month: "short", day: "numeric" })} <br /><span className="text-zinc-500">Click to view/edit</span></>
@@ -150,9 +150,9 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                 </div>
 
                 {/* Legend */}
-                <div className="flex items-center justify-end gap-2 mt-2 text-[9px] text-white/25 pr-2">
+                <div className="flex items-center justify-end gap-2 mt-2 text-[9px] text-zinc-400 dark:text-white/25 pr-2">
                     <div className="flex items-center gap-1.5">
-                        <div className="w-[10px] h-[10px] rounded-[2px] bg-white/5" />
+                        <div className="w-[10px] h-[10px] rounded-[2px] bg-zinc-200 dark:bg-white/5" />
                         <span>No Sales</span>
                     </div>
                     <div className="flex items-center gap-1.5 ml-3">
