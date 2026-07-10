@@ -84,7 +84,7 @@ export default function ReportsPage() {
 
             const { data: salesData } = await salesQuery
 
-            const totalSales = (salesData || []).reduce((a, s) => a + Number(s.total_amount), 0)
+            const totalSales = (salesData || []).reduce((a: number, s: any) => a + Number(s.total_amount), 0)
             const salesCount = (salesData || []).length
             const avgOrderValue = salesCount > 0 ? totalSales / salesCount : 0
 
@@ -108,7 +108,7 @@ export default function ReportsPage() {
 
             const topProducts = Array.from(productMap.entries())
                 .map(([name, stats]) => ({ name, ...stats }))
-                .sort((a, b) => b.revenue - a.revenue)
+                .sort((a: any, b: any) => b.revenue - a.revenue)
                 .slice(0, 8)
 
             const recentSales = (salesData || []).slice(0, 5).map((s: any) => ({
@@ -125,10 +125,10 @@ export default function ReportsPage() {
 
             const totalProducts = (products || []).length
             const totalStockValue = (products || []).reduce(
-                (a, p) => a + Number(p.stock_quantity) * Number(p.selling_price),
+                (a: number, p: any) => a + Number(p.stock_quantity) * Number(p.selling_price),
                 0
             )
-            const outOfStockCount = (products || []).filter((p) => Number(p.stock_quantity) <= 0).length
+            const outOfStockCount = (products || []).filter((p: any) => Number(p.stock_quantity) <= 0).length
 
             const lowStockItems = (products || [])
                 .filter((p: any) => Number(p.stock_quantity) > 0 && Number(p.stock_quantity) <= Number(p.low_stock_threshold || 5))
@@ -138,7 +138,7 @@ export default function ReportsPage() {
                     qty: Number(p.stock_quantity),
                     threshold: Number(p.low_stock_threshold || 5),
                 }))
-                .sort((a, b) => a.qty - b.qty)
+                .sort((a: any, b: any) => a.qty - b.qty)
                 .slice(0, 8)
 
             // Category breakdown
@@ -152,7 +152,7 @@ export default function ReportsPage() {
                 })
             const categoryBreakdown = Array.from(catMap.entries())
                 .map(([name, stats]) => ({ name, ...stats }))
-                .sort((a, b) => b.value - a.value)
+                .sort((a: any, b: any) => b.value - a.value)
 
             // --- Purchase Orders ---
             const { data: pos } = await supabase
@@ -161,7 +161,7 @@ export default function ReportsPage() {
 
             const pendingPOs = (pos || []).filter((po: any) => po.status === "pending").length
             const receivedPOs = (pos || []).filter((po: any) => po.status === "received").length
-            const totalPOSpend = (pos || []).reduce((acc, po: any) => {
+            const totalPOSpend = (pos || []).reduce((acc: number, po: any) => {
                 const poTotal = (po.purchase_order_items || []).reduce(
                     (sum: number, item: any) => sum + item.quantity_ordered * Number(item.unit_cost || 0),
                     0

@@ -3,8 +3,9 @@
 import { Hero } from "@/components/marketing/Hero";
 import { Footer } from "@/components/layouts/footer";
 import { UserHeader } from "@/components/layouts/user-header";
-
 import { UserSecurity } from "@/components/UserSecurity";
+import { BottomNav } from "@/components/layouts/bottom-nav";
+import { InstallPwaBanner } from "@/components/layouts/install-pwa-banner";
 
 export default function LandingPage() {
   return (
@@ -14,8 +15,13 @@ export default function LandingPage() {
         <main className="flex-1">
           <Hero />
         </main>
-        <Footer />
+        <div className="hidden md:block">
+          <Footer />
+        </div>
+        <BottomNav />
+        <InstallPwaBanner />
       </div>
     </UserSecurity>
   );
 }
+

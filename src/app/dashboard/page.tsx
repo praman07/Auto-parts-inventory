@@ -71,13 +71,13 @@ function MetricCard({
     gradient: string
 }) {
     return (
-        <div className={`rounded-xl p-3.5 ${gradient} shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-md dark:shadow-black/20 transition-transform hover:scale-[1.01] bg-white/40 dark:bg-zinc-900/50 backdrop-blur-xl border border-white/60 dark:border-white/[0.03]`}>
+        <div className="rounded-xl p-3.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-md dark:shadow-black/20 transition-all hover:scale-[1.01] duration-200">
             <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-white/50">
                     {label}
                 </span>
-                <div className="rounded-lg bg-zinc-100/50 dark:bg-white/10 backdrop-blur-sm p-1.5 border border-white/40 dark:border-transparent">
-                    <Icon className="h-3.5 w-3.5 text-zinc-600 dark:text-white/60" strokeWidth={1.5} />
+                <div className="rounded-lg bg-zinc-50 dark:bg-white/[0.04] p-1.5 border border-zinc-100 dark:border-white/[0.05]">
+                    <Icon className="h-3.5 w-3.5 text-zinc-500 dark:text-white/50" strokeWidth={1.5} />
                 </div>
             </div>
             <div className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white leading-none">
@@ -86,8 +86,9 @@ function MetricCard({
             <div className="mt-1.5 flex items-center gap-1.5">
                 {trend && (
                     <span
-                        className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${trend.up ? "text-emerald-300" : "text-red-300"
-                            }`}
+                        className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${
+                            trend.up ? "text-emerald-600 dark:text-emerald-400" : "text-red-650 dark:text-red-400"
+                        }`}
                     >
                         {trend.up ? (
                             <ArrowUpRight className="h-3 w-3" />
@@ -97,7 +98,7 @@ function MetricCard({
                         {trend.value}
                     </span>
                 )}
-                <span className="text-[11px] text-zinc-500 dark:text-white/40">{sub}</span>
+                <span className="text-[11px] text-zinc-400 dark:text-white/30">{sub}</span>
             </div>
         </div>
     )
@@ -478,31 +479,40 @@ export default function DashboardPage() {
             </div>
 
             {/* ── Row 1: Quick Actions ───────────────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="flex flex-wrap gap-2">
                 <button
                     onClick={() => router.push("/dashboard/sale")}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-600 text-emerald-950 py-3 text-xs font-bold shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all active:scale-[0.99]"
+                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
                 >
-                    <Zap className="h-4 w-4" />
+                    <Zap className="h-3.5 w-3.5 text-emerald-500 fill-emerald-500" />
                     Launch Quick Sale
                 </button>
-                <div className="grid grid-cols-2 gap-2">
-                    <button
-                        onClick={() => router.push("/dashboard/inventory")}
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-white/50 dark:bg-white/[0.04] py-3 text-[11px] font-bold text-zinc-700 dark:text-white/60 hover:bg-zinc-100 dark:hover:bg-white/[0.08] hover:text-zinc-900 dark:hover:text-white/80 transition-colors shadow-sm"
-                    >
-                        <Plus className="h-3.5 w-3.5" />
-                        New Entry
-                    </button>
-                    <button
-                        onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-white/50 dark:bg-white/[0.04] py-3 text-[11px] font-bold text-zinc-700 dark:text-white/60 hover:bg-zinc-100 dark:hover:bg-white/[0.08] hover:text-zinc-900 dark:hover:text-white/80 transition-colors shadow-sm"
-                    >
-                        <Truck className="h-3.5 w-3.5" />
-                        Incoming Stock
-                    </button>
-                </div>
+                <button
+                    onClick={() => router.push("/dashboard/inventory")}
+                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
+                >
+                    <Plus className="h-3.5 w-3.5 text-sky-500" />
+                    New Entry
+                </button>
+                <button
+                    onClick={() => router.push("/dashboard/inventory?action=update-stock")}
+                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
+                >
+                    <Truck className="h-3.5 w-3.5 text-amber-500" />
+                    Incoming Stock
+                </button>
             </div>
+
+            {/* Heatmap Section */}
+            <DashboardSection
+                title="System Activity"
+                subtitle="Annual transaction consistency"
+                icon={Zap}
+                className="w-full"
+                details={<ActivityDetails data={data} />}
+            >
+                <StreakHeatmap data={data.dailySalesMap} onDayClick={setSelectedDate} />
+            </DashboardSection>
 
             {/* ── Row 2: Performance Vitals ───────────────────── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -545,7 +555,7 @@ export default function DashboardPage() {
                     title="Revenue & Growth Dynamics"
                     subtitle="30-day transaction analysis"
                     icon={BarChart3}
-                    className="lg:col-span-3"
+                    className="lg:col-span-3 hidden lg:block"
                     details={<RevenueDetails data={data} />}
                 >
                     <SalesTrendChart data={data.dailySales} total={data.monthRevenue} />
@@ -565,17 +575,6 @@ export default function DashboardPage() {
                         items={data.fastMovers}
                         icon={TrendingUp}
                     />
-                </DashboardSection>
-
-                {/* Heatmap Section */}
-                <DashboardSection
-                    title="System Activity"
-                    subtitle="Annual transaction consistency"
-                    icon={Zap}
-                    className="lg:col-span-5"
-                    details={<ActivityDetails data={data} />}
-                >
-                    <StreakHeatmap data={data.dailySalesMap} onDayClick={setSelectedDate} />
                 </DashboardSection>
 
                 {/* Dead Stock / Alert Section */}

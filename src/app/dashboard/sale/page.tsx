@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, Filter, Tag } from "lucide-react"
+import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, Filter, Tag, ArrowLeft } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import {
@@ -90,7 +90,7 @@ export default function SalePage() {
     const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))]
 
     const filteredProducts = useMemo(() => {
-        return products.filter((product) => {
+        const filtered = products.filter((product) => {
             const q = searchQuery.toLowerCase().trim()
             if (!q) return activeCategory === "All" || product.category === activeCategory
 
@@ -100,6 +100,13 @@ export default function SalePage() {
                 (product.part_number && product.part_number.toLowerCase().includes(q))
             const matchesCategory = activeCategory === "All" || product.category === activeCategory
             return matchesSearch && matchesCategory
+        })
+
+        // Sort out of stock items at the very end of the list
+        return [...filtered].sort((a, b) => {
+            const aOut = a.stock <= 0 ? 1 : 0
+            const bOut = b.stock <= 0 ? 1 : 0
+            return aOut - bOut
         })
     }, [searchQuery, activeCategory, products])
 
@@ -192,7 +199,7 @@ export default function SalePage() {
             if (refreshed) {
                 setProducts((prev) =>
                     prev.map((p) => {
-                        const updated = refreshed.find((r) => r.id === p.id)
+                        const updated = refreshed.find((r: any) => r.id === p.id)
                         return updated ? { ...p, stock: Number(updated.stock_quantity) } : p
                     })
                 )
@@ -357,7 +364,7 @@ export default function SalePage() {
                 </div>
 
                 {/* Product Grid */}
-                <div className="flex-1 overflow-y-auto p-3 pb-24 lg:pb-3 min-h-0">
+                <div className="flex-1 overflow-y-auto p-3 pb-36 lg:pb-3 min-h-0">
                     {filteredProducts.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-zinc-400 dark:text-white/10 gap-2">
                             <ShoppingCart className="h-8 w-8" strokeWidth={1} />
@@ -464,9 +471,9 @@ export default function SalePage() {
             </div>
 
             {/* ═══════ MOBILE: Floating Bottom Cart Bar ═══════ */}
-            <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-white/[0.1] z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] dark:shadow-none">
-                {cart.length > 0 ? (
-                    <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
+            {cart.length > 0 && (
+                <div className="lg:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-4 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] z-30 shadow-[0_-8px_30px_rgb(0,0,0,0.06)] dark:shadow-none">
+                    <Sheet open={isCartOpen} onOpenChange={setIsCartOpen} modal={false}>
                         <div className="flex items-center gap-3">
                             <div className="flex-1" onClick={() => setIsCartOpen(true)}>
                                 <p className="text-xs text-zinc-500 dark:text-white/40">{itemCount} items</p>
@@ -480,29 +487,26 @@ export default function SalePage() {
                                 </button>
                             </SheetTrigger>
                         </div>
-                        <SheetContent side="bottom" className="h-[85vh] bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 flex flex-col">
-                            <SheetHeader className="px-4 py-3 border-b border-zinc-200 dark:border-white/10 flex flex-row items-center justify-between">
-                                <SheetTitle className="text-zinc-900 dark:text-white text-base">Current Order</SheetTitle>
+                        <SheetContent side="bottom" className="h-[85vh] bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 flex flex-col z-50 [&>button]:hidden">
+                            <SheetHeader className="px-4 py-3 border-b border-zinc-200 dark:border-white/10 flex flex-row items-center gap-2 bg-zinc-50/50 dark:bg-zinc-900/50">
                                 <SheetClose asChild>
-                                    <button className="p-2 mb-2 bg-zinc-100 dark:bg-white/10 rounded-full text-zinc-500 dark:text-white hover:bg-zinc-200 dark:hover:bg-white/20 transition-colors">
-                                        <X className="h-5 w-5" />
+                                    <button className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold">
+                                        <ArrowLeft className="w-4.5 h-4.5" />
+                                        <span>Back</span>
                                     </button>
                                 </SheetClose>
+                                <SheetTitle className="text-zinc-900 dark:text-white text-[14px] font-bold flex-1 truncate">Current Order</SheetTitle>
                             </SheetHeader>
                             <CartList />
                             {cart.length > 0 && !isProcessing && (
-                                <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/50 pb-6 pt-2">
+                                <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/50 pb-28 lg:pb-6 pt-2">
                                     <CartSummaryFooter />
                                 </div>
                             )}
                         </SheetContent>
                     </Sheet>
-                ) : (
-                    <div className="text-center text-xs text-zinc-400 dark:text-white/30 py-2">
-                        Cart is empty
-                    </div>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     )
 }

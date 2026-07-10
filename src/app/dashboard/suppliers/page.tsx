@@ -52,7 +52,7 @@ export default function SuppliersPage() {
             if (error) throw error
 
             // Map product count correctly from the join
-            const mapped: Supplier[] = (supps || []).map(s => ({
+            const mapped: Supplier[] = (supps || []).map((s: any) => ({
                 ...s,
                 product_count: s.products?.[0]?.count || 0
             }))

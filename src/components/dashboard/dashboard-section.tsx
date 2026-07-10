@@ -35,9 +35,9 @@ export function DashboardSection({
     return (
         <section
             className={cn(
-                "group relative rounded-2xl backdrop-blur-xl border transition-all duration-300",
-                "bg-white/40 border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-white/80",
-                "dark:bg-gradient-to-br dark:from-zinc-800/80 dark:to-zinc-900/90 dark:border-white/[0.06] dark:shadow-lg dark:shadow-black/20 dark:hover:border-white/10",
+                "group relative rounded-2xl border transition-all duration-300",
+                "bg-white border-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:border-zinc-300",
+                "dark:bg-zinc-900 dark:border-zinc-800 dark:shadow-lg dark:shadow-black/20 dark:hover:border-white/10",
                 className
             )}
         >

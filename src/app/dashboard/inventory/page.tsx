@@ -22,6 +22,14 @@ import { fetchWithRetry } from "@/lib/api-client"
 import { ProductSheet } from "./product-sheet"
 import { StockArrivalSheet } from "./stock-arrival-sheet"
 import { RestockSheet } from "./restock-sheet"
+import { cn } from "@/lib/utils"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 interface ProductRow {
     id: string
@@ -74,9 +82,29 @@ export function InventoryContent() {
         const action = searchParams.get("action")
         if (action === "update-stock") {
             setArrivalSheetOpen(true)
-            // Clear the param without refreshing
-            const newUrl = window.location.pathname
-            window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, "", newUrl)
+            setRestockSheetOpen(false)
+            setSheetOpen(false)
+        } else if (action === "restock") {
+            setRestockSheetOpen(true)
+            setArrivalSheetOpen(false)
+            setSheetOpen(false)
+        } else if (action === "add-product") {
+            setSheetOpen(true)
+            setArrivalSheetOpen(false)
+            setRestockSheetOpen(false)
+            setSelectedId(null)
+        } else if (action === "edit-product") {
+            const id = searchParams.get("id")
+            if (id) {
+                setSelectedId(id)
+                setSheetOpen(true)
+            }
+            setArrivalSheetOpen(false)
+            setRestockSheetOpen(false)
+        } else {
+            setArrivalSheetOpen(false)
+            setRestockSheetOpen(false)
+            setSheetOpen(false)
         }
     }, [searchParams])
 
@@ -178,6 +206,7 @@ export function InventoryContent() {
 
     const lowStockCount = products.filter((p) => p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0).length
     const outOfStockCount = products.filter((p) => p.stock_quantity === 0).length
+    const activeFiltersCount = [selCat, selSub, selBrand, selModel].filter(Boolean).length
 
     const markup = (p: ProductRow) => {
         if (p.cost_price === 0) return "—"
@@ -199,21 +228,21 @@ export function InventoryContent() {
                 <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                         <button
-                            onClick={() => setSheetOpen(true)}
+                            onClick={() => router.push("/dashboard/inventory?action=add-product")}
                             className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-md hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             Add Product
                         </button>
                         <button
-                            onClick={() => setArrivalSheetOpen(true)}
+                            onClick={() => router.push("/dashboard/inventory?action=update-stock")}
                             className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-md hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
                             <ShoppingCart className="w-3.5 h-3.5" />
                             Stock Arrival
                         </button>
                         <button
-                            onClick={() => setRestockSheetOpen(true)}
+                            onClick={() => router.push("/dashboard/inventory?action=restock")}
                             className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-md hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
                             <Package className="w-3.5 h-3.5" />
@@ -228,6 +257,11 @@ export function InventoryContent() {
                         >
                             <Filter className={`w-3.5 h-3.5 ${showFilters ? "fill-current" : ""}`} />
                             {showFilters ? "Hide" : "Filter"}
+                            {!showFilters && activeFiltersCount > 0 && (
+                                <span className="px-1.5 py-0.2 bg-violet-600 text-white text-[9px] font-bold rounded-full">
+                                    {activeFiltersCount}
+                                </span>
+                            )}
                             <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showFilters ? "rotate-180" : ""}`} />
                         </button>
                     </div>
@@ -248,109 +282,111 @@ export function InventoryContent() {
                     </div>
                 </div>
 
-                {/* Extended One-Click Filter Bar */}
+                {/* Extended Dropdown-based Filter Panel */}
                 {showFilters && (
-                    <div className="border-t border-zinc-200 dark:border-white/[0.04] py-2.5 px-4 space-y-3 bg-zinc-100/50 dark:bg-zinc-900/40 animate-in slide-in-from-top-2 duration-300">
-                        {/* Categories */}
-                        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5">
-                            <span className="text-[9px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest min-w-[70px]">Categories</span>
-                            <div className="flex items-center gap-1.5">
-                                {allCats.map(cat => (
-                                    <button
-                                        key={cat}
-                                        onClick={() => {
-                                            setSelCat(selCat === cat ? null : cat)
-                                            setSelSub(null) // Reset sub on cat change
-                                        }}
-                                        className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-bold border transition-all ${selCat === cat
-                                            ? "bg-violet-500 border-violet-400 text-white shadow-lg shadow-violet-500/20"
-                                            : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] text-zinc-600 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white/70 hover:bg-zinc-50 dark:hover:bg-white/[0.06] shadow-sm dark:shadow-none"
-                                            }`}
-                                    >
-                                        {cat}
-                                    </button>
-                                ))}
+                    <div className="border-t border-zinc-200 dark:border-white/[0.04] p-3.5 md:p-4 bg-zinc-50 dark:bg-zinc-900/60 animate-in slide-in-from-top-2 duration-300">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                            {/* Category Filter */}
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-zinc-400 dark:text-white/30 uppercase tracking-widest pl-0.5">Category</label>
+                                <Select
+                                    value={selCat || "all"}
+                                    onValueChange={(val) => {
+                                        setSelCat(val === "all" ? null : val)
+                                        setSelSub(null)
+                                    }}
+                                >
+                                    <SelectTrigger className="h-8.5 bg-white dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.08] text-xs shadow-sm">
+                                        <SelectValue placeholder="All Categories" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white max-h-60">
+                                        <SelectItem value="all">All Categories</SelectItem>
+                                        {allCats.map(cat => (
+                                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Subcategory Filter */}
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-zinc-400 dark:text-white/30 uppercase tracking-widest pl-0.5">Sub-Type</label>
+                                <Select
+                                    value={selSub || "all"}
+                                    onValueChange={(val) => setSelSub(val === "all" ? null : val)}
+                                    disabled={!selCat && allSubs.length === 0}
+                                >
+                                    <SelectTrigger className="h-8.5 bg-white dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.08] text-xs shadow-sm disabled:opacity-50">
+                                        <SelectValue placeholder="All Sub-Types" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white max-h-60">
+                                        <SelectItem value="all">All Sub-Types</SelectItem>
+                                        {allSubs.map(sub => (
+                                            <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Brand Filter */}
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-zinc-400 dark:text-white/30 uppercase tracking-widest pl-0.5">Brand</label>
+                                <Select
+                                    value={selBrand || "all"}
+                                    onValueChange={(val) => {
+                                        setSelBrand(val === "all" ? null : val)
+                                        setSelModel(null)
+                                    }}
+                                >
+                                    <SelectTrigger className="h-8.5 bg-white dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.08] text-xs shadow-sm">
+                                        <SelectValue placeholder="All Brands" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white max-h-60">
+                                        <SelectItem value="all">All Brands</SelectItem>
+                                        {allBrands.map(brand => (
+                                            <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Model Filter */}
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-bold text-zinc-400 dark:text-white/30 uppercase tracking-widest pl-0.5">Model</label>
+                                <Select
+                                    value={selModel || "all"}
+                                    onValueChange={(val) => setSelModel(val === "all" ? null : val)}
+                                    disabled={!selBrand && allModels.length === 0}
+                                >
+                                    <SelectTrigger className="h-8.5 bg-white dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.08] text-xs shadow-sm disabled:opacity-50">
+                                        <SelectValue placeholder="All Models" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white max-h-60">
+                                        <SelectItem value="all">All Models</SelectItem>
+                                        {allModels.map(model => (
+                                            <SelectItem key={model} value={model}>{model}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
-
-                        {/* Subcategories (Cascading) */}
-                        {allSubs.length > 0 && (
-                            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide animate-in fade-in slide-in-from-left-2 duration-300">
-                                <span className="text-[9px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest min-w-[70px]">Sub-Type</span>
-                                <div className="flex items-center gap-1.5">
-                                    {allSubs.map(sub => (
-                                        <button
-                                            key={sub}
-                                            onClick={() => setSelSub(selSub === sub ? null : sub)}
-                                            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-bold border transition-all ${selSub === sub
-                                                ? "bg-emerald-500 border-emerald-400 text-white shadow-lg shadow-emerald-500/20"
-                                                : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] text-zinc-600 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white/70 hover:bg-zinc-50 dark:hover:bg-white/[0.06] shadow-sm dark:shadow-none"
-                                                }`}
-                                        >
-                                            {sub}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Brands (Companies) */}
-                        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide border-t border-zinc-200 dark:border-white/[0.04] pt-2.5">
-                            <span className="text-[9px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest min-w-[70px]">Brands</span>
-                            <div className="flex items-center gap-1.5">
-                                {allBrands.map(brand => (
-                                    <button
-                                        key={brand}
-                                        onClick={() => {
-                                            setSelBrand(selBrand === brand ? null : brand)
-                                            setSelModel(null) // Reset model on brand change
-                                        }}
-                                        className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-bold border transition-all ${selBrand === brand
-                                            ? "bg-blue-500 border-blue-400 text-white shadow-lg shadow-blue-500/20"
-                                            : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] text-zinc-600 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white/70 hover:bg-zinc-50 dark:hover:bg-white/[0.06] shadow-sm dark:shadow-none"
-                                            }`}
-                                    >
-                                        {brand}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Models (Cascading) */}
-                        {allModels.length > 0 && (
-                            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide animate-in fade-in slide-in-from-left-2 duration-300">
-                                <span className="text-[9px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest min-w-[70px]">Models</span>
-                                <div className="flex items-center gap-1.5">
-                                    {allModels.map(model => (
-                                        <button
-                                            key={model}
-                                            onClick={() => setSelModel(selModel === model ? null : model)}
-                                            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-bold border transition-all ${selModel === model
-                                                ? "bg-amber-500 border-amber-400 text-white shadow-lg shadow-amber-500/20"
-                                                : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] text-zinc-600 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white/70 hover:bg-zinc-50 dark:hover:bg-white/[0.06] shadow-sm dark:shadow-none"
-                                                }`}
-                                        >
-                                            {model}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
 
                         {/* Reset Actions */}
-                        {(selCat || selSub || selBrand || selModel) && (
-                            <button
-                                onClick={() => {
-                                    setSelCat(null)
-                                    setSelSub(null)
-                                    setSelBrand(null)
-                                    setSelModel(null)
-                                }}
-                                className="flex items-center gap-1.5 text-[10px] font-bold text-red-400 hover:text-red-300 transition-colors pt-1 border-t border-red-500/10"
-                            >
-                                <X className="w-3 h-3" />
-                                Clear All Filters
-                            </button>
+                        {activeFiltersCount > 0 && (
+                            <div className="flex justify-end pt-2 border-t border-zinc-200 dark:border-white/[0.04] mt-3.5">
+                                <button
+                                    onClick={() => {
+                                        setSelCat(null)
+                                        setSelSub(null)
+                                        setSelBrand(null)
+                                        setSelModel(null)
+                                    }}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-500/10 hover:bg-red-500/20 text-red-650 dark:text-red-400 border border-red-500/20 transition-colors shadow-sm"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                    Clear All Filters
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
@@ -367,77 +403,155 @@ export function InventoryContent() {
                             </p>
                         </div>
                     ) : (
-                        <table className="w-full text-left border-separate border-spacing-0">
-                            <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 shadow-sm dark:shadow-black">
-                                <tr className="text-[10px] font-black uppercase tracking-[0.15em] text-zinc-500 dark:text-white/30">
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">SKU / Code</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">Product Identity</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-center bg-white dark:bg-transparent">Shelf Category</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">In Stock</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-right bg-white dark:bg-transparent">Unit Cost</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-center bg-white dark:bg-transparent">Gain</th>
-                                    <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-right bg-white dark:bg-transparent">Retail Rate</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-[11px]">
+                        <>
+                            <table className="hidden md:table w-full text-left border-separate border-spacing-0">
+                                <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-900 shadow-sm dark:shadow-black">
+                                    <tr className="text-[10px] font-black uppercase tracking-[0.15em] text-zinc-500 dark:text-white/30">
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">SKU / Code</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">Product Identity</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-center bg-white dark:bg-transparent">Shelf Category</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 bg-white dark:bg-transparent">In Stock</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-right bg-white dark:bg-transparent">Unit Cost</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-center bg-white dark:bg-transparent">Gain</th>
+                                        <th className="border-b border-zinc-200 dark:border-white/[0.08] py-4 px-4 text-right bg-white dark:bg-transparent">Retail Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[11px]">
+                                    {filteredProducts.map((p) => {
+                                        const isSelected = p.id === selectedId
+                                        const isLow = p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
+                                        const isOut = p.stock_quantity === 0
+                                        return (
+                                            <tr
+                                                key={p.id}
+                                                onClick={() => {
+                                                    setSelectedId(p.id)
+                                                    setActiveDetailTab("specs")
+                                                    setDialogOpen(true)
+                                                }}
+                                                className={`group cursor-pointer transition-all ${isSelected
+                                                    ? "bg-zinc-100 dark:bg-white/[0.05] shadow-[inset_4px_0_0_0_#f97316]"
+                                                    : "hover:bg-zinc-100/50 dark:hover:bg-white/[0.02]"
+                                                    } border-b border-zinc-200 dark:border-white/[0.04]`}
+                                            >
+                                                <td className={`font-mono text-xs font-bold py-5 px-4 ${isSelected ? "text-orange-500" : "text-zinc-500 dark:text-white/30"}`}>
+                                                    {p.sku || "—"}
+                                                </td>
+                                                <td className="py-5 px-4">
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <span className="font-black text-[14px] text-zinc-900 dark:text-white tracking-tight">{p.name}</span>
+                                                        <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest">{p.part_number || "NO PART NUMBER"}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="py-5 px-4 text-center">
+                                                    <span className="inline-flex rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] px-2.5 py-1 text-[10px] font-black uppercase text-zinc-600 dark:text-white/40 tracking-wider">
+                                                        {p.category_name}
+                                                    </span>
+                                                </td>
+                                                <td className="py-5 px-4">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <span className={`font-mono text-[13px] font-bold tabular-nums ${isOut ? "text-red-500 dark:text-red-400" : isLow ? "text-amber-500 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                                                            {p.stock_quantity.toString().padStart(2, '0')}
+                                                        </span>
+                                                        {isLow && (
+                                                            <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-500 text-[9px] font-black uppercase tracking-tight border border-amber-500/20">
+                                                                Restock
+                                                            </span>
+                                                        )}
+                                                        {isOut && (
+                                                            <span className="px-2 py-0.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-500 text-[9px] font-black uppercase tracking-tight border border-red-500/20">
+                                                                Depleted
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="text-zinc-500 dark:text-white/40 py-5 px-4 tabular-nums text-right text-[13px] font-medium">₹{p.cost_price.toLocaleString("en-IN")}</td>
+                                                <td className="text-zinc-400 dark:text-white/30 py-5 px-4 text-center">
+                                                    <span className="text-[10px] font-black bg-zinc-100 dark:bg-white/[0.04] px-2 py-1 rounded-lg border border-zinc-200 dark:border-white/[0.08]">{markup(p)}</span>
+                                                </td>
+                                                <td className="font-black text-zinc-900 dark:text-white py-5 px-4 tabular-nums text-right text-[15px]">₹{p.selling_price.toLocaleString("en-IN")}</td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+
+                            {/* Mobile Card List */}
+                            <div className="md:hidden divide-y divide-zinc-200 dark:divide-white/[0.06] bg-white dark:bg-zinc-900">
                                 {filteredProducts.map((p) => {
                                     const isSelected = p.id === selectedId
                                     const isLow = p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
                                     const isOut = p.stock_quantity === 0
                                     return (
-                                        <tr
+                                        <div
                                             key={p.id}
                                             onClick={() => {
                                                 setSelectedId(p.id)
                                                 setActiveDetailTab("specs")
                                                 setDialogOpen(true)
                                             }}
-                                            className={`group cursor-pointer transition-all ${isSelected
-                                                ? "bg-zinc-100 dark:bg-white/[0.05] shadow-[inset_4px_0_0_0_#f97316]"
-                                                : "hover:bg-zinc-100/50 dark:hover:bg-white/[0.02]"
-                                                } border-b border-zinc-200 dark:border-white/[0.04]`}
+                                            className={cn(
+                                                "p-4 flex flex-col gap-2.5 transition-all cursor-pointer",
+                                                isSelected
+                                                    ? "bg-zinc-100 dark:bg-white/[0.05]"
+                                                    : "bg-white dark:bg-zinc-900"
+                                            )}
                                         >
-                                            <td className={`font-mono text-xs font-bold py-5 px-4 ${isSelected ? "text-orange-500" : "text-zinc-500 dark:text-white/30"}`}>
-                                                {p.sku || "—"}
-                                            </td>
-                                            <td className="py-5 px-4">
-                                                <div className="flex flex-col gap-0.5">
-                                                    <span className="font-black text-[14px] text-zinc-900 dark:text-white tracking-tight">{p.name}</span>
-                                                    <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest">{p.part_number || "NO PART NUMBER"}</span>
+                                            <div className="flex justify-between items-start gap-2">
+                                                <div className="min-w-0">
+                                                    <h4 className="text-sm font-semibold text-zinc-900 dark:text-white tracking-tight leading-tight break-words">
+                                                        {p.name}
+                                                    </h4>
+                                                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-zinc-500 dark:text-white/40">
+                                                        <span className="font-mono bg-zinc-100 dark:bg-white/[0.04] px-1 py-0.5 rounded">
+                                                            {p.sku || "No SKU"}
+                                                        </span>
+                                                        {p.part_number && (
+                                                            <span className="font-mono bg-zinc-100 dark:bg-white/[0.04] px-1 py-0.5 rounded">
+                                                                P/N: {p.part_number}
+                                                            </span>
+                                                        )}
+                                                        <span className="uppercase tracking-wider px-1 py-0.5 bg-zinc-100 dark:bg-white/[0.04] rounded">
+                                                            {p.category_name}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                            </td>
-                                            <td className="py-5 px-4 text-center">
-                                                <span className="inline-flex rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] px-2.5 py-1 text-[10px] font-black uppercase text-zinc-600 dark:text-white/40 tracking-wider">
-                                                    {p.category_name}
-                                                </span>
-                                            </td>
-                                            <td className="py-5 px-4">
-                                                <div className="flex items-center gap-2.5">
-                                                    <span className={`font-mono text-[13px] font-bold tabular-nums ${isOut ? "text-red-500 dark:text-red-400" : isLow ? "text-amber-500 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-                                                        {p.stock_quantity.toString().padStart(2, '0')}
+                                                <div className="text-right flex-shrink-0">
+                                                    <span className="text-sm font-bold text-zinc-900 dark:text-white">
+                                                        ₹{p.selling_price.toLocaleString("en-IN")}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="flex items-center justify-between mt-0.5">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[10px] uppercase font-bold text-zinc-400 dark:text-white/30">Stock:</span>
+                                                    <span className={cn(
+                                                        "font-mono text-xs font-bold",
+                                                        isOut ? "text-red-500" : isLow ? "text-amber-500" : "text-emerald-500"
+                                                    )}>
+                                                        {p.stock_quantity}
                                                     </span>
                                                     {isLow && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-500 text-[9px] font-black uppercase tracking-tight border border-amber-500/20">
-                                                            Restock
+                                                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[9px] font-bold uppercase tracking-tight border border-amber-500/20">
+                                                            Low
                                                         </span>
                                                     )}
                                                     {isOut && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-500 text-[9px] font-black uppercase tracking-tight border border-red-500/20">
-                                                            Depleted
+                                                        <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 text-[9px] font-bold uppercase tracking-tight border border-red-500/20">
+                                                            Out
                                                         </span>
                                                     )}
                                                 </div>
-                                            </td>
-                                            <td className="text-zinc-500 dark:text-white/40 py-5 px-4 tabular-nums text-right text-[13px] font-medium">₹{p.cost_price.toLocaleString("en-IN")}</td>
-                                            <td className="text-zinc-400 dark:text-white/30 py-5 px-4 text-center">
-                                                <span className="text-[10px] font-black bg-zinc-100 dark:bg-white/[0.04] px-2 py-1 rounded-lg border border-zinc-200 dark:border-white/[0.08]">{markup(p)}</span>
-                                            </td>
-                                            <td className="font-black text-zinc-900 dark:text-white py-5 px-4 tabular-nums text-right text-[15px]">₹{p.selling_price.toLocaleString("en-IN")}</td>
-                                        </tr>
+                                                <div className="text-right text-[10px] text-zinc-400 dark:text-white/30">
+                                                    Cost: ₹{p.cost_price.toLocaleString("en-IN")} ({markup(p)} margin)
+                                                </div>
+                                            </div>
+                                        </div>
                                     )
                                 })}
-                            </tbody>
-                        </table>
+                            </div>
+                        </>
                     )}
                 </div>
 
@@ -760,7 +874,7 @@ export function InventoryContent() {
                         {/* Footer Actions */}
                         <div className="p-4 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex gap-2">
                             <button
-                                onClick={() => { setDialogOpen(false); setSheetOpen(true) }}
+                                onClick={() => { setDialogOpen(false); router.push(`/dashboard/inventory?action=edit-product&id=${selectedId}`) }}
                                 className="flex-1 h-10 bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 rounded-xl text-xs font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm dark:shadow-none"
                             >
                                 Edit Part
@@ -779,8 +893,9 @@ export function InventoryContent() {
             <ProductSheet
                 open={sheetOpen}
                 onOpenChange={(val) => {
-                    setSheetOpen(val)
-                    if (!val) setSelectedId(null)
+                    if (!val) {
+                        router.push("/dashboard/inventory")
+                    }
                 }}
                 onSaved={fetchData}
                 initialData={selectedProduct}
@@ -788,14 +903,22 @@ export function InventoryContent() {
 
             <StockArrivalSheet
                 open={arrivalSheetOpen}
-                onOpenChange={setArrivalSheetOpen}
+                onOpenChange={(val) => {
+                    if (!val) {
+                        router.push("/dashboard/inventory")
+                    }
+                }}
                 onSaved={fetchData}
                 products={products}
             />
 
             <RestockSheet
                 open={restockSheetOpen}
-                onOpenChange={setRestockSheetOpen}
+                onOpenChange={(val) => {
+                    if (!val) {
+                        router.push("/dashboard/inventory")
+                    }
+                }}
                 products={products}
                 onOrderGenerated={fetchData}
             />

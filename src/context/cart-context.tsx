@@ -42,7 +42,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // ── Auth state watcher ───────────────────────────────────
     useEffect(() => {
         // Get initial session
-        supabase.auth.getSession().then(({ data: { session } }) => {
+        supabase.auth.getSession().then(({ data }: any) => {
+            const session = data?.session;
             if (session?.user) {
                 setUserId(session.user.id);
                 setAuthToken(session.access_token);

@@ -26,7 +26,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Loader2, Download, AlertTriangle, CheckCircle2 } from "lucide-react"
+import { Loader2, Download, AlertTriangle, CheckCircle2, ArrowLeft } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import {
@@ -272,19 +272,28 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
     }
 
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="w-full max-w-full sm:max-w-full flex flex-col h-full bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-white p-0 gap-0">
+        <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
+            <SheetContent className="w-full max-w-full sm:max-w-full flex flex-col h-full bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-white p-0 gap-0 [&>button]:hidden md:[&>button]:flex">
 
                 {/* Header */}
-                <div className="p-6 border-b border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-zinc-900/50">
-                    <SheetTitle className="text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-amber-500" />
-                        Restock Low Inventory
-                    </SheetTitle>
-                    <SheetDescription className="text-zinc-500 dark:text-white/40 mt-1">
-                        Select items to generate a formal Purchase Order (.xlsx).
-                        Items below your Low Stock Threshold are automatically listed here.
-                    </SheetDescription>
+                <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-zinc-900/50 gap-2 shrink-0">
+                    <button
+                        onClick={() => onOpenChange(false)}
+                        className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold md:hidden"
+                    >
+                        <ArrowLeft className="w-4.5 h-4.5" />
+                        <span>Back</span>
+                    </button>
+
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500 flex-shrink-0">
+                            <AlertTriangle className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                            <SheetTitle className="text-[14px] font-bold text-zinc-900 dark:text-white truncate">Restock Low Inventory</SheetTitle>
+                            <SheetDescription className="text-[10px] text-zinc-500 dark:text-white/30 truncate">Select items to generate a formal Purchase Order (.xlsx)</SheetDescription>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Filters */}
@@ -311,21 +320,21 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
 
                 {/* Grid */}
                 <div className="flex-1 overflow-auto">
-                    <Table>
+                    <Table className="w-full table-fixed md:table-auto">
                         <TableHeader className="bg-white dark:bg-zinc-900/50 sticky top-0 z-10">
                             <TableRow className="border-zinc-200 dark:border-white/[0.08] hover:bg-transparent">
-                                <TableHead className="w-10">
+                                <TableHead className="w-9">
                                     <Checkbox
                                         checked={selectedCount > 0 && selectedCount === filteredItems.length}
                                         onCheckedChange={toggleSelectAll}
                                         className="border-white/20 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
                                     />
                                 </TableHead>
-                                <TableHead className="text-zinc-500 dark:text-white/40">Part Details</TableHead>
-                                <TableHead className="text-zinc-500 dark:text-white/40 text-right">Stock / Limit</TableHead>
-                                <TableHead className="text-zinc-500 dark:text-white/40 text-right w-32">Suggest</TableHead>
-                                <TableHead className="text-zinc-500 dark:text-white/40 text-right w-32">Order Qty</TableHead>
-                                <TableHead className="text-zinc-500 dark:text-white/40 text-right">Cost</TableHead>
+                                <TableHead className="text-zinc-500 dark:text-white/40 text-xs md:text-sm">Part Details</TableHead>
+                                <TableHead className="text-zinc-500 dark:text-white/40 text-right whitespace-nowrap w-[70px] md:w-28 text-xs md:text-sm">Stock/Limit</TableHead>
+                                <TableHead className="text-zinc-500 dark:text-white/40 text-right w-24 whitespace-nowrap hidden md:table-cell text-xs md:text-sm">Suggest</TableHead>
+                                <TableHead className="text-zinc-500 dark:text-white/40 text-right w-[90px] md:w-28 text-xs md:text-sm">Order Qty</TableHead>
+                                <TableHead className="text-zinc-500 dark:text-white/40 text-right w-24 whitespace-nowrap hidden md:table-cell text-xs md:text-sm">Cost</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -338,7 +347,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                             ) : (
                                 filteredItems.map((item) => (
                                     <TableRow key={item.id} className="border-zinc-200 dark:border-white/[0.04] hover:bg-zinc-50 dark:bg-white/[0.02]">
-                                        <TableCell>
+                                        <TableCell className="w-9">
                                             <Checkbox
                                                 checked={item.selected}
                                                 onCheckedChange={(checked) => {
@@ -348,24 +357,28 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                                             />
                                         </TableCell>
                                         <TableCell>
-                                            <div className="flex flex-col">
-                                                <span className="font-medium text-zinc-900 dark:text-white/90">{item.name}</span>
-                                                <div className="flex items-center gap-2 text-[10px] text-zinc-500 dark:text-white/40">
+                                            <div className="flex flex-col min-w-0">
+                                                <span className="font-medium text-zinc-900 dark:text-white/90 text-xs truncate" title={item.name}>{item.name}</span>
+                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] md:text-[10px] text-zinc-500 dark:text-white/40 truncate">
                                                     <span>{item.supplier_name}</span>
                                                     {item.part_number && <span>• P/N: {item.part_number}</span>}
                                                 </div>
+                                                <div className="flex items-center gap-3 mt-1.5 text-[10px] text-zinc-600 dark:text-zinc-400 md:hidden font-medium">
+                                                    <span>Sug: <strong className="text-zinc-950 dark:text-zinc-200 font-bold">{Math.max(0, (item.threshold * 2) - item.current_stock) || 10}</strong></span>
+                                                    <span>Cost: <strong className="text-zinc-950 dark:text-zinc-200 font-bold">₹{(item.to_order * item.cost_price).toLocaleString()}</strong></span>
+                                                </div>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-right font-mono">
-                                            <span className="text-red-400 font-bold">{item.current_stock}</span> / <span className="text-zinc-500 dark:text-white/30">{item.threshold}</span>
+                                        <TableCell className="text-right font-mono whitespace-nowrap w-[70px] md:w-28 text-xs md:text-sm">
+                                            <span className="text-red-400 font-bold">{item.current_stock}</span>/<span className="text-zinc-500 dark:text-white/30">{item.threshold}</span>
                                         </TableCell>
-                                        <TableCell className="text-right font-mono text-zinc-600 dark:text-white/50">
+                                        <TableCell className="text-right font-mono text-zinc-600 dark:text-white/50 w-24 whitespace-nowrap hidden md:table-cell">
                                             {Math.max(0, (item.threshold * 2) - item.current_stock) || 10}
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right w-[90px] md:w-28">
                                             <Input
                                                 type="number"
-                                                className="h-7 w-20 text-right bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] text-xs"
+                                                className="h-7 w-[70px] md:w-20 text-right bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] text-xs ml-auto"
                                                 value={item.to_order}
                                                 onChange={(e) => {
                                                     const val = parseInt(e.target.value) || 0
@@ -373,7 +386,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                                                 }}
                                             />
                                         </TableCell>
-                                        <TableCell className="text-right text-xs font-mono text-zinc-600 dark:text-white/60">
+                                        <TableCell className="text-right text-xs font-mono text-zinc-600 dark:text-white/60 w-24 whitespace-nowrap hidden md:table-cell">
                                             ₹{(item.to_order * item.cost_price).toLocaleString()}
                                         </TableCell>
                                     </TableRow>
@@ -384,18 +397,26 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-6 border-t border-zinc-200 dark:border-white/[0.08] flex justify-end gap-3 bg-white dark:bg-zinc-900/80">
-                    <Button variant="outline" onClick={() => onOpenChange(false)} className="border-zinc-200 dark:border-white/10 bg-transparent hover:bg-zinc-100 dark:bg-white/5 text-zinc-900 dark:text-white hover:text-zinc-900 dark:text-white">
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleGenerateOrderClick}
-                        disabled={loading || selectedCount === 0}
-                        className="bg-emerald-500 hover:bg-emerald-600 text-zinc-900 dark:text-white gap-2 font-bold"
-                    >
-                        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                        Generate Order ({selectedCount})
-                    </Button>
+                <div className="p-6 pb-28 md:pb-6 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between gap-3 bg-white dark:bg-zinc-900/80">
+                    <div className="flex flex-col items-start">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-white/40 font-semibold">Total Order Cost</span>
+                        <span className="text-sm md:text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                            ₹{totalOrderValue.toLocaleString()}
+                        </span>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="outline" onClick={() => onOpenChange(false)} className="border-zinc-200 dark:border-white/10 bg-transparent hover:bg-zinc-100 dark:bg-white/5 text-zinc-900 dark:text-white hover:text-zinc-900 dark:text-white text-xs md:text-sm h-9 px-3">
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleGenerateOrderClick}
+                            disabled={loading || selectedCount === 0}
+                            className="bg-emerald-500 hover:bg-emerald-600 text-zinc-900 dark:text-white gap-2 font-bold text-xs md:text-sm h-9 px-3"
+                        >
+                            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                            Generate ({selectedCount})
+                        </Button>
+                    </div>
                 </div>
 
             </SheetContent>

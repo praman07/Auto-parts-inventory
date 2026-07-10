@@ -21,7 +21,7 @@ export async function GET() {
 
         if (sErr) throw sErr;
 
-        const todaySales = (todaySalesData || []).reduce((s, r) => s + Number(r.total_amount), 0)
+        const todaySales = (todaySalesData || []).reduce((s: number, r: any) => s + Number(r.total_amount), 0)
 
         // Hourly breakdown
         const hourlyMap: Record<string, number> = {}
@@ -33,11 +33,11 @@ export async function GET() {
         const hourlySales = Object.entries(hourlyMap).map(([hour, total]) => ({ hour, total }))
 
         // All recent sales for today
-        const allSales = (todaySalesData || []).map(s => ({
+        const allSales = (todaySalesData || []).map((s: any) => ({
             id: s.id,
             total: Number(s.total_amount),
             date: s.created_at
-        })).sort((a, b) => b.date.localeCompare(a.date))
+        })).sort((a: any, b: any) => b.date.localeCompare(a.date))
 
         // 2) Yesterday's sales (for trend)
         const { data: yesterdaySalesData } = await supabase
@@ -46,7 +46,7 @@ export async function GET() {
             .gte("created_at", yesterdayStart)
             .lt("created_at", todayStart)
 
-        const yesterdaySales = (yesterdaySalesData || []).reduce((s, r) => s + Number(r.total_amount), 0)
+        const yesterdaySales = (yesterdaySalesData || []).reduce((s: number, r: any) => s + Number(r.total_amount), 0)
 
         // 3) Monthly revenue
         const { data: monthSalesData } = await supabase
@@ -54,7 +54,7 @@ export async function GET() {
             .select("total_amount")
             .gte("created_at", monthStart)
 
-        const monthRevenue = (monthSalesData || []).reduce((s, r) => s + Number(r.total_amount), 0)
+        const monthRevenue = (monthSalesData || []).reduce((s: number, r: any) => s + Number(r.total_amount), 0)
 
         // 4) Inventory value + Category breakdown
         const { data: productsData } = await supabase
@@ -62,7 +62,7 @@ export async function GET() {
             .select("cost_price, selling_price, stock_quantity, low_stock_threshold, name, categories(name)")
 
         const products = productsData || []
-        const inventoryValue = products.reduce((s, p) => s + Number(p.cost_price) * Number(p.stock_quantity), 0)
+        const inventoryValue = products.reduce((s: number, p: any) => s + Number(p.cost_price) * Number(p.stock_quantity), 0)
         const totalSKUs = products.length
 
         const catMap: Record<string, { count: number; value: number }> = {}
@@ -78,10 +78,10 @@ export async function GET() {
 
         // 5) Low stock count + items
         const lowStockProducts = products.filter(
-            (p) => Number(p.stock_quantity) <= Number(p.low_stock_threshold) && Number(p.stock_quantity) > 0
+            (p: any) => Number(p.stock_quantity) <= Number(p.low_stock_threshold) && Number(p.stock_quantity) > 0
         )
         const lowStockCount = lowStockProducts.length
-        const lowStockItems = lowStockProducts.slice(0, 5).map((p) => ({
+        const lowStockItems = lowStockProducts.slice(0, 5).map((p: any) => ({
             name: p.name,
             qty: Number(p.stock_quantity),
         }))
@@ -117,10 +117,10 @@ export async function GET() {
         // 7) Dead stock
         const soldProductIds = new Set(Object.keys(productSales))
         const deadStockItems = (allProducts || [])
-            .filter((p) => !soldProductIds.has(p.id))
+            .filter((p: any) => !soldProductIds.has(p.id))
             .slice(0, 10)
-            .map((p) => {
-                const prod = products.find((pr) => pr.name === p.name)
+            .map((p: any) => {
+                const prod = products.find((pr: any) => pr.name === p.name)
                 const val = prod ? Number(prod.cost_price) * Number(prod.stock_quantity) : 0
                 return {
                     name: p.name,
@@ -137,7 +137,7 @@ export async function GET() {
 
         const monthActivityMap: Record<string, { count: number; revenue: number }> = {}
         const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        months.forEach(m => monthActivityMap[m] = { count: 0, revenue: 0 })
+        months.forEach((m: string) => monthActivityMap[m] = { count: 0, revenue: 0 })
 
         for (const s of yearSalesData || []) {
             const monthIndex = new Date(s.created_at).getMonth()

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, ShoppingBag, Filter, ArrowRight, Loader2, Package } from "lucide-react";
+import { Search, ShoppingBag, Filter, ArrowRight, Loader2, Package, Minus, Plus } from "lucide-react";
 import { fetchWithRetry } from "@/lib/api-client";
 import { Button } from "@/components/ui/animated-button";
 import { useCart } from "@/context/cart-context";
@@ -24,7 +24,7 @@ export default function ShopListingPage() {
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
     const [activeCategory, setActiveCategory] = useState("All");
-    const { items: cartItems, addItem } = useCart();
+    const { items: cartItems, addItem, updateQuantity, removeItem } = useCart();
 
     useEffect(() => {
         async function fetchProducts() {
@@ -150,17 +150,52 @@ export default function ShopListingPage() {
                                             <span className="text-xl font-black text-zinc-900 tracking-tight">₹{product.selling_price.toLocaleString("en-IN")}</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    addItem({ id: product.id, name: product.name, price: product.selling_price, image: product.image_url || "" });
-                                                }}
-                                                className="h-12 px-4 bg-orange-600 text-white font-black text-xs uppercase tracking-widest rounded-2xl flex items-center justify-center gap-2 hover:bg-zinc-950 transition-all shadow-xl shadow-orange-600/20 whitespace-nowrap"
-                                            >
-                                                {cartItems.find(i => i.id === product.id)
-                                                    ? `Added (${cartItems.find(i => i.id === product.id)?.quantity})`
-                                                    : "Select Part"}
-                                            </button>
+                                            {(() => {
+                                                const cartItem = cartItems.find(i => i.id === product.id);
+                                                if (cartItem) {
+                                                    return (
+                                                        <div className="flex items-center bg-zinc-100 rounded-2xl p-1 border border-zinc-200">
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.preventDefault();
+                                                                    const nextQty = cartItem.quantity - 1;
+                                                                    if (nextQty <= 0) {
+                                                                        removeItem(product.id);
+                                                                    } else {
+                                                                        updateQuantity(product.id, nextQty);
+                                                                    }
+                                                                }}
+                                                                className="w-10 h-10 rounded-xl hover:bg-white flex items-center justify-center transition-colors text-zinc-500 hover:text-zinc-950 active:scale-90"
+                                                                title="Decrease quantity"
+                                                            >
+                                                                <Minus className="w-4 h-4" />
+                                                            </button>
+                                                            <span className="w-10 text-center font-black text-sm text-zinc-900">{cartItem.quantity}</span>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.preventDefault();
+                                                                    updateQuantity(product.id, cartItem.quantity + 1);
+                                                                }}
+                                                                className="w-10 h-10 rounded-xl hover:bg-white flex items-center justify-center transition-colors text-zinc-500 hover:text-zinc-950 active:scale-90"
+                                                                title="Increase quantity"
+                                                            >
+                                                                <Plus className="w-4 h-4" />
+                                                            </button>
+                                                        </div>
+                                                    );
+                                                }
+                                                return (
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            addItem({ id: product.id, name: product.name, price: product.selling_price, image: product.image_url || "" });
+                                                        }}
+                                                        className="h-12 px-5 bg-orange-600 text-white font-black text-xs uppercase tracking-wider rounded-2xl flex items-center justify-center gap-2 hover:bg-zinc-950 transition-all shadow-xl shadow-orange-600/20 whitespace-nowrap active:scale-95"
+                                                    >
+                                                        Select Part
+                                                    </button>
+                                                );
+                                            })()}
                                         </div>
                                     </div>
                                 </motion.div>

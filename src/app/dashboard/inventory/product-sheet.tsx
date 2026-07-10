@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import { X, Loader2, ChevronDown, Plus, Check, Sparkles, Package, CloudUpload } from "lucide-react"
+import { X, Loader2, ChevronDown, Plus, Check, Sparkles, Package, CloudUpload, ArrowLeft } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 
@@ -409,7 +409,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
         if (supps) setSuppliers(supps)
         if (comps) setCompanies(comps)
         if (bks) {
-            setBikes(bks.map(b => ({ id: b.id, name: `${b.model_name}${b.year_optional ? ` (${b.year_optional})` : ''}`, company_id: b.company_id })))
+            setBikes(bks.map((b: any) => ({ id: b.id, name: `${b.model_name}${b.year_optional ? ` (${b.year_optional})` : ''}`, company_id: b.company_id })))
         }
     }, [])
 
@@ -632,17 +632,29 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
 
             <div className="relative w-[900px] max-w-full bg-white dark:bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-white/[0.08] flex flex-col animate-in slide-in-from-right duration-300">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/[0.06]">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
-                            <Package className="w-5 h-5 text-orange-500" />
+                <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-zinc-900/50 gap-2 shrink-0">
+                    <button
+                        onClick={() => onOpenChange(false)}
+                        className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold md:hidden"
+                    >
+                        <ArrowLeft className="w-4.5 h-4.5" />
+                        <span>Back</span>
+                    </button>
+
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20 flex-shrink-0">
+                            <Package className="w-4.5 h-4.5 text-orange-500" />
                         </div>
-                        <div>
-                            <h2 className="text-[15px] font-black text-zinc-900 dark:text-white tracking-tight">{initialData?.id ? "Edit Inventory" : "New Inventory Unit"}</h2>
-                            <p className="text-[11px] text-zinc-500 font-bold uppercase tracking-widest">{initialData?.id ? "Modify existing record" : "Register new unit"}</p>
+                        <div className="min-w-0">
+                            <h2 className="text-[14px] font-bold text-zinc-900 dark:text-white truncate">{initialData?.id ? "Edit Inventory" : "New Inventory Unit"}</h2>
+                            <p className="text-[10px] text-zinc-500 dark:text-white/30 truncate">{initialData?.id ? "Modify existing record" : "Register new unit"}</p>
                         </div>
                     </div>
-                    <button onClick={() => onOpenChange(false)} className="p-1.5 text-zinc-400 dark:text-white/25 hover:text-zinc-600 dark:text-white/50 hover:bg-zinc-50 dark:bg-white/[0.04] rounded-lg transition-colors">
+
+                    <button
+                        onClick={() => onOpenChange(false)}
+                        className="hidden md:flex p-1.5 text-zinc-400 dark:text-white/25 hover:text-zinc-600 dark:text-white/50 hover:bg-zinc-50 dark:bg-white/[0.04] rounded-lg transition-colors"
+                    >
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -1012,7 +1024,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                 </div>
 
                 {/* ─── Footer / Actions ─── */}
-                <div className="px-8 py-6 border-t border-zinc-200 dark:border-white/[0.06] bg-white dark:bg-zinc-900/50 backdrop-blur-xl flex items-center gap-4">
+                <div className="px-8 pt-6 pb-28 md:py-6 border-t border-zinc-200 dark:border-white/[0.06] bg-white dark:bg-zinc-900/50 backdrop-blur-xl flex items-center gap-4">
                     <button
                         type="button"
                         onClick={() => onOpenChange(false)}

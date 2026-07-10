@@ -15,17 +15,20 @@ export const navItems = [
         title: "Dashboard",
         href: "/dashboard",
         icon: LayoutDashboard,
+        mobileHidden: true,
     },
     {
         title: "Quick Sale",
         href: "/dashboard/sale",
         icon: ShoppingCart,
         variant: "primary" as const,
+        mobileHidden: true,
     },
     {
         title: "Inventory",
         href: "/dashboard/inventory",
         icon: Package,
+        mobileHidden: true,
     },
     {
         title: "Appointments",

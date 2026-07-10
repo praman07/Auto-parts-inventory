@@ -29,9 +29,9 @@ export function UserHeader({ className }: UserHeaderProps) {
 
     useEffect(() => {
         setMounted(true);
-        supabase.auth.getUser().then(({ data: { user } }) => setUser(user));
+        supabase.auth.getUser().then(({ data }: any) => setUser(data?.user || null));
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (_, session) => setUser(session?.user || null)
+            (_: any, session: any) => setUser(session?.user || null)
         );
         return () => subscription.unsubscribe();
     }, []);
@@ -149,7 +149,7 @@ export function UserHeader({ className }: UserHeaderProps) {
                 </button>
 
                 {/* Cart */}
-                <Link href="/cart" className="relative p-2 transition-colors group">
+                <Link href="/cart" className="hidden md:block relative p-2 transition-colors group">
                     <motion.div
                         animate={isAnimating ? {
                             rotate: [0, -20, 20, -20, 20, 0],

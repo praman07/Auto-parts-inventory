@@ -115,7 +115,7 @@ export function Hero() {
     }, [bgImages.length]);
 
     useEffect(() => {
-        supabase.from("settings").select("*").single().then(({ data }) => {
+        supabase.from("settings").select("*").single().then(({ data }: any) => {
             if (data) {
                 setSettings(data);
                 if (data.hero_images) {

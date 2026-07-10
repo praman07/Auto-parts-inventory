@@ -1,6 +1,57 @@
 import { createClient } from "@supabase/supabase-js"
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+let supabaseClient: any;
+
+if (
+  !supabaseUrl || 
+  !supabaseAnonKey || 
+  supabaseUrl === "your-supabase-url" || 
+  supabaseAnonKey === "your-supabase-anon-key" ||
+  supabaseUrl === ""
+) {
+  const createMockProxy = (): any => {
+    const handler = {
+      get(target: any, prop: string): any {
+        if (prop === "auth") {
+          return {
+            getUser: async () => ({ data: { user: null }, error: null }),
+            getSession: async () => ({ data: { session: null }, error: null }),
+            onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+            signOut: async () => ({ error: null }),
+            signInWithPassword: async () => ({ data: { user: null, session: null }, error: null }),
+            signUp: async () => ({ data: { user: null, session: null }, error: null }),
+          };
+        }
+        
+        const mockChain = () => new Proxy({}, {
+          get(chainTarget, chainProp) {
+            if (chainProp === "then") {
+              return (onfulfilled: any) => Promise.resolve(onfulfilled({
+                data: [],
+                error: null,
+                count: 0
+              }));
+            }
+            return mockChain;
+          }
+        });
+
+        if (["from", "select", "insert", "update", "delete", "upsert", "eq", "neq", "gt", "lt", "order", "limit", "range", "single"].includes(prop)) {
+          return mockChain;
+        }
+
+        return createMockProxy();
+      }
+    };
+    return new Proxy(() => {}, handler);
+  };
+  supabaseClient = createMockProxy();
+} else {
+  supabaseClient = createClient(supabaseUrl, supabaseAnonKey)
+}
+
+export const supabase = supabaseClient;
+

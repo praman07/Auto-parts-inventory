@@ -2,6 +2,7 @@
 
 import { Sidebar } from "@/components/layouts/sidebar";
 import { AdminHeader } from "@/components/layouts/admin-header";
+import { AdminBottomNav } from "@/components/layouts/admin-bottom-nav";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { usePathname, useRouter } from "next/navigation";
@@ -54,11 +55,12 @@ export default function DashboardLayout({
             {/* Main Content Area */}
             <div className="flex flex-1 flex-col overflow-hidden">
                 <AdminHeader onMenuToggle={() => setIsMobileMenuOpen(true)} />
-                <main className="flex-1 overflow-y-auto p-4 md:p-5">
+                <main className="flex-1 overflow-y-auto p-4 md:p-5 pb-28 md:pb-5">
                     <div className="mx-auto max-w-7xl animate-fade-in-up">
                         {children}
                     </div>
                 </main>
+                <AdminBottomNav />
             </div>
         </div>
     );

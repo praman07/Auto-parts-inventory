@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { X, Loader2, Search, Plus, Trash2, Package, Check, Clipboard } from "lucide-react"
+import { X, Loader2, Search, Plus, Trash2, Package, Check, Clipboard, ArrowLeft } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -71,7 +71,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
 
             // Fetch suppliers
             supabase.from("suppliers").select("id, name").order("name")
-                .then(({ data }) => {
+                .then(({ data }: any) => {
                     if (data) setSuppliers(data)
                 })
 
@@ -88,9 +88,9 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                 .eq("supplier_id", selectedSupplier)
                 .eq("status", "pending")
                 .order("created_at", { ascending: false })
-                .then(({ data }) => {
+                .then(({ data }: any) => {
                     if (data) {
-                        setPendingOrders(data.map(o => {
+                        setPendingOrders(data.map((o: any) => {
                             const items = o.purchase_order_items || []
                             const totalValue = items.reduce((sum: number, i: any) => sum + (i.quantity_ordered * (i.unit_cost || 0)), 0)
                             return {
@@ -120,7 +120,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                     .eq("order_id", selectedOrder)
 
                 if (items) {
-                    const mappedItems = items.map(i => {
+                    const mappedItems = items.map((i: any) => {
                         const product = Array.isArray(i.products) ? i.products[0] : i.products
                         if (!product) return null
 
@@ -289,17 +289,29 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
 
             <div className="relative w-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-white/[0.08] flex flex-col animate-in slide-in-from-right duration-200 text-zinc-900 dark:text-white">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/[0.06]">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-zinc-900/50 gap-2 shrink-0">
+                    <button
+                        onClick={() => onOpenChange(false)}
+                        className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold md:hidden"
+                    >
+                        <ArrowLeft className="w-4.5 h-4.5" />
+                        <span>Back</span>
+                    </button>
+
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 flex-shrink-0">
                             <Plus className="w-4 h-4" />
                         </div>
-                        <div>
-                            <h2 className="text-[15px] font-bold text-zinc-900 dark:text-white">Stock Arrival</h2>
-                            <p className="text-[11px] text-zinc-500 dark:text-white/30">Update quantities for existing parts</p>
+                        <div className="min-w-0">
+                            <h2 className="text-[14px] font-bold text-zinc-900 dark:text-white truncate">Stock Arrival</h2>
+                            <p className="text-[10px] text-zinc-500 dark:text-white/30 truncate">Update quantities for existing parts</p>
                         </div>
                     </div>
-                    <button onClick={() => onOpenChange(false)} className="p-1.5 text-zinc-400 dark:text-white/25 hover:text-zinc-600 dark:text-white/50 hover:bg-zinc-50 dark:bg-white/[0.04] rounded-lg transition-colors">
+
+                    <button
+                        onClick={() => onOpenChange(false)}
+                        className="hidden md:flex p-1.5 text-zinc-400 dark:text-white/25 hover:text-zinc-600 dark:text-white/50 hover:bg-zinc-50 dark:bg-white/[0.04] rounded-lg transition-colors"
+                    >
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -368,7 +380,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                             </div>
 
                             {selectedOrder !== "none" && (
-                                <p className="text-[10px] text-emerald-400/70 italic ml-1">
+                                <p className="text-[10px] text-emerald-600 dark:text-emerald-400/80 font-medium italic ml-1">
                                     Items from this order will be loaded automatically.
                                 </p>
                             )}
@@ -445,7 +457,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                                     <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{item.sku || "No SKU"}</span>
                                                     <span className="text-zinc-500 dark:text-white/10 text-[8px]">•</span>
                                                     <span className="text-[10px] font-bold text-zinc-500 dark:text-white/30">Current: {item.current}</span>
-                                                    {item.cost > 0 && <span className="text-[10px] font-mono text-emerald-400/50">Cost: ₹{item.cost}</span>}
+                                                    {item.cost > 0 && <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">Cost: ₹{item.cost}</span>}
                                                 </div>
                                             </div>
 
@@ -475,22 +487,24 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-zinc-200 dark:border-white/[0.06] flex gap-3">
-                    <button
-                        onClick={() => onOpenChange(false)}
-                        className="flex-1 h-12 text-[13px] font-bold text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.04] rounded-xl transition-colors"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        onClick={handleSave}
-                        disabled={saving || selectedItems.length === 0}
-                        className="flex-[2] h-12 bg-white text-zinc-900 rounded-xl font-bold text-[13px] hover:bg-zinc-200 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
-                    >
-                        {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-                        {saving ? "Updating..." : "Update Inventory"}
-                    </button>
-                </div>
+                {selectedOrder !== "none" && (
+                    <div className="p-6 pb-20 md:pb-6 border-t border-zinc-200 dark:border-white/[0.06] flex gap-3">
+                        <button
+                            onClick={() => onOpenChange(false)}
+                            className="flex-1 h-12 text-[13px] font-bold text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.04] rounded-xl transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleSave}
+                            disabled={saving || selectedItems.length === 0}
+                            className="flex-[2] h-12 bg-white text-zinc-900 rounded-xl font-bold text-[13px] hover:bg-zinc-200 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                        >
+                            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                            {saving ? "Updating..." : "Update Inventory"}
+                        </button>
+                    </div>
+                )}
             </div>
 
             <Dialog open={!!orderToDelete} onOpenChange={(open) => !open && setOrderToDelete(null)}>

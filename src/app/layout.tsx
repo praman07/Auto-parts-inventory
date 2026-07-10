@@ -17,6 +17,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Bhogal Auto Service",
   description: "Bhogal Auto Service Workshop & Spares",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Bhogal Auto",
+  },
 };
 
 export default function RootLayout({

@@ -1,0 +1,36 @@
+{
+  "name": "Bhogal Auto Service",
+  "short_name": "Bhogal Auto",
+  "description": "Genuine Spare Parts & Motorcycle Services",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#f97316",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo-new.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Shop Spares",
+      "url": "/shop",
+      "icons": [{ "src": "/logo-new.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Book Service",
+      "url": "/book",
+      "icons": [{ "src": "/logo-new.png", "sizes": "192x192" }]
+    }
+  ]
+}

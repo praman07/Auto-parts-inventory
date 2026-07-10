@@ -44,7 +44,7 @@ export function Sidebar({ className }: SidebarProps) {
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <li key={item.href}>
+              <li key={item.href} className={cn((item as any).mobileHidden && "hidden md:block")}>
                 <Link
                   href={item.href}
                   className={cn(
