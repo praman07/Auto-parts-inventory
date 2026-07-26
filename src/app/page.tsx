@@ -1,11 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Hero } from "@/components/marketing/Hero";
-import { Footer } from "@/components/layouts/footer";
 import { UserHeader } from "@/components/layouts/user-header";
 import { UserSecurity } from "@/components/UserSecurity";
-import { BottomNav } from "@/components/layouts/bottom-nav";
-import { InstallPwaBanner } from "@/components/layouts/install-pwa-banner";
+
+const Footer = dynamic(() => import("@/components/layouts/footer").then(mod => mod.Footer), { ssr: false });
+const BottomNav = dynamic(() => import("@/components/layouts/bottom-nav").then(mod => mod.BottomNav), { ssr: false });
+const InstallPwaBanner = dynamic(() => import("@/components/layouts/install-pwa-banner").then(mod => mod.InstallPwaBanner), { ssr: false });
 
 export default function LandingPage() {
   return (

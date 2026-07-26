@@ -19,9 +19,11 @@ import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { fetchWithRetry } from "@/lib/api-client"
-import { ProductSheet } from "./product-sheet"
-import { StockArrivalSheet } from "./stock-arrival-sheet"
-import { RestockSheet } from "./restock-sheet"
+import dynamic from "next/dynamic"
+
+const ProductSheet = dynamic(() => import("./product-sheet").then(mod => mod.ProductSheet), { ssr: false })
+const StockArrivalSheet = dynamic(() => import("./stock-arrival-sheet").then(mod => mod.StockArrivalSheet), { ssr: false })
+const RestockSheet = dynamic(() => import("./restock-sheet").then(mod => mod.RestockSheet), { ssr: false })
 import { cn } from "@/lib/utils"
 import {
     Select,

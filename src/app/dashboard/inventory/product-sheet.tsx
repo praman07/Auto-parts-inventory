@@ -46,7 +46,6 @@ function Dropdown({
     useEffect(() => {
         if (open) {
             setSearch("")
-            setTimeout(() => inputRef.current?.focus(), 50)
         }
     }, [open])
 
@@ -213,7 +212,6 @@ function MultiSelectDropdown({
                 <div className="absolute z-50 mt-1.5 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
                     <div className="p-2">
                         <input
-                            autoFocus
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -291,7 +289,7 @@ function BikeSheet({
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-white dark:bg-black/80 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
+            <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
             <div className="relative w-full max-w-sm bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.1] rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between">
                     <div>
@@ -654,10 +652,10 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
 
     /* ── Main Form ─── */
     return (
-        <div className="fixed inset-0 z-50 flex justify-end">
-            <div className="absolute inset-0 bg-white dark:bg-black/60 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6">
+            <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
 
-            <div className="relative w-[900px] max-w-full bg-white dark:bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-white/[0.08] flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-2xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-zinc-900/50 gap-2 shrink-0">
                     <button
@@ -688,9 +686,9 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
 
                 {/* Scrollable body */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
-                    <div className="p-8 grid grid-cols-12 gap-x-8 gap-y-6">
+                    <div className="p-4 sm:p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
                         {/* LEFT COLUMN: Identity & Media (Col 1-5) */}
-                        <div className="col-span-12 lg:col-span-5 space-y-6">
+                        <div className="col-span-1 md:col-span-5 space-y-6">
                             {/* Product Name */}
                             <div>
                                 <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-widest mb-2.5">Product Name *</label>
@@ -700,7 +698,6 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     placeholder="e.g. Brake Pads — Front"
-                                    autoFocus
                                     className="w-full h-14 px-5 text-[16px] bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-2xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/10 focus:border-orange-500/40 transition-all font-black tracking-tight"
                                 />
                             </div>
@@ -800,7 +797,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                         </div>
 
                         {/* RIGHT COLUMN: Configuration & Specs (Col 6-12) */}
-                        <div className="col-span-12 lg:col-span-7 space-y-8 lg:pl-4 lg:border-l lg:border-zinc-200 dark:border-white/[0.04]">
+                        <div className="col-span-1 md:col-span-7 space-y-8 md:pl-4 md:border-l md:border-zinc-200 dark:border-white/[0.04]">
                             {/* Section: Taxonomy */}
                             <div className="space-y-4">
                                 <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] mb-4">Taxonomy & Source</p>

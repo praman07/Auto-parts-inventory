@@ -18,6 +18,17 @@ export default function DashboardLayout({
     const router = useRouter();
 
     useEffect(() => {
+        // Set dashboard manifest so installed PWA launches directly into /dashboard
+        let manifestLink = document.querySelector("link[rel='manifest']") as HTMLLinkElement;
+        if (!manifestLink) {
+            manifestLink = document.createElement("link");
+            manifestLink.rel = "manifest";
+            document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = "/manifest-dashboard.json";
+    }, []);
+
+    useEffect(() => {
         if (pathname === '/dashboard/login') {
             setIsAuthenticated(true);
             return;

@@ -17,7 +17,9 @@ import {
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
-import { SupplierSheet } from "./supplier-sheet"
+import dynamic from "next/dynamic"
+
+const SupplierSheet = dynamic(() => import("./supplier-sheet").then(mod => mod.SupplierSheet), { ssr: false })
 
 interface Supplier {
     id: string

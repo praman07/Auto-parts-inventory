@@ -1,7 +1,9 @@
-const CACHE_NAME = 'bhogal-auto-v1';
+const CACHE_NAME = 'bhogal-auto-v2';
 const ASSETS_TO_CACHE = [
   '/',
+  '/dashboard',
   '/manifest.json',
+  '/manifest-dashboard.json',
   '/logo.png',
   '/logo-new.png',
   '/globals.css',

@@ -75,8 +75,6 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                 .then(({ data }: any) => {
                     if (data) setSuppliers(data)
                 })
-
-            setTimeout(() => searchRef.current?.focus(), 150)
         }
     }, [open])
 

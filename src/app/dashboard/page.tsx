@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import {
@@ -42,8 +43,23 @@ interface DashboardData {
 }
 
 import { DashboardSection } from "@/components/dashboard/dashboard-section"
-import { StreakHeatmap } from "@/components/dashboard/streak-heatmap"
-import { DailySalesModal } from "@/components/dashboard/daily-sales-modal"
+
+const StreakHeatmap = dynamic(
+    () => import("@/components/dashboard/streak-heatmap").then(mod => mod.StreakHeatmap),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/[0.04] animate-pulse">
+                <p className="text-xs text-zinc-400 dark:text-white/20 font-bold uppercase tracking-widest">Loading Activity Heatmap...</p>
+            </div>
+        )
+    }
+)
+
+const DailySalesModal = dynamic(
+    () => import("@/components/dashboard/daily-sales-modal").then(mod => mod.DailySalesModal),
+    { ssr: false }
+)
 import {
     Table,
     TableBody,
