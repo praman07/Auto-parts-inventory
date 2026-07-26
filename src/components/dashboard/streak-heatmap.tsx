@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useRef, useEffect } from "react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -11,6 +11,7 @@ type Props = {
 }
 
 export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClick }: Props) {
+    const scrollRef = useRef<HTMLDivElement>(null)
     // Generate all days for the year
     const days = useMemo(() => {
         const days = []
@@ -82,10 +83,25 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
             }
         })
         return labels
-    }, [weeks])
+    }, [weeks, months])
+
+    useEffect(() => {
+        if (scrollRef.current && monthLabels.length > 0) {
+            const currentMonthIndex = new Date().getMonth()
+            const currentMonthName = months[currentMonthIndex]
+            const targetMonth = monthLabels.find((m) => m.name === currentMonthName)
+            if (targetMonth) {
+                // Each week index is 13px wide; offset slightly to center
+                const scrollPos = Math.max(0, targetMonth.weekIndex * 13 - 36)
+                scrollRef.current.scrollTo({ left: scrollPos, behavior: "smooth" })
+            } else {
+                scrollRef.current.scrollTo({ left: scrollRef.current.scrollWidth, behavior: "smooth" })
+            }
+        }
+    }, [monthLabels, months])
 
     return (
-        <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
+        <div ref={scrollRef} className="w-full overflow-x-auto pb-2 scrollbar-hide">
             <div className="flex flex-col gap-1 w-fit mx-auto lg:mx-0">
                 {/* Month labels - Positioned based on week index */}
                 <div className="relative h-4 mb-2" style={{ marginLeft: "36px" }}>

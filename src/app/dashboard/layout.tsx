@@ -7,6 +7,8 @@ import { useState, useEffect } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { usePathname, useRouter } from "next/navigation";
 
+import { DashboardInstallBanner } from "@/components/dashboard/dashboard-install-banner";
+
 export default function DashboardLayout({
     children,
 }: {
@@ -68,6 +70,7 @@ export default function DashboardLayout({
                 <AdminHeader onMenuToggle={() => setIsMobileMenuOpen(true)} />
                 <main className="flex-1 overflow-y-auto p-4 md:p-5 pb-28 md:pb-5">
                     <div className="mx-auto max-w-7xl animate-fade-in-up">
+                        <DashboardInstallBanner />
                         {children}
                     </div>
                 </main>

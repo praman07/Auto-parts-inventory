@@ -1,14 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { LayoutDashboard, Package, ShoppingCart, Box, Import } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function AdminBottomNav() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const router = useRouter();
     const action = searchParams.get("action");
+
+    const handleNavigate = (e: React.SyntheticEvent, href: string) => {
+        e.preventDefault();
+        if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+        router.push(href);
+    };
 
     const navItems = [
         {
@@ -55,6 +64,8 @@ export function AdminBottomNav() {
                             <Link
                                 key={item.href}
                                 href={item.href}
+                                onPointerDown={(e) => handleNavigate(e, item.href)}
+                                onClick={(e) => handleNavigate(e, item.href)}
                                 className="flex flex-col items-center justify-center flex-1 h-full py-1 gap-0.5 text-center transition-all active:scale-95 relative -top-3"
                             >
                                 <div className={cn(
@@ -79,6 +90,8 @@ export function AdminBottomNav() {
                         <Link
                             key={item.href}
                             href={item.href}
+                            onPointerDown={(e) => handleNavigate(e, item.href)}
+                            onClick={(e) => handleNavigate(e, item.href)}
                             className={cn(
                                 "flex flex-col items-center justify-center flex-1 h-full py-1 gap-1 text-center transition-all active:scale-95",
                                 item.isActive ? "text-orange-600 dark:text-orange-500" : "text-zinc-500 dark:text-white/40"

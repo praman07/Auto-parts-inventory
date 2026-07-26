@@ -478,8 +478,19 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-6 max-w-6xl">
-            {/* ── Header ─────────────────────────────────────── */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            {/* Heatmap Section (Top priority on mobile and desktop) */}
+            <DashboardSection
+                title="System Activity"
+                subtitle="Annual transaction consistency"
+                icon={Zap}
+                className="w-full"
+                details={<ActivityDetails data={data} />}
+            >
+                <StreakHeatmap data={data.dailySalesMap} onDayClick={setSelectedDate} />
+            </DashboardSection>
+
+            {/* ── Header (Desktop Only) ─────────────────────────────────────── */}
+            <div className="hidden md:flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
                         Executive Dashboard
@@ -494,8 +505,8 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* ── Row 1: Quick Actions ───────────────────── */}
-            <div className="flex flex-wrap gap-2">
+            {/* ── Row 1: Quick Actions (Desktop Only) ───────────────────── */}
+            <div className="hidden md:flex flex-wrap gap-2">
                 <button
                     onClick={() => router.push("/dashboard/sale")}
                     className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
@@ -518,17 +529,6 @@ export default function DashboardPage() {
                     Incoming Stock
                 </button>
             </div>
-
-            {/* Heatmap Section */}
-            <DashboardSection
-                title="System Activity"
-                subtitle="Annual transaction consistency"
-                icon={Zap}
-                className="w-full"
-                details={<ActivityDetails data={data} />}
-            >
-                <StreakHeatmap data={data.dailySalesMap} onDayClick={setSelectedDate} />
-            </DashboardSection>
 
             {/* ── Row 2: Performance Vitals ───────────────────── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
