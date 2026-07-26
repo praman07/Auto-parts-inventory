@@ -61,7 +61,7 @@ function Dropdown({
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between h-11 px-3.5 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white hover:border-zinc-300 dark:border-white/15 transition-colors"
+                className="w-full flex items-center justify-between h-11 px-3.5 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-md text-zinc-900 dark:text-white hover:border-zinc-300 dark:border-white/15 transition-colors"
             >
                 <span className={selected ? "text-zinc-900 dark:text-white" : "text-zinc-400 dark:text-white/25"}>
                     {selected?.name || placeholder || "Select..."}
@@ -70,7 +70,7 @@ function Dropdown({
             </button>
 
             {open && (
-                <div className="absolute z-50 mt-1.5 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
+                <div className="absolute z-50 mt-1.5 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-md shadow-2xl shadow-black/50 overflow-hidden">
                     <div className="p-2">
                         <input
                             ref={inputRef}
@@ -188,7 +188,7 @@ function MultiSelectDropdown({
             </div>
             <div
                 onClick={() => setOpen(!open)}
-                className="w-full flex flex-wrap items-center gap-1.5 min-h-[44px] px-3 py-2 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white hover:border-zinc-300 dark:border-white/15 transition-colors cursor-pointer"
+                className="w-full flex flex-wrap items-center gap-1.5 min-h-[44px] px-3 py-2 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-md text-zinc-900 dark:text-white hover:border-zinc-300 dark:border-white/15 transition-colors cursor-pointer"
             >
                 {values.length === 0 && <span className="text-zinc-400 dark:text-white/25 text-[14px]">{placeholder || "Select..."}</span>}
                 {values.map((id) => (
@@ -209,7 +209,7 @@ function MultiSelectDropdown({
             </div>
 
             {open && (
-                <div className="absolute z-50 mt-1.5 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
+                <div className="absolute z-50 mt-1.5 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-md shadow-2xl shadow-black/50 overflow-hidden">
                     <div className="p-2">
                         <input
                             type="text"
@@ -290,7 +290,7 @@ function BikeSheet({
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
-            <div className="relative w-full max-w-sm bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.1] rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="relative w-full max-w-sm bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.1] rounded-lg shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between">
                     <div>
                         <h3 className="text-[15px] font-bold text-zinc-900 dark:text-white">Add New Bike</h3>
@@ -317,7 +317,7 @@ function BikeSheet({
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="e.g. Classic 350"
-                            className="w-full h-11 px-4 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10"
+                            className="w-full h-11 px-4 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-md text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10"
                         />
                     </div>
                     <div>
@@ -327,7 +327,7 @@ function BikeSheet({
                             value={year}
                             onChange={(e) => setYear(e.target.value)}
                             placeholder="e.g. 2012 - 2021"
-                            className="w-full h-11 px-4 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10"
+                            className="w-full h-11 px-4 text-[14px] bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-md text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10"
                         />
                     </div>
                 </div>
@@ -336,7 +336,7 @@ function BikeSheet({
                     <button
                         type="button"
                         onClick={() => onOpenChange(false)}
-                        className="flex-1 h-11 text-[13px] font-medium text-zinc-600 dark:text-white/50 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.05] rounded-xl transition-colors"
+                        className="flex-1 h-11 text-[13px] font-medium text-zinc-600 dark:text-white/50 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.05] rounded-md transition-colors"
                     >
                         Cancel
                     </button>
@@ -344,7 +344,7 @@ function BikeSheet({
                         type="button"
                         onClick={handleSave}
                         disabled={saving}
-                        className="flex-1 h-11 text-[13px] font-bold bg-white text-zinc-900 rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="flex-1 h-11 text-[13px] font-bold bg-white text-zinc-900 rounded-md hover:bg-zinc-200 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                         Create Bike
@@ -655,7 +655,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6">
             <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
 
-            <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-2xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 rounded-lg md:rounded-lg shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="flex items-center px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-zinc-900/50 gap-2 shrink-0">
                     <button
@@ -698,7 +698,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     placeholder="e.g. Brake Pads — Front"
-                                    className="w-full h-14 px-5 text-[16px] bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-2xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/10 focus:border-orange-500/40 transition-all font-black tracking-tight"
+                                    className="w-full h-14 px-5 text-[16px] bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-lg text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500/10 focus:border-orange-500/40 transition-all font-black tracking-tight"
                                 />
                             </div>
 
@@ -707,7 +707,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                 <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-widest mb-2.5">Product Asset / Photo</label>
                                 <div
                                     onClick={() => document.getElementById('product-image-upload')?.click()}
-                                    className="relative aspect-square w-full rounded-3xl bg-zinc-50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] overflow-hidden flex flex-col items-center justify-center cursor-pointer group hover:bg-zinc-50 dark:bg-white/[0.04] hover:border-orange-500/30 transition-all duration-300"
+                                    className="relative aspect-square w-full rounded-lg bg-zinc-50 dark:bg-white/[0.02] border border-dashed border-zinc-200 dark:border-white/[0.1] overflow-hidden flex flex-col items-center justify-center cursor-pointer group hover:bg-zinc-50 dark:bg-white/[0.04] hover:border-orange-500/30 transition-all duration-300"
                                 >
                                     {imageUrl ? (
                                         <>
@@ -719,7 +719,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                         </>
                                     ) : (
                                         <div className="flex flex-col items-center gap-3 p-8 text-center">
-                                            <div className="w-14 h-14 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] flex items-center justify-center border border-zinc-200 dark:border-white/[0.05]">
+                                            <div className="w-14 h-14 rounded-lg bg-zinc-50 dark:bg-white/[0.03] flex items-center justify-center border border-zinc-200 dark:border-white/[0.05]">
                                                 <Plus className="text-zinc-500 dark:text-white/20 w-6 h-6 group-hover:text-orange-500 transition-colors" />
                                             </div>
                                             <div className="space-y-1">
@@ -769,14 +769,14 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                         value={imageUrl}
                                         onChange={(e) => setImageUrl(e.target.value)}
                                         placeholder="https://..."
-                                        className="w-full h-10 px-4 text-[12px] bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.05] rounded-xl text-zinc-600 dark:text-white/50 placeholder:text-zinc-500 dark:text-zinc-400 transition-all font-mono"
+                                        className="w-full h-10 px-4 text-[12px] bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.05] rounded-md text-zinc-600 dark:text-white/50 placeholder:text-zinc-500 dark:text-zinc-400 transition-all font-mono"
                                     />
                                 </div>
                             </div>
 
                             {/* Profit Insights */}
                             {cost > 0 && sell > 0 && (
-                                <div className="p-5 bg-emerald-500/5 border border-emerald-500/10 rounded-2xl flex items-center justify-between">
+                                <div className="p-5 bg-emerald-500/5 border border-emerald-500/10 rounded-lg flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500">
                                             <Sparkles className="w-4 h-4" />
@@ -831,7 +831,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                     ) : (
                                         <div>
                                             <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1">Subcategory</label>
-                                            <div className="h-11 px-4 flex items-center text-[13px] text-zinc-500 dark:text-white/10 bg-zinc-50 dark:bg-white/[0.01] border border-zinc-200 dark:border-white/[0.04] rounded-xl italic">
+                                            <div className="h-11 px-4 flex items-center text-[13px] text-zinc-500 dark:text-white/10 bg-zinc-50 dark:bg-white/[0.01] border border-zinc-200 dark:border-white/[0.04] rounded-md italic">
                                                 Identify category first
                                             </div>
                                         </div>
@@ -862,7 +862,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                                 value={sellingPrice}
                                                 onChange={(e) => setSellingPrice(e.target.value)}
                                                 placeholder="0.00"
-                                                className="w-full h-14 px-5 text-[22px] font-black bg-emerald-500/5 border border-emerald-500/20 rounded-2xl text-emerald-400 placeholder:text-emerald-900/30 focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all tabular-nums"
+                                                className="w-full h-14 px-5 text-[22px] font-black bg-emerald-500/5 border border-emerald-500/20 rounded-lg text-emerald-400 placeholder:text-emerald-900/30 focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all tabular-nums"
                                             />
                                             <div className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-500/40 font-black">MRP</div>
                                         </div>
@@ -875,12 +875,12 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                             value={stockQuantity}
                                             onChange={(e) => setStockQuantity(e.target.value)}
                                             placeholder="0"
-                                            className="w-full h-14 px-5 text-[22px] font-black bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] rounded-2xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/10 focus:outline-none focus:ring-4 focus:ring-zinc-300 dark:focus:ring-white/5 transition-all tabular-nums"
+                                            className="w-full h-14 px-5 text-[22px] font-black bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] rounded-lg text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/10 focus:outline-none focus:ring-4 focus:ring-zinc-300 dark:focus:ring-white/5 transition-all tabular-nums"
                                         />
                                     </div>
                                 </div>
 
-                                <div className="p-4 bg-zinc-50 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/[0.04] space-y-4">
+                                <div className="p-4 bg-zinc-50 dark:bg-white/[0.02] rounded-lg border border-zinc-200 dark:border-white/[0.04] space-y-4">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${trackInventory ? "bg-orange-500/10 text-orange-500" : "bg-zinc-100 dark:bg-white/5 text-zinc-500 dark:text-white/20"}`}>
@@ -908,7 +908,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                                         type="number"
                                                         value={lowStockThreshold}
                                                         onChange={(e) => setLowStockThreshold(e.target.value)}
-                                                        className="w-full h-10 px-4 bg-white dark:bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 rounded-xl text-zinc-900 dark:text-white font-bold text-sm"
+                                                        className="w-full h-10 px-4 bg-white dark:bg-white dark:bg-zinc-950/40 border border-zinc-200 dark:border-white/10 rounded-md text-zinc-900 dark:text-white font-bold text-sm"
                                                     />
                                                 </div>
                                                 <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Action At</p>
@@ -937,7 +937,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                 </div>
 
                                 {!isUniversal ? (
-                                    <div className="space-y-4 p-5 bg-violet-500/[0.02] border border-violet-500/10 rounded-3xl animate-in zoom-in-95 duration-300">
+                                    <div className="space-y-4 p-5 bg-violet-500/[0.02] border border-violet-500/10 rounded-lg animate-in zoom-in-95 duration-300">
                                         <div className="grid grid-cols-2 gap-4">
                                             <Dropdown
                                                 label="Filter Brand"
@@ -950,7 +950,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                             <button
                                                 type="button"
                                                 onClick={() => setIsBikeSheetOpen(true)}
-                                                className="h-11 px-4 flex items-center justify-center gap-2 text-[12px] font-black bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-xl text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.06] transition-all"
+                                                className="h-11 px-4 flex items-center justify-center gap-2 text-[12px] font-black bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.1] rounded-md text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.06] transition-all"
                                             >
                                                 <Plus className="w-4 h-4" /> Add Model
                                             </button>
@@ -971,7 +971,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                         />
                                     </div>
                                 ) : (
-                                    <div className="p-6 bg-emerald-500/[0.02] border border-emerald-500/10 rounded-3xl flex items-center justify-center gap-4">
+                                    <div className="p-6 bg-emerald-500/[0.02] border border-emerald-500/10 rounded-lg flex items-center justify-center gap-4">
                                         <Sparkles className="w-5 h-5 text-emerald-500/40" />
                                         <p className="text-[11px] font-black text-emerald-500/60 uppercase tracking-widest">Universal fitment — applicable to all bikes</p>
                                     </div>
@@ -983,7 +983,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                 <button
                                     type="button"
                                     onClick={() => setShowOptional(!showOptional)}
-                                    className="w-full flex items-center justify-between p-4 bg-zinc-50 dark:bg-white/[0.02] rounded-2xl hover:bg-zinc-50 dark:bg-white/[0.04] transition-all group"
+                                    className="w-full flex items-center justify-between p-4 bg-zinc-50 dark:bg-white/[0.02] rounded-lg hover:bg-zinc-50 dark:bg-white/[0.04] transition-all group"
                                 >
                                     <span className="text-[11px] font-black text-zinc-500 dark:text-white/40 uppercase tracking-widest group-hover:text-zinc-600 dark:text-white/60 transition-colors">Advanced Logistics (Cost, SKU, P/N)</span>
                                     <ChevronDown className={`w-4 h-4 text-zinc-500 dark:text-white/20 transition-transform duration-300 ${showOptional ? "rotate-180" : ""}`} />
@@ -997,7 +997,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                                 type="number"
                                                 value={costPrice}
                                                 onChange={(e) => setCostPrice(e.target.value)}
-                                                className="w-full h-11 px-4 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 rounded-xl text-zinc-600 dark:text-white/70 font-bold"
+                                                className="w-full h-11 px-4 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 rounded-md text-zinc-600 dark:text-white/70 font-bold"
                                                 placeholder="0"
                                             />
                                         </div>
@@ -1022,7 +1022,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                                         if (isAdmin) setPartNumber(e.target.value)
                                                     }}
                                                     disabled={!isAdmin}
-                                                    className={`w-full h-11 px-4 border rounded-xl font-bold transition-all ${
+                                                    className={`w-full h-11 px-4 border rounded-md font-bold transition-all ${
                                                         !isAdmin
                                                             ? "bg-zinc-100/60 dark:bg-white/[0.02] border-zinc-200 dark:border-white/10 text-zinc-400 dark:text-white/30 cursor-not-allowed select-none pr-10"
                                                             : "bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
@@ -1058,7 +1058,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                                 onChange={(e) => setSku(e.target.value)}
                                                 disabled={autoSku}
                                                 placeholder="Pick unique SKU..."
-                                                className="w-full h-11 px-4 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 rounded-xl text-zinc-900 dark:text-white font-bold disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                                                className="w-full h-11 px-4 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 rounded-md text-zinc-900 dark:text-white font-bold disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                                             />
                                         </div>
                                         <div className="col-span-2">
@@ -1066,7 +1066,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                             <textarea
                                                 value={description}
                                                 onChange={(e) => setDescription(e.target.value)}
-                                                className="w-full h-24 p-4 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-600 dark:text-white/60 text-sm italic resize-none"
+                                                className="w-full h-24 p-4 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 rounded-lg text-zinc-600 dark:text-white/60 text-sm italic resize-none"
                                                 placeholder="Add internal notes, storage location, or additional specs..."
                                             />
                                         </div>
@@ -1092,7 +1092,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                             type="button"
                             onClick={() => handleSave(true)}
                             disabled={saving}
-                            className="h-12 px-6 text-[13px] font-black border border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-white/60 rounded-2xl hover:bg-zinc-50 dark:bg-white/[0.05] hover:text-zinc-900 dark:text-white transition-all disabled:opacity-40"
+                            className="h-12 px-6 text-[13px] font-black border border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-white/60 rounded-lg hover:bg-zinc-50 dark:bg-white/[0.05] hover:text-zinc-900 dark:text-white transition-all disabled:opacity-40"
                         >
                             Save & Add Another
                         </button>
@@ -1101,7 +1101,7 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                         type="button"
                         onClick={() => handleSave(false)}
                         disabled={saving}
-                        className="h-12 px-10 text-[13px] font-black bg-orange-500 text-zinc-900 dark:text-white rounded-2xl hover:bg-orange-400 shadow-lg shadow-orange-500/20 transition-all disabled:opacity-40 flex items-center justify-center gap-2"
+                        className="h-12 px-10 text-[13px] font-black bg-orange-500 text-zinc-900 dark:text-white rounded-lg hover:bg-orange-400 shadow-lg shadow-orange-500/20 transition-all disabled:opacity-40 flex items-center justify-center gap-2"
                     >
                         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                         {saving ? "Processing..." : initialData?.id ? "Update Changes" : "Confirm Entry"}

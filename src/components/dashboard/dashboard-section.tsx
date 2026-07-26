@@ -35,7 +35,7 @@ export function DashboardSection({
     return (
         <section
             className={cn(
-                "group relative rounded-2xl border transition-all duration-300",
+                "group relative rounded-md border transition-all duration-300",
                 "bg-white border-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:border-zinc-300",
                 "dark:bg-zinc-900 dark:border-zinc-800 dark:shadow-lg dark:shadow-black/20 dark:hover:border-white/10",
                 className
@@ -44,7 +44,7 @@ export function DashboardSection({
             <div className="px-5 py-4">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-zinc-100/50 dark:bg-white/5 border border-white/40 dark:border-white/5 group-hover:border-white/60 dark:group-hover:border-white/10 transition-colors">
+                        <div className="p-1.5 rounded-sm bg-zinc-100/50 dark:bg-white/5 border border-white/40 dark:border-white/5 group-hover:border-white/60 dark:group-hover:border-white/10 transition-colors">
                             <Icon className="w-3.5 h-3.5 text-zinc-600 dark:text-white/50" />
                         </div>
                         <div>
@@ -62,14 +62,14 @@ export function DashboardSection({
                     {details && (
                         <Dialog open={isOpen} onOpenChange={setIsOpen}>
                             <DialogTrigger asChild>
-                                <button className="p-1.5 rounded-lg bg-transparent hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/60 transition-all">
+                                <button className="p-1.5 rounded-sm bg-transparent hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/60 transition-all">
                                     <Maximize2 className="w-3.5 h-3.5" />
                                 </button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-4xl h-[85vh] flex flex-col bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 overflow-hidden gap-0">
+                            <DialogContent className="max-w-4xl h-[85vh] flex flex-col bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 overflow-hidden gap-0 rounded-md">
                                 <DialogHeader className="px-6 py-4 border-b border-zinc-200 dark:border-white/5 shrink-0">
                                     <div className="flex items-center gap-3">
-                                        <div className="p-2 rounded-xl bg-zinc-100 dark:bg-white/5">
+                                        <div className="p-2 rounded-sm bg-zinc-100 dark:bg-white/5">
                                             <Icon className="w-5 h-5 text-zinc-600 dark:text-white/70" />
                                         </div>
                                         <div>

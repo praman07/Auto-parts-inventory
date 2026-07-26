@@ -1,16 +1,16 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, Filter, Tag, ArrowLeft } from "lucide-react"
+import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, ArrowLeft } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
+import { getGstSettings, GST_EVENT_NAME } from "@/lib/gst-config"
 import {
     Sheet,
     SheetContent,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
-    SheetFooter,
     SheetClose
 } from "@/components/ui/sheet"
 
@@ -39,6 +39,17 @@ export default function SalePage() {
     const [cart, setCart] = useState<CartItem[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
+
+    // GST Configuration State (Listens to website-wide admin settings)
+    const [gstConfig, setGstConfig] = useState(getGstSettings())
+
+    useEffect(() => {
+        function handleGstChange() {
+            setGstConfig(getGstSettings())
+        }
+        window.addEventListener(GST_EVENT_NAME, handleGstChange)
+        return () => window.removeEventListener(GST_EVENT_NAME, handleGstChange)
+    }, [])
 
     // Fetch products + categories from Supabase
     useEffect(() => {
@@ -72,7 +83,6 @@ export default function SalePage() {
                 price: Number(p.selling_price),
                 sku: p.sku || `SKU-${i + 1}`,
                 part_number: p.part_number,
-                // image: removed
                 stock: Number(p.stock_quantity),
                 is_universal: !!p.is_universal,
                 supplier_name: p.suppliers?.name || "None",
@@ -137,7 +147,7 @@ export default function SalePage() {
     }, [searchQuery, activeCategory, products])
 
     const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0)
-    const gst = Math.round(subtotal * 0.18)
+    const gst = gstConfig.enabled ? Math.round((subtotal * gstConfig.rate) / 100) : 0
     const total = subtotal + gst
     const itemCount = cart.reduce((acc, i) => acc + i.quantity, 0)
 
@@ -277,9 +287,14 @@ export default function SalePage() {
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-[10px] text-zinc-500 dark:text-white/40 tabular-nums">
-                                    ₹{item.price.toLocaleString("en-IN")} × {item.quantity}
-                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5 text-[10px] mt-0.5">
+                                    <span className="font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 dark:bg-orange-500/20 px-1.5 py-0.5 rounded text-[10px]">
+                                        Qty: {item.quantity} {item.quantity === 1 ? "pc" : "pcs"}
+                                    </span>
+                                    <span className="text-zinc-500 dark:text-white/40 tabular-nums">
+                                        (₹{item.price.toLocaleString("en-IN")} each)
+                                    </span>
+                                </div>
                             </div>
 
                             {/* Link Total for item */}
@@ -326,7 +341,7 @@ export default function SalePage() {
                     <span className="tabular-nums">₹{subtotal.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex justify-between text-[11px] text-zinc-500 dark:text-white/25">
-                    <span>GST (18%)</span>
+                    <span>GST ({gstConfig.enabled ? `${gstConfig.rate}%` : "Off"})</span>
                     <span className="tabular-nums">₹{gst.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex justify-between text-[12px] font-bold text-zinc-900 dark:text-white/70 pt-1.5 border-t border-zinc-200 dark:border-white/[0.06]">
@@ -340,7 +355,7 @@ export default function SalePage() {
                     setIsCartOpen(false);
                 }}
                 disabled={isProcessing}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-zinc-900 dark:bg-white/[0.9] text-white dark:text-zinc-900 py-2.5 text-[12px] font-semibold hover:bg-zinc-800 dark:hover:bg-white transition-colors active:scale-[0.99] disabled:opacity-50 shadow-md"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-zinc-900 dark:bg-white/[0.9] text-white dark:text-zinc-900 py-3 text-[13px] font-bold hover:bg-zinc-800 dark:hover:bg-white transition-colors active:scale-[0.99] disabled:opacity-50 shadow-md"
             >
                 {isProcessing ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -409,72 +424,85 @@ export default function SalePage() {
                             </p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
-                            {filteredProducts.map((product) => (
-                                <button
-                                    key={product.id}
-                                    onClick={() => addToCart(product)}
-                                    disabled={product.stock <= 0}
-                                    className={`group text-left rounded-lg border transition-all flex flex-col p-3 h-auto min-h-[100px] relative
-                                        ${product.stock <= 0
-                                            ? "bg-zinc-100/50 dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.02] opacity-40 cursor-not-allowed"
-                                            : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] hover:bg-zinc-50 dark:hover:bg-white/[0.06] hover:border-zinc-300 dark:hover:border-white/[0.1] active:scale-[0.98] shadow-sm dark:shadow-none"
-                                        }`}
-                                >
-                                    {/* Stock Badge - Absolute Top Right */}
-                                    {product.stock <= 5 && product.stock > 0 && (
-                                        <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/20">
-                                            {product.stock} left
-                                        </div>
-                                    )}
-                                    {product.stock === 0 && (
-                                        <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-500 border border-red-500/20">
-                                            Out of Stock
-                                        </div>
-                                    )}
+                        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
+                            {filteredProducts.map((product) => {
+                                const cartItem = cart.find((i) => i.id === product.id)
+                                const quantityInCart = cartItem ? cartItem.quantity : 0
 
-                                    <div className="flex flex-col h-full">
-                                        <p className="text-[13px] md:text-[12px] font-medium text-zinc-900 dark:text-white/90 leading-snug line-clamp-2 mb-1 pr-12">
-                                            {product.name}
-                                        </p>
+                                return (
+                                    <button
+                                        key={product.id}
+                                        onClick={() => addToCart(product)}
+                                        disabled={product.stock <= 0}
+                                        className={`group text-left rounded-lg border transition-all flex flex-col p-3 h-auto min-h-[100px] relative ${quantityInCart > 0
+                                                ? "border-orange-500/80 dark:border-orange-500/80 bg-orange-500/[0.03] ring-1 ring-orange-500/30"
+                                                : product.stock <= 0
+                                                    ? "bg-zinc-100/50 dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.02] opacity-40 cursor-not-allowed"
+                                                    : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] hover:bg-zinc-50 dark:hover:bg-white/[0.06] hover:border-zinc-300 dark:hover:border-white/[0.1] active:scale-[0.98] shadow-sm dark:shadow-none"
+                                            }`}
+                                    >
+                                        {/* Cart Quantity Badge */}
+                                        {quantityInCart > 0 && (
+                                            <div className="absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 rounded-md bg-orange-500 text-white shadow-md flex items-center gap-1 z-10">
+                                                <ShoppingCart className="w-3 h-3" /> {quantityInCart} in cart
+                                            </div>
+                                        )}
 
-                                        <div className="flex items-center gap-2 mb-3">
-                                            <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{product.sku}</span>
-                                            {product.part_number && (
-                                                <span className="text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">
-                                                    P/N: {product.part_number}
-                                                </span>
-                                            )}
-                                        </div>
+                                        {/* Stock Badge - Absolute Top Right */}
+                                        {product.stock <= 5 && product.stock > 0 && (
+                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/20">
+                                                {product.stock} left
+                                            </div>
+                                        )}
+                                        {product.stock === 0 && (
+                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-500 border border-red-500/20">
+                                                Out of Stock
+                                            </div>
+                                        )}
 
-                                        <div className="mt-auto space-y-2">
-                                            {product.is_universal ? (
-                                                <div className="text-[9px] font-bold text-emerald-400/60 dark:text-emerald-400/60 bg-emerald-400/10 dark:bg-emerald-400/5 px-1.5 py-0.5 rounded inline-block">
-                                                    Universal
-                                                </div>
-                                            ) : product.compatibility.length > 0 ? (
-                                                <div className="text-[9px] text-zinc-500 dark:text-white/40 truncate">
-                                                    Fits: {product.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` (${c.year})` : ''}`).join(", ")}
-                                                </div>
-                                            ) : (
-                                                <div className="text-[9px] text-zinc-400 dark:text-white/10 italic">No compatibility set</div>
-                                            )}
+                                        <div className="flex flex-col h-full pt-4">
+                                            <p className="text-[13px] md:text-[12px] font-medium text-zinc-900 dark:text-white/90 leading-snug line-clamp-2 mb-1 pr-12">
+                                                {product.name}
+                                            </p>
 
-                                            <div className="flex items-center justify-between border-t border-zinc-200 dark:border-white/[0.04] pt-2">
-                                                <div className="flex flex-col">
-                                                    <span className="text-[9px] text-zinc-500 dark:text-white/20">Price</span>
-                                                    <span className="text-[13px] font-bold text-zinc-900 dark:text-white/90 tabular-nums">
-                                                        ₹{product.price.toLocaleString("en-IN")}
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{product.sku}</span>
+                                                {product.part_number && (
+                                                    <span className="text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">
+                                                        P/N: {product.part_number}
                                                     </span>
-                                                </div>
-                                                <div className="hidden lg:flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-400 dark:text-white">
-                                                    <Plus className="w-3.5 h-3.5" />
+                                                )}
+                                            </div>
+
+                                            <div className="mt-auto space-y-2">
+                                                {product.is_universal ? (
+                                                    <div className="text-[9px] font-bold text-emerald-400/60 dark:text-emerald-400/60 bg-emerald-400/10 dark:bg-emerald-400/5 px-1.5 py-0.5 rounded inline-block">
+                                                        Universal
+                                                    </div>
+                                                ) : product.compatibility.length > 0 ? (
+                                                    <div className="text-[9px] text-zinc-500 dark:text-white/40 truncate">
+                                                        Fits: {product.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` (${c.year})` : ''}`).join(", ")}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-[9px] text-zinc-400 dark:text-white/10 italic">No compatibility set</div>
+                                                )}
+
+                                                <div className="flex items-center justify-between border-t border-zinc-200 dark:border-white/[0.04] pt-2">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-[9px] text-zinc-500 dark:text-white/20">Price</span>
+                                                        <span className="text-[13px] font-bold text-zinc-900 dark:text-white/90 tabular-nums">
+                                                            ₹{product.price.toLocaleString("en-IN")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="hidden lg:flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-400 dark:text-white">
+                                                        <Plus className="w-3.5 h-3.5" />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </button>
-                            ))}
+                                    </button>
+                                )
+                            })}
                         </div>
                     )}
                 </div>
@@ -514,30 +542,30 @@ export default function SalePage() {
                     <Sheet open={isCartOpen} onOpenChange={setIsCartOpen} modal={false}>
                         <div className="flex items-center gap-3">
                             <div className="flex-1" onClick={() => setIsCartOpen(true)}>
-                                <p className="text-xs text-zinc-500 dark:text-white/40">{itemCount} items</p>
+                                <p className="text-xs text-zinc-500 dark:text-white/40">{itemCount} items in cart</p>
                                 <p className="text-lg font-bold text-zinc-900 dark:text-white">₹{total.toLocaleString("en-IN")}</p>
                             </div>
                             <SheetTrigger asChild>
                                 <button
                                     className="bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 px-6 py-2.5 rounded-lg text-sm font-bold shadow-lg shadow-zinc-200 dark:shadow-white/10 active:scale-95 transition-transform"
                                 >
-                                    View Cart
+                                    View Cart ({itemCount})
                                 </button>
                             </SheetTrigger>
                         </div>
-                        <SheetContent side="bottom" className="h-[85vh] bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 flex flex-col z-50 [&>button]:hidden">
+                        <SheetContent side="bottom" className="h-[100dvh] h-full max-h-none w-full inset-0 rounded-none border-0 bg-white dark:bg-zinc-950 p-0 flex flex-col z-50 [&>button]:hidden">
                             <SheetHeader className="px-4 py-3 border-b border-zinc-200 dark:border-white/10 flex flex-row items-center gap-2 bg-zinc-50/50 dark:bg-zinc-900/50">
                                 <SheetClose asChild>
                                     <button className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold">
                                         <ArrowLeft className="w-4.5 h-4.5" />
-                                        <span>Back</span>
+                                        <span>Back to Shop</span>
                                     </button>
                                 </SheetClose>
-                                <SheetTitle className="text-zinc-900 dark:text-white text-[14px] font-bold flex-1 truncate">Current Order</SheetTitle>
+                                <SheetTitle className="text-zinc-900 dark:text-white text-[14px] font-bold flex-1 truncate">Current Order ({itemCount} items)</SheetTitle>
                             </SheetHeader>
                             <CartList />
                             {cart.length > 0 && !isProcessing && (
-                                <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/50 pb-28 lg:pb-6 pt-2">
+                                <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex-none">
                                     <CartSummaryFooter />
                                 </div>
                             )}
