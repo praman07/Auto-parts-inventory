@@ -49,7 +49,7 @@ const StreakHeatmap = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/[0.04] animate-pulse">
+            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-md border border-zinc-200 dark:border-white/[0.04] animate-pulse">
                 <p className="text-xs text-zinc-400 dark:text-white/20 font-bold uppercase tracking-widest">Loading Activity Heatmap...</p>
             </div>
         )
@@ -66,7 +66,7 @@ const SalesTrendChart = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/[0.04] animate-pulse">
+            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-md border border-zinc-200 dark:border-white/[0.04] animate-pulse">
                 <p className="text-xs text-zinc-400 dark:text-white/20 font-bold uppercase tracking-widest">Loading Revenue Velocity...</p>
             </div>
         )

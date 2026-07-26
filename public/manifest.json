@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#f97316",
-  "orientation": "any",
+  "orientation": "portrait",
   "prefer_related_applications": false,
   "categories": ["shopping", "business", "services"],
   "icons": [

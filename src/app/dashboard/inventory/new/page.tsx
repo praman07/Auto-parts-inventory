@@ -66,7 +66,6 @@ function CompactDropdown({
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search or add..."
                             className="w-full px-2 py-1 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 rounded text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-white/40"
-                            autoFocus
                         />
                     </div>
                     <div className="max-h-36 overflow-y-auto px-1 pb-1">
@@ -184,7 +183,6 @@ function CompactMultiSelect({
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter models..."
                             className="w-full px-2 py-1 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 rounded text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-white/40"
-                            autoFocus
                         />
                     </div>
                     <div className="max-h-36 overflow-y-auto px-1 pb-1">
@@ -410,7 +408,7 @@ export default function AddProductPage() {
             {/* Compact Structured Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* SECTION 1: Product Core Info */}
-                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-300 dark:border-white/10 rounded-xl p-4 space-y-3 shadow-md dark:shadow-none">
+                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-300 dark:border-white/10 rounded-md p-4 space-y-3 shadow-md dark:shadow-none">
                     <h2 className="text-xs font-black uppercase tracking-wider text-zinc-900 dark:text-white border-b border-zinc-200 dark:border-white/5 pb-2">
                         1. Product Identity
                     </h2>
@@ -462,7 +460,7 @@ export default function AddProductPage() {
                 </div>
 
                 {/* SECTION 2: Pricing & Stock */}
-                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl p-4 space-y-3 shadow-sm dark:shadow-none">
+                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-md p-4 space-y-3 shadow-sm dark:shadow-none">
                     <h2 className="text-xs font-black uppercase tracking-wider text-zinc-900 dark:text-white border-b border-zinc-100 dark:border-white/5 pb-2">
                         2. Pricing & Stock
                     </h2>
@@ -526,7 +524,7 @@ export default function AddProductPage() {
                 </div>
 
                 {/* SECTION 3: Classification & Supplier */}
-                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl p-4 space-y-3 shadow-sm dark:shadow-none">
+                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-md p-4 space-y-3 shadow-sm dark:shadow-none">
                     <h2 className="text-xs font-black uppercase tracking-wider text-zinc-900 dark:text-white border-b border-zinc-100 dark:border-white/5 pb-2">
                         3. Classification & Supplier
                     </h2>
@@ -562,7 +560,7 @@ export default function AddProductPage() {
                 </div>
 
                 {/* SECTION 4: Bike Fitment & Image URL */}
-                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-xl p-4 space-y-3 shadow-sm dark:shadow-none">
+                <div className="bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-white/10 rounded-md p-4 space-y-3 shadow-sm dark:shadow-none">
                     <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/5 pb-2">
                         <h2 className="text-xs font-black uppercase tracking-wider text-zinc-900 dark:text-white">
                             4. Bike Model Compatibility

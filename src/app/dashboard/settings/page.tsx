@@ -15,12 +15,15 @@ import {
     Lock,
     Eye,
     EyeOff,
+    Calculator,
+    Percent,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
+import { getGstSettings, saveGstSettings } from "@/lib/gst-config"
 
 export default function SettingsPage() {
     const [loading, setLoading] = useState(true)
@@ -38,8 +41,15 @@ export default function SettingsPage() {
     })
     const [showPin, setShowPin] = useState(false)
 
+    // GST Settings State
+    const [gstEnabled, setGstEnabled] = useState(true)
+    const [gstRate, setGstRate] = useState<number>(18)
+
     useEffect(() => {
         fetchSettings()
+        const currentGst = getGstSettings()
+        setGstEnabled(currentGst.enabled)
+        setGstRate(currentGst.rate)
     }, [])
 
     async function fetchSettings() {
@@ -72,6 +82,9 @@ export default function SettingsPage() {
     async function handleSave() {
         setSaving(true)
         try {
+            // Save GST settings to local storage & broadcast change globally
+            saveGstSettings(gstEnabled, gstRate)
+
             const { error } = await supabase
                 .from("settings")
                 .update({
@@ -88,7 +101,7 @@ export default function SettingsPage() {
                 .eq("id", settings.id)
 
             if (error) throw error
-            toast.success("Settings updated successfully")
+            toast.success("Settings & GST Configuration updated successfully across website!")
         } catch (err: any) {
             console.error("Error saving settings:", err.message)
             toast.error("Failed to save settings: " + err.message)
@@ -114,7 +127,7 @@ export default function SettingsPage() {
                     <h1 className="text-4xl font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-3">
                         <Store className="text-orange-500 w-8 h-8" /> Shop Control
                     </h1>
-                    <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2 italic">Dynamically sync shop details across the entire platform</p>
+                    <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2 italic">Dynamically sync shop details and tax calculation across the entire platform</p>
                 </div>
                 <div className="flex items-center gap-4">
                     <Button
@@ -131,6 +144,76 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Left Column: Essential Info */}
                 <div className="space-y-8">
+                    {/* GST & Tax Settings Card */}
+                    <section className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 space-y-6 shadow-sm dark:shadow-none">
+                        <div className="flex items-center justify-between">
+                            <h3 className="flex items-center gap-3 text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tighter">
+                                <Calculator className="text-emerald-500 w-5 h-5" /> GST & Tax Auto-Setup
+                            </h3>
+                            <span className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border ${gstEnabled ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : "bg-zinc-500/10 text-zinc-500 border-zinc-500/20"}`}>
+                                {gstEnabled ? "GST Active" : "GST Disabled"}
+                            </span>
+                        </div>
+
+                        <div className="space-y-6">
+                            {/* Enable/Disable GST Toggle */}
+                            <div className="flex items-center justify-between p-4 rounded-2xl bg-zinc-50 dark:bg-black/50 border border-zinc-200 dark:border-white/10">
+                                <div>
+                                    <p className="text-xs font-black text-zinc-900 dark:text-white uppercase">Enable GST Calculation</p>
+                                    <p className="text-[10px] font-medium text-zinc-500 dark:text-white/40">Apply tax rate to Quick Sale & customer checkout</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setGstEnabled(!gstEnabled)}
+                                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${gstEnabled ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-700"}`}
+                                >
+                                    <span
+                                        className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${gstEnabled ? "translate-x-6" : "translate-x-1"}`}
+                                    />
+                                </button>
+                            </div>
+
+                            {/* Editable GST Percentage Input */}
+                            <div>
+                                <label className="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1 flex items-center gap-2">
+                                    <Percent className="w-3 h-3 text-emerald-500" /> GST Percentage Rate (%)
+                                </label>
+                                <div className="relative">
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.5"
+                                        disabled={!gstEnabled}
+                                        className="h-14 bg-zinc-50 dark:bg-black/50 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-900 dark:text-zinc-300 font-bold px-4 transition-all tabular-nums disabled:opacity-40"
+                                        placeholder="18"
+                                        value={gstRate}
+                                        onChange={(e) => setGstRate(parseFloat(e.target.value) || 0)}
+                                    />
+                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-zinc-400 dark:text-white/30">%</span>
+                                </div>
+                                <p className="text-[9px] text-zinc-500 font-bold uppercase mt-2 px-1">Changes are automatically synced to checkout & cart across the entire website.</p>
+                            </div>
+
+                            {/* Calculation Live Preview */}
+                            <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 space-y-1 text-xs">
+                                <p className="font-bold text-zinc-900 dark:text-white text-[11px] uppercase tracking-wider">Live Tax Preview (Sample ₹1,000 Item):</p>
+                                <div className="flex justify-between text-zinc-600 dark:text-white/60">
+                                    <span>Subtotal:</span>
+                                    <span>₹1,000</span>
+                                </div>
+                                <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+                                    <span>GST ({gstEnabled ? `${gstRate}%` : "Disabled"}):</span>
+                                    <span>₹{gstEnabled ? Math.round(1000 * (gstRate / 100)) : 0}</span>
+                                </div>
+                                <div className="flex justify-between font-extrabold text-zinc-900 dark:text-white pt-1 border-t border-emerald-500/10">
+                                    <span>Final Total:</span>
+                                    <span>₹{gstEnabled ? 1000 + Math.round(1000 * (gstRate / 100)) : 1000}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                     <section className="bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 space-y-6 shadow-sm dark:shadow-none">
                         <h3 className="flex items-center gap-3 text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tighter">
                             <Info className="text-blue-500 w-5 h-5" /> Public Identity

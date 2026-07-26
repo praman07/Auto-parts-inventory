@@ -235,28 +235,28 @@ export function InventoryContent() {
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             onClick={() => router.push("/dashboard/inventory/new")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-md hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
+                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-sm hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             Add Product
                         </button>
                         <button
                             onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-md hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
+                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
                             <ShoppingCart className="w-3.5 h-3.5" />
                             Stock Arrival
                         </button>
                         <button
                             onClick={() => router.push("/dashboard/inventory?action=restock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-md hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
+                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
                             <Package className="w-3.5 h-3.5" />
                             Restock
                         </button>
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className={`flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold rounded-md transition-all shadow-sm dark:shadow-none ${showFilters
+                            className={`flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold rounded-sm transition-all shadow-sm dark:shadow-none ${showFilters
                                 ? "bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-400 border border-violet-200 dark:border-violet-500/30"
                                 : "border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white"
                                 }`}
@@ -455,12 +455,12 @@ export function InventoryContent() {
                                                         </div>
                                                         <div className="flex items-center gap-1 flex-wrap">
                                                             {p.is_universal ? (
-                                                                <span className="px-1.5 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-md">
+                                                                <span className="px-1.5 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-sm">
                                                                     Universal Fit
                                                                 </span>
                                                             ) : p.compatibility.length > 0 ? (
                                                                 p.compatibility.map((c, idx) => (
-                                                                    <span key={idx} className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-md">
+                                                                    <span key={idx} className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-sm">
                                                                         {c.brand} {c.model}{c.year ? ` (${c.year})` : ''}
                                                                     </span>
                                                                 ))
@@ -481,12 +481,12 @@ export function InventoryContent() {
                                                             {p.stock_quantity.toString().padStart(2, '0')}
                                                         </span>
                                                         {isLow && (
-                                                            <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-500 text-[9px] font-black uppercase tracking-tight border border-amber-500/20">
+                                                            <span className="px-2 py-0.5 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-500 text-[9px] font-black uppercase tracking-tight border border-amber-500/20">
                                                                 Restock
                                                             </span>
                                                         )}
                                                         {isOut && (
-                                                            <span className="px-2 py-0.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-500 text-[9px] font-black uppercase tracking-tight border border-red-500/20">
+                                                            <span className="px-2 py-0.5 rounded-sm bg-red-500/10 text-red-600 dark:text-red-500 text-[9px] font-black uppercase tracking-tight border border-red-500/20">
                                                                 Depleted
                                                             </span>
                                                         )}
@@ -503,8 +503,8 @@ export function InventoryContent() {
                                 </tbody>
                             </table>
 
-                            {/* Mobile Card List */}
-                            <div className="md:hidden divide-y divide-zinc-200 dark:divide-white/[0.06] bg-white dark:bg-zinc-900">
+                            {/* Mobile Card List — 2 Columns */}
+                            <div className="md:hidden grid grid-cols-2 gap-2 p-2 bg-zinc-100/60 dark:bg-zinc-950">
                                 {filteredProducts.map((p) => {
                                     const isSelected = p.id === selectedId
                                     const isLow = p.stock_quantity <= p.low_stock_threshold && p.stock_quantity > 0
@@ -518,74 +518,66 @@ export function InventoryContent() {
                                                 setDialogOpen(true)
                                             }}
                                             className={cn(
-                                                "p-4 flex flex-col gap-2.5 transition-all cursor-pointer",
+                                                "p-2.5 rounded-sm border border-zinc-200 dark:border-white/[0.08] flex flex-col justify-between transition-all cursor-pointer shadow-sm dark:shadow-none",
                                                 isSelected
-                                                    ? "bg-zinc-100 dark:bg-white/[0.05]"
+                                                    ? "bg-orange-500/10 border-orange-500/30 dark:bg-orange-500/10 dark:border-orange-500/30"
                                                     : "bg-white dark:bg-zinc-900"
                                             )}
                                         >
-                                            <div className="flex justify-between items-start gap-2">
-                                                <div className="min-w-0">
-                                                    <h4 className="text-sm font-semibold text-zinc-900 dark:text-white tracking-tight leading-tight break-words">
+                                            <div className="flex flex-col gap-1.5 min-w-0">
+                                                <div className="flex items-start justify-between gap-1">
+                                                    <h4 className="text-xs font-bold text-zinc-900 dark:text-white tracking-tight leading-tight line-clamp-2">
                                                         {p.name}
                                                     </h4>
-                                                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-zinc-500 dark:text-white/40">
-                                                        <span className="font-mono bg-zinc-100 dark:bg-white/[0.04] px-1 py-0.5 rounded">
+                                                </div>
+                                                <div className="flex flex-wrap items-center gap-1 text-[9px] text-zinc-500 dark:text-white/40">
+                                                    {p.part_number ? (
+                                                        <span className="font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20 px-1 py-0.5 rounded-none">
+                                                            P/N: {p.part_number}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-mono bg-zinc-100 dark:bg-white/[0.04] px-1 py-0.5 rounded-none">
                                                             {p.sku || "No SKU"}
                                                         </span>
-                                                        {p.part_number && (
-                                                            <span className="font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20 px-1 py-0.5 rounded">
-                                                                P/N: {p.part_number}
-                                                            </span>
-                                                        )}
-                                                        <span className="uppercase tracking-wider px-1 py-0.5 bg-zinc-100 dark:bg-white/[0.04] rounded">
-                                                            {p.category_name}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-1 mt-1.5">
-                                                        {p.is_universal ? (
-                                                            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded">
-                                                                Universal Fit
-                                                            </span>
-                                                        ) : p.compatibility.length > 0 ? (
-                                                            p.compatibility.map((c, idx) => (
-                                                                <span key={idx} className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded">
-                                                                    {c.brand} {c.model}{c.year ? ` (${c.year})` : ''}
-                                                                </span>
-                                                            ))
-                                                        ) : null}
-                                                    </div>
-                                                </div>
-                                                <div className="text-right flex-shrink-0">
-                                                    <span className="text-sm font-bold text-zinc-900 dark:text-white">
-                                                        ₹{p.selling_price.toLocaleString("en-IN")}
+                                                    )}
+                                                    <span className="uppercase tracking-wider px-1 py-0.5 bg-zinc-100 dark:bg-white/[0.04] rounded">
+                                                        {p.category_name}
                                                     </span>
                                                 </div>
+                                                {p.is_universal ? (
+                                                    <span className="self-start px-1.5 py-0.5 text-[8px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-none">
+                                                        Universal Fit
+                                                    </span>
+                                                ) : p.compatibility.length > 0 ? (
+                                                    <span className="self-start px-1.5 py-0.5 text-[8px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-none truncate max-w-full">
+                                                        {p.compatibility[0].brand} {p.compatibility[0].model}
+                                                        {p.compatibility.length > 1 ? ` +${p.compatibility.length - 1}` : ''}
+                                                    </span>
+                                                ) : null}
                                             </div>
-                                            
-                                            <div className="flex items-center justify-between mt-0.5">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] uppercase font-bold text-zinc-400 dark:text-white/30">Stock:</span>
+
+                                            <div className="flex items-center justify-between mt-2 pt-2 border-t border-zinc-100 dark:border-white/[0.04]">
+                                                <div className="flex items-center gap-1">
                                                     <span className={cn(
                                                         "font-mono text-xs font-bold",
                                                         isOut ? "text-red-500" : isLow ? "text-amber-500" : "text-emerald-500"
                                                     )}>
-                                                        {p.stock_quantity}
+                                                        {p.stock_quantity} pcs
                                                     </span>
                                                     {isLow && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[9px] font-bold uppercase tracking-tight border border-amber-500/20">
+                                                        <span className="px-1 py-0.2 rounded-none bg-amber-500/10 text-amber-500 text-[8px] font-bold uppercase tracking-tight border border-amber-500/20">
                                                             Low
                                                         </span>
                                                     )}
                                                     {isOut && (
-                                                        <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 text-[9px] font-bold uppercase tracking-tight border border-red-500/20">
+                                                        <span className="px-1 py-0.2 rounded-none bg-red-500/10 text-red-500 text-[8px] font-bold uppercase tracking-tight border border-red-500/20">
                                                             Out
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="text-right text-[10px] text-zinc-400 dark:text-white/30">
-                                                    Cost: ₹{p.cost_price.toLocaleString("en-IN")} ({markup(p)} margin)
-                                                </div>
+                                                <span className="text-xs font-bold text-zinc-900 dark:text-white tabular-nums">
+                                                    ₹{p.selling_price.toLocaleString("en-IN")}
+                                                </span>
                                             </div>
                                         </div>
                                     )
@@ -602,7 +594,7 @@ export function InventoryContent() {
                             {/* Product Header (Slimmer) */}
                             <div className="px-5 py-4 border-b border-zinc-200 dark:border-white/[0.06]">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] text-[9px] font-bold text-zinc-600 dark:text-white/40 border border-zinc-200 dark:border-white/[0.08] uppercase">
+                                    <span className="px-2 py-0.5 rounded-sm bg-zinc-100 dark:bg-white/[0.06] text-[9px] font-bold text-zinc-600 dark:text-white/40 border border-zinc-200 dark:border-white/[0.08] uppercase">
                                         {selectedProduct.category_name}
                                     </span>
                                     <button onClick={() => setSelectedId(null)} className="text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/50 transition-colors">
@@ -645,7 +637,7 @@ export function InventoryContent() {
                                     <div className="space-y-5 animate-in fade-in zoom-in-95 duration-200">
                                         {/* Status Row */}
                                         <div className="grid grid-cols-2 gap-3">
-                                            <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl p-3 shadow-sm dark:shadow-none">
+                                            <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-sm p-3 shadow-sm dark:shadow-none">
                                                 <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Stock</p>
                                                 <div className="flex items-baseline gap-1">
                                                     <span className={`text-lg font-bold tabular-nums ${selectedProduct.stock_quantity <= selectedProduct.low_stock_threshold ? "text-amber-500 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
@@ -654,7 +646,7 @@ export function InventoryContent() {
                                                     <span className="text-[10px] text-zinc-400 dark:text-white/20 font-medium">units</span>
                                                 </div>
                                             </div>
-                                            <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl p-3 shadow-sm dark:shadow-none">
+                                            <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-sm p-3 shadow-sm dark:shadow-none">
                                                 <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Limit</p>
                                                 <span className="text-lg font-bold tabular-nums text-zinc-600 dark:text-white/50">
                                                     {selectedProduct.low_stock_threshold}
@@ -666,7 +658,7 @@ export function InventoryContent() {
                                         <div className="space-y-4">
                                             <div>
                                                 <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-2">Primary Supplier</p>
-                                                <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-white/70 bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] p-2.5 rounded-xl shadow-sm dark:shadow-none">
+                                                <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-white/70 bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] p-2.5 rounded-sm shadow-sm dark:shadow-none">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-violet-500/50" />
                                                     {selectedProduct.supplier_name}
                                                 </div>
@@ -674,7 +666,7 @@ export function InventoryContent() {
                                             {selectedProduct.description && (
                                                 <div>
                                                     <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-2">Notes & Context</p>
-                                                    <div className="text-[11px] text-zinc-600 dark:text-white/50 leading-relaxed bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] p-3 rounded-xl italic shadow-sm dark:shadow-none">
+                                                    <div className="text-[11px] text-zinc-600 dark:text-white/50 leading-relaxed bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] p-3 rounded-sm italic shadow-sm dark:shadow-none">
                                                         "{selectedProduct.description}"
                                                     </div>
                                                 </div>
@@ -709,7 +701,7 @@ export function InventoryContent() {
                                                         <h4 className="text-[10px] font-bold text-violet-600/80 dark:text-violet-400/60 uppercase tracking-widest pl-1">{brand}</h4>
                                                         <div className="flex flex-wrap gap-1.5">
                                                             {models.map((m: string) => (
-                                                                <span key={m} className="px-2 py-1 rounded-md bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">
+                                                                <span key={m} className="px-2 py-1 rounded-sm bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">
                                                                     {m}
                                                                 </span>
                                                             ))}
@@ -727,7 +719,7 @@ export function InventoryContent() {
 
                                 {activeDetailTab === "prices" && (
                                     <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-2xl p-5 space-y-4 shadow-sm dark:shadow-none">
+                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-lg p-5 space-y-4 shadow-sm dark:shadow-none">
                                             <div className="flex justify-between items-center">
                                                 <span className="text-xs text-zinc-500 dark:text-white/30">Cost Price</span>
                                                 <span className="text-sm font-bold text-zinc-700 dark:text-white/60 tabular-nums">₹{selectedProduct.cost_price.toLocaleString("en-IN")}</span>
@@ -752,11 +744,11 @@ export function InventoryContent() {
                             <div className="p-4 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex gap-2">
                                 <button
                                     onClick={() => setSheetOpen(true)}
-                                    className="flex-1 h-10 bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 rounded-xl text-xs font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm dark:shadow-none"
+                                    className="flex-1 h-10 bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 rounded-sm text-xs font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm dark:shadow-none"
                                 >
                                     Edit Part
                                 </button>
-                                <button className="w-10 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 rounded-xl flex items-center justify-center transition-colors shadow-sm dark:shadow-none">
+                                <button className="w-10 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 rounded-sm flex items-center justify-center transition-colors shadow-sm dark:shadow-none">
                                     <History className="w-4 h-4" />
                                 </button>
                             </div>
@@ -779,11 +771,11 @@ export function InventoryContent() {
                     className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-zinc-900/60 dark:bg-black/60 backdrop-blur-sm"
                     onClick={(e) => { if (e.target === e.currentTarget) setDialogOpen(false) }}
                 >
-                    <div className="w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-3xl shadow-xl dark:shadow-2xl flex flex-col max-h-[90vh] animate-in zoom-in-95 fade-in duration-200">
+                    <div className="w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-lg shadow-xl dark:shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 fade-in duration-200">
                         {/* Header */}
                         <div className="px-6 py-5 border-b border-zinc-200 dark:border-white/[0.06] flex items-start justify-between gap-4">
                             <div className="flex-1 min-w-0">
-                                <span className="inline-block px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] text-[9px] font-bold text-zinc-600 dark:text-white/40 border border-zinc-200 dark:border-white/[0.08] uppercase mb-2">
+                                <span className="inline-block px-2 py-0.5 rounded-sm bg-zinc-100 dark:bg-white/[0.06] text-[9px] font-bold text-zinc-600 dark:text-white/40 border border-zinc-200 dark:border-white/[0.08] uppercase mb-2">
                                     {selectedProduct.category_name}
                                 </span>
                                 <h2 className="text-base font-bold text-zinc-900 dark:text-white leading-tight">{selectedProduct.name}</h2>
@@ -795,7 +787,7 @@ export function InventoryContent() {
                             </div>
                             <button
                                 onClick={() => setDialogOpen(false)}
-                                className="w-8 h-8 rounded-xl bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-transparent text-zinc-500 dark:text-white/30 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors shrink-0 shadow-sm dark:shadow-none"
+                                className="w-8 h-8 rounded-sm bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-transparent text-zinc-500 dark:text-white/30 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors shrink-0 shadow-sm dark:shadow-none"
                             >
                                 <X className="w-4 h-4" />
                             </button>
@@ -822,7 +814,7 @@ export function InventoryContent() {
                             {activeDetailTab === "specs" && (
                                 <div className="space-y-4 animate-in fade-in duration-200">
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl p-3 shadow-sm dark:shadow-none">
+                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-sm p-3 shadow-sm dark:shadow-none">
                                             <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Stock</p>
                                             <div className="flex items-baseline gap-1">
                                                 <span className={`text-lg font-bold tabular-nums ${selectedProduct.stock_quantity === 0 ? "text-red-500 dark:text-red-400"
@@ -834,57 +826,66 @@ export function InventoryContent() {
                                                 <span className="text-[10px] text-zinc-400 dark:text-white/20 font-medium">units</span>
                                             </div>
                                         </div>
-                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl p-3 shadow-sm dark:shadow-none">
-                                            <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Restock At</p>
-                                            <span className="text-lg font-bold tabular-nums text-zinc-600 dark:text-white/50">{selectedProduct.low_stock_threshold}</span>
+                                        <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-sm p-3 shadow-sm dark:shadow-none">
+                                            <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Limit</p>
+                                            <span className="text-lg font-bold tabular-nums text-zinc-600 dark:text-white/50">
+                                                {selectedProduct.low_stock_threshold}
+                                            </span>
                                         </div>
                                     </div>
-                                    <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-xl p-3 shadow-sm dark:shadow-none">
-                                        <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-1">Supplier</p>
-                                        <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-white/70">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-violet-500/50" />
-                                            {selectedProduct.supplier_name}
+
+                                    <div className="space-y-4">
+                                        <div>
+                                            <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-2">Primary Supplier</p>
+                                            <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-white/70 bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] p-2.5 rounded-sm shadow-sm dark:shadow-none">
+                                                <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                                                {selectedProduct.supplier_name}
+                                            </div>
                                         </div>
+                                        {selectedProduct.description && (
+                                            <div>
+                                                <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-2">Notes & Context</p>
+                                                <div className="text-[11px] text-zinc-600 dark:text-white/50 leading-relaxed bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] p-3 rounded-sm italic shadow-sm dark:shadow-none">
+                                                    "{selectedProduct.description}"
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
-                                    {selectedProduct.description && (
-                                        <div className="bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] rounded-xl p-3 shadow-sm dark:shadow-none">
-                                            <p className="text-[9px] font-bold text-zinc-500 dark:text-white/20 uppercase mb-2">Description</p>
-                                            <p className="text-[11px] text-zinc-600 dark:text-white/50 leading-relaxed italic">"{selectedProduct.description}"</p>
-                                        </div>
-                                    )}
                                 </div>
                             )}
                             {activeDetailTab === "bikes" && (
                                 <div className="space-y-4 animate-in fade-in duration-200">
                                     {selectedProduct.is_universal ? (
-                                        <div className="flex flex-col items-center text-center py-8 gap-3">
-                                            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm dark:shadow-none">
+                                        <div className="flex flex-col items-center text-center py-6 gap-3">
+                                            <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500 shadow-sm dark:shadow-none">
                                                 <Package className="w-6 h-6" />
                                             </div>
                                             <div>
                                                 <p className="text-xs font-bold text-zinc-900 dark:text-white/80">Universal Part</p>
-                                                <p className="text-[10px] text-zinc-400 dark:text-white/30 mt-1">Fits all vehicle models.</p>
+                                                <p className="text-[10px] text-zinc-500 dark:text-white/30 mt-1 max-w-[160px]">This component is designed to fit all vehicle models.</p>
                                             </div>
                                         </div>
                                     ) : selectedProduct.compatibility.length > 0 ? (
-                                        Object.entries(
-                                            selectedProduct.compatibility.reduce((acc: any, curr) => {
-                                                if (!acc[curr.brand]) acc[curr.brand] = []
-                                                acc[curr.brand].push({ model: curr.model, year: curr.year })
-                                                return acc
-                                            }, {})
-                                        ).map(([brand, items]: [string, any]) => (
-                                            <div key={brand} className="space-y-2">
-                                                <h4 className="text-[10px] font-bold text-violet-600/80 dark:text-violet-400/60 uppercase tracking-widest">{brand}</h4>
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {items.map((item: any, idx: number) => (
-                                                        <span key={idx} className="px-2 py-1 rounded-md bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">
-                                                            {item.model}{item.year ? ` (${item.year})` : ''}
-                                                        </span>
-                                                    ))}
+                                        <div className="space-y-4">
+                                            {Object.entries(
+                                                selectedProduct.compatibility.reduce((acc: any, curr) => {
+                                                    if (!acc[curr.brand]) acc[curr.brand] = []
+                                                    acc[curr.brand].push(curr)
+                                                    return acc
+                                                }, {})
+                                            ).map(([brand, items]: [string, any]) => (
+                                                <div key={brand} className="space-y-2">
+                                                    <h4 className="text-[10px] font-bold text-orange-600/80 dark:text-orange-400/60 uppercase tracking-widest">{brand}</h4>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {items.map((item: any, idx: number) => (
+                                                            <span key={idx} className="px-2 py-1 rounded-sm bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">
+                                                                {item.model}{item.year ? ` (${item.year})` : ''}
+                                                            </span>
+                                                        ))}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))
+                                            ))}
+                                        </div>
                                     ) : (
                                         <p className="text-[11px] text-zinc-400 dark:text-white/20 italic text-center py-8">No compatibility mapping found.</p>
                                     )}
@@ -892,19 +893,19 @@ export function InventoryContent() {
                             )}
                             {activeDetailTab === "prices" && (
                                 <div className="space-y-4 animate-in fade-in duration-200">
-                                    <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-2xl p-5 space-y-4 shadow-sm dark:shadow-none">
+                                    <div className="bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-lg p-5 space-y-4 shadow-sm dark:shadow-none">
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-zinc-500 dark:text-white/30">Cost Price</span>
                                             <span className="text-sm font-bold text-zinc-700 dark:text-white/60 tabular-nums">₹{selectedProduct.cost_price.toLocaleString("en-IN")}</span>
                                         </div>
                                         <div className="flex justify-between items-center py-4 border-y border-zinc-100 dark:border-white/[0.04]">
                                             <span className="text-xs text-zinc-500 dark:text-white/30">Selling Price</span>
-                                            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">₹{selectedProduct.selling_price.toLocaleString("en-IN")}</span>
+                                            <span className="text-xl font-bold text-orange-600 dark:text-orange-400 tabular-nums">₹{selectedProduct.selling_price.toLocaleString("en-IN")}</span>
                                         </div>
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-zinc-500 dark:text-white/30">Profit Margin</span>
                                             <div className="text-right">
-                                                <span className="text-sm font-bold text-emerald-600/80 dark:text-emerald-400/60 block">₹{(selectedProduct.selling_price - selectedProduct.cost_price).toLocaleString("en-IN")}</span>
+                                                <span className="text-sm font-bold text-orange-600/80 dark:text-orange-400/60 block">₹{(selectedProduct.selling_price - selectedProduct.cost_price).toLocaleString("en-IN")}</span>
                                                 <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20">{markup(selectedProduct)} markup</span>
                                             </div>
                                         </div>
@@ -914,18 +915,13 @@ export function InventoryContent() {
                         </div>
 
                         {/* Footer Actions */}
-                        <div className="p-4 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex gap-2">
+                        <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex items-center rounded-b-lg">
                             <button
                                 onClick={() => { setDialogOpen(false); router.push(`/dashboard/inventory?action=edit-product&id=${selectedId}`) }}
-                                className="flex-1 h-10 bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 rounded-xl text-xs font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm dark:shadow-none"
+                                className="w-full h-11 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white rounded-sm text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
                             >
+                                <Edit className="w-4 h-4" />
                                 Edit Part
-                            </button>
-                            <button
-                                onClick={() => setDialogOpen(false)}
-                                className="w-10 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-white/[0.08] rounded-xl flex items-center justify-center transition-colors shadow-sm dark:shadow-none"
-                            >
-                                <X className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
