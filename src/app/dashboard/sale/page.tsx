@@ -89,6 +89,24 @@ export default function SalePage() {
         fetchProducts()
     }, [])
 
+    // Pre-fill cart if redirected from Sales Activity Modal "Update Sales" button
+    useEffect(() => {
+        try {
+            const rawEditCart = sessionStorage.getItem("edit_sale_cart")
+            if (rawEditCart) {
+                const parsedItems = JSON.parse(rawEditCart)
+                if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+                    setCart(parsedItems)
+                    setIsCartOpen(true)
+                    toast.info("Loaded previous sales items into cart for editing")
+                }
+                sessionStorage.removeItem("edit_sale_cart")
+            }
+        } catch (e) {
+            console.error("Failed to load preloaded edit cart:", e)
+        }
+    }, [])
+
     const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))]
 
     const filteredProducts = useMemo(() => {
@@ -239,9 +257,9 @@ export default function SalePage() {
                 </div>
             ) : (
                 <div className="p-2 space-y-1">
-                    {cart.map((item) => (
+                    {cart.map((item, index) => (
                         <div
-                            key={item.id}
+                            key={`${item.id}-${index}`}
                             className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 dark:border-white/[0.05] bg-white dark:bg-white/[0.03] group shadow-sm dark:shadow-none"
                         >
                             {/* Info */}

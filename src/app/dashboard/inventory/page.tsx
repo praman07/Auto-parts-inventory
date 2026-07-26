@@ -91,10 +91,7 @@ export function InventoryContent() {
             setArrivalSheetOpen(false)
             setSheetOpen(false)
         } else if (action === "add-product") {
-            setSheetOpen(true)
-            setArrivalSheetOpen(false)
-            setRestockSheetOpen(false)
-            setSelectedId(null)
+            router.push("/dashboard/inventory/new")
         } else if (action === "edit-product") {
             const id = searchParams.get("id")
             if (id) {
@@ -237,7 +234,7 @@ export function InventoryContent() {
                 <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                         <button
-                            onClick={() => router.push("/dashboard/inventory?action=add-product")}
+                            onClick={() => router.push("/dashboard/inventory/new")}
                             className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-md hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
                         >
                             <Plus className="w-3.5 h-3.5" />

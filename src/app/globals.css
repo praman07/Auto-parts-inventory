@@ -75,32 +75,32 @@
 
 :root {
     --radius: 0.75rem;
-    --background: #ffffff;
+    --background: #f4f4f5;
     --foreground: #09090b;
     --card: #ffffff;
     --card-foreground: #09090b;
     --popover: #ffffff;
     --popover-foreground: #09090b;
-    --primary: #f97316;
-    /* Safety Orange */
+    --primary: #09090b;
     --primary-foreground: #ffffff;
-    --secondary: #f4f4f5;
+    --secondary: #e4e4e7;
     --secondary-foreground: #18181b;
-    --muted: #f4f4f5;
-    --muted-foreground: #71717a;
-    --accent: #f4f4f5;
+    --muted: #e4e4e7;
+    --muted-foreground: #52525b;
+    --accent: #e4e4e7;
     --accent-foreground: #18181b;
     --destructive: #ef4444;
     --destructive-foreground: #fafafa;
-    --border: #e4e4e7;
-    --input: #e4e4e7;
-    --ring: #f97316;
+    --border: #a1a1aa;
+    --input: #a1a1aa;
+    --ring: #18181b;
 
     /* Stock Indicators */
-    --stock-available: #22c55e;
-    --stock-limited: #eab308;
-    --stock-unavailable: #ef4444;
+    --stock-available: #16a34a;
+    --stock-limited: #ca8a04;
+    --stock-unavailable: #dc2626;
 }
+
 
 .dark {
     --background: #09090b;

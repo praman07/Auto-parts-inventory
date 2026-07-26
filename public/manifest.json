@@ -1,24 +1,40 @@
 {
+  "id": "/",
   "name": "Bhogal Auto Service",
   "short_name": "Bhogal Auto",
-  "description": "Genuine Spare Parts & Motorcycle Services",
+  "description": "Genuine Spare Parts & Motorcycle Services App",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#f97316",
-  "orientation": "portrait",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "categories": ["shopping", "business", "services"],
   "icons": [
     {
       "src": "/logo-new.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-new.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [

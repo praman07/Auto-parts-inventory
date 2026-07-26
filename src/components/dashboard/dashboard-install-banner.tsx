@@ -70,9 +70,10 @@ export function DashboardInstallBanner() {
             }
         } else {
             alert(
-                "To install the Dashboard App:\n\n" +
-                "• On Mobile: Tap Share / Options icon → select 'Add to Home Screen'\n" +
-                "• On Desktop: Click the Install icon in your browser address bar"
+                "To install Bhogal Admin App:\n\n" +
+                "• On Android/Chrome: Tap browser menu (⋮) → select 'Install app'\n" +
+                "• On iOS Safari: Tap Share (⎋) → select 'Add to Home Screen' (App will launch standalone)\n" +
+                "• On Desktop Chrome/Edge: Click the 'Install' icon in the address bar"
             );
         }
     };

@@ -397,21 +397,21 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search part by name or SKU..."
-                                className="w-full h-12 pl-11 pr-4 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 transition-all font-medium"
+                                className="w-full h-12 pl-11 pr-4 bg-white dark:bg-white/[0.04] border border-zinc-300 dark:border-white/[0.08] rounded-xl text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-white/20 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 transition-all font-medium shadow-xs"
                             />
 
                             {search.length > 0 && (
-                                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.1] rounded-xl shadow-2xl z-20 overflow-hidden">
+                                <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-white/[0.1] rounded-xl shadow-2xl z-20 overflow-hidden">
                                     <div className="max-h-60 overflow-y-auto">
                                         {filtered.length > 0 ? (
                                             filtered.map(p => (
                                                 <button
                                                     key={p.id}
                                                     onClick={() => addItem(p)}
-                                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-50 dark:bg-white/[0.05] transition-colors group"
+                                                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/[0.05] transition-colors group border-b border-zinc-200 dark:border-white/5 last:border-0"
                                                 >
                                                     <div className="text-left">
-                                                        <p className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors">{p.name}</p>
+                                                        <p className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{p.name}</p>
                                                         <div className="flex items-center gap-2 mt-0.5">
                                                             <span className="text-[10px] text-zinc-500 dark:text-white/30 font-mono">{p.sku || "NO SKU"}</span>
                                                             {p.part_number && (
@@ -421,7 +421,7 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                                     </div>
                                                     <div className="text-right">
                                                         <p className="text-[10px] font-bold text-zinc-500 dark:text-white/40 uppercase">Stock</p>
-                                                        <p className="text-xs font-bold text-zinc-600 dark:text-white/60 tabular-nums">{p.stock_quantity}</p>
+                                                        <p className="text-xs font-bold text-zinc-700 dark:text-white/60 tabular-nums">{p.stock_quantity}</p>
                                                     </div>
                                                 </button>
                                             ))
@@ -438,30 +438,30 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                         {/* 📋 Selected Items */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-white/30">Arrived Stock List</h3>
-                                <span className="text-[10px] font-medium text-zinc-500 dark:text-white/20">{selectedItems.length} items</span>
+                                <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-white/30">Arrived Stock List</h3>
+                                <span className="text-[10px] font-bold text-zinc-600 dark:text-white/20">{selectedItems.length} items</span>
                             </div>
 
-                            <div className="flex items-center justify-between text-[10px] text-zinc-500 dark:text-white/30 px-2 pb-1">
+                            <div className="flex items-center justify-between text-[10px] text-zinc-600 dark:text-white/30 px-2 pb-1 font-bold">
                                 <span>Item</span>
                                 <span className="mr-12">Qty Received</span>
                             </div>
 
                             {selectedItems.length === 0 ? (
-                                <div className="py-12 flex flex-col items-center justify-center text-zinc-500 dark:text-white/10 border-2 border-dashed border-zinc-200 dark:border-white/[0.03] rounded-2xl">
+                                <div className="py-12 flex flex-col items-center justify-center text-zinc-500 dark:text-white/20 border-2 border-dashed border-zinc-300 dark:border-white/[0.05] rounded-2xl bg-zinc-50/50 dark:bg-transparent">
                                     <Package className="w-10 h-10 mb-2" strokeWidth={1} />
-                                    <p className="text-xs">Search and add parts to update stock</p>
+                                    <p className="text-xs font-medium">Search and add parts to update stock</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2">
                                     {selectedItems.map(item => (
-                                        <div key={item.id} className="bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] rounded-2xl p-4 flex items-center gap-4 group animate-in slide-in-from-left-2 duration-200">
+                                        <div key={item.id} className="bg-white dark:bg-white/[0.03] border border-zinc-300 dark:border-white/[0.08] rounded-2xl p-4 flex items-center gap-4 group animate-in slide-in-from-left-2 duration-200 shadow-xs">
                                             <div className="flex-1">
-                                                <p className="text-xs font-bold text-zinc-900 dark:text-white/90">{item.name}</p>
+                                                <p className="text-xs font-bold text-zinc-950 dark:text-white/90">{item.name}</p>
                                                 <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{item.sku || "No SKU"}</span>
-                                                    <span className="text-zinc-500 dark:text-white/10 text-[8px]">•</span>
-                                                    <span className="text-[10px] font-bold text-zinc-500 dark:text-white/30">Current: {item.current}</span>
+                                                    <span className="text-[10px] font-mono text-zinc-600 dark:text-white/40">{item.sku || "No SKU"}</span>
+                                                    <span className="text-zinc-400 dark:text-white/10 text-[8px]">•</span>
+                                                    <span className="text-[10px] font-bold text-zinc-600 dark:text-white/40">Current: {item.current}</span>
                                                     {item.cost > 0 && <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">Cost: ₹{item.cost}</span>}
                                                 </div>
                                             </div>
@@ -471,14 +471,15 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                                     <input
                                                         type="number"
                                                         value={item.arrived}
+                                                        onFocus={(e) => e.target.select()}
                                                         onChange={(e) => updateArrived(item.id, e.target.value)}
                                                         placeholder="+ 0"
-                                                        className="w-full h-10 px-3 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.1] rounded-lg text-zinc-900 dark:text-white font-bold text-sm placeholder:text-zinc-500 dark:text-white/10 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 text-center tabular-nums"
+                                                        className="w-full h-10 px-3 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-300 dark:border-white/[0.1] rounded-lg text-zinc-950 dark:text-white font-bold text-sm placeholder:text-zinc-400 dark:placeholder:text-white/10 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 text-center tabular-nums shadow-xs"
                                                     />
                                                 </div>
                                                 <button
                                                     onClick={() => removeItem(item.id)}
-                                                    className="p-2 text-zinc-500 dark:text-white/20 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                    className="p-2 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -493,17 +494,17 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
 
                 {/* Footer */}
                 {selectedOrder !== "none" && (
-                    <div className="p-6 pb-20 md:pb-6 border-t border-zinc-200 dark:border-white/[0.06] flex gap-3">
+                    <div className="p-4 sm:p-6 pb-20 md:pb-6 border-t border-zinc-300 dark:border-white/[0.08] flex gap-3 bg-zinc-50 dark:bg-zinc-900">
                         <button
                             onClick={() => onOpenChange(false)}
-                            className="flex-1 h-12 text-[13px] font-bold text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:text-white hover:bg-zinc-50 dark:bg-white/[0.04] rounded-xl transition-colors"
+                            className="flex-1 h-12 text-[13px] font-bold text-zinc-700 dark:text-white/60 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-white/[0.04] rounded-xl transition-colors border border-zinc-300 dark:border-transparent"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleSave}
                             disabled={saving || selectedItems.length === 0}
-                            className="flex-[2] h-12 bg-white text-zinc-900 rounded-xl font-bold text-[13px] hover:bg-zinc-200 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
+                            className="flex-[2] h-12 bg-emerald-600 dark:bg-emerald-500 text-white rounded-xl font-bold text-[13px] hover:bg-emerald-700 dark:hover:bg-emerald-600 transition-colors disabled:opacity-40 flex items-center justify-center gap-2 shadow-sm"
                         >
                             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                             {saving ? "Updating..." : "Update Inventory"}
