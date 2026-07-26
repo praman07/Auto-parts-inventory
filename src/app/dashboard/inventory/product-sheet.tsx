@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import { X, Loader2, ChevronDown, Plus, Check, Sparkles, Package, CloudUpload, ArrowLeft } from "lucide-react"
+import { X, Loader2, ChevronDown, Plus, Check, Sparkles, Package, CloudUpload, ArrowLeft, ShieldCheck, Lock } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 
@@ -393,16 +393,38 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
     // State
     const [saving, setSaving] = useState(false)
     const [isBikeSheetOpen, setIsBikeSheetOpen] = useState(false)
+    const [isAdmin, setIsAdmin] = useState(true)
 
     const loadData = useCallback(async () => {
-        const [{ data: shops }, { data: cats }, { data: subs }, { data: supps }, { data: comps }, { data: bks }] = await Promise.all([
+        const [{ data: shops }, { data: cats }, { data: subs }, { data: supps }, { data: comps }, { data: bks }, authUserRes] = await Promise.all([
             supabase.from("shops").select("id").limit(1),
             supabase.from("categories").select("id, name").order("name"),
             supabase.from("subcategories").select("id, name, category_id").order("name"),
             supabase.from("suppliers").select("id, name").order("name"),
             supabase.from("companies").select("id, name").order("name"),
             supabase.from("bikes").select("id, model_name, company_id, year_optional").order("model_name"),
+            supabase.auth.getUser(),
         ])
+
+        if (authUserRes?.data?.user) {
+            const user = authUserRes.data.user
+            const metaRole = user.user_metadata?.role
+            if (metaRole === "owner" || metaRole === "admin") {
+                setIsAdmin(true)
+            } else if (metaRole === "staff" || metaRole === "customer") {
+                setIsAdmin(false)
+            } else {
+                const { data: dbUser } = await supabase.from("users").select("role").eq("id", user.id).maybeSingle()
+                if (dbUser) {
+                    setIsAdmin(dbUser.role === "owner")
+                } else {
+                    setIsAdmin(true)
+                }
+            }
+        } else {
+            setIsAdmin(true)
+        }
+
         if (shops?.[0]) setShopId(shops[0].id)
         if (cats) setCategories(cats)
         if (subs) setSubcategories(subs)
@@ -547,6 +569,11 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
         if (!name.trim()) { toast.error("Product name is required"); nameRef.current?.focus(); return }
         if (!sellingPrice || parseFloat(sellingPrice) <= 0) { toast.error("Selling price is required"); return }
         if (!shopId) { toast.error("No shop found"); return }
+
+        if (!isAdmin && partNumber.trim() !== (initialData?.part_number || "").trim()) {
+            toast.error("Only administrators/owners are authorized to set or modify Part Numbers.")
+            return
+        }
 
         setSaving(true)
         try {
@@ -978,14 +1005,44 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-widest mb-2 px-1">Part Number</label>
-                                            <input
-                                                type="text"
-                                                value={partNumber}
-                                                onChange={(e) => setPartNumber(e.target.value)}
-                                                className="w-full h-11 px-4 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 rounded-xl text-zinc-900 dark:text-white font-bold"
-                                                placeholder="e.g. 12345-ABC"
-                                            />
+                                            <div className="flex items-center justify-between mb-2 px-1">
+                                                <label className="block text-[11px] font-black text-zinc-500 uppercase tracking-widest">Part Number</label>
+                                                {isAdmin ? (
+                                                    <span className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
+                                                        <ShieldCheck className="w-3.5 h-3.5" /> Admin Authority
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-[9px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
+                                                        <Lock className="w-3.5 h-3.5 text-amber-500" /> Admin Only
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="relative">
+                                                <input
+                                                    type="text"
+                                                    value={partNumber}
+                                                    onChange={(e) => {
+                                                        if (isAdmin) setPartNumber(e.target.value)
+                                                    }}
+                                                    disabled={!isAdmin}
+                                                    className={`w-full h-11 px-4 border rounded-xl font-bold transition-all ${
+                                                        !isAdmin
+                                                            ? "bg-zinc-100/60 dark:bg-white/[0.02] border-zinc-200 dark:border-white/10 text-zinc-400 dark:text-white/30 cursor-not-allowed select-none pr-10"
+                                                            : "bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                                                    }`}
+                                                    placeholder={isAdmin ? "e.g. 12345-ABC" : "Admin authority required"}
+                                                />
+                                                {!isAdmin && (
+                                                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-amber-500/70">
+                                                        <Lock className="w-4 h-4" />
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <p className="text-[9px] text-zinc-500 dark:text-zinc-400 font-medium mt-1.5 px-1 leading-relaxed">
+                                                {isAdmin
+                                                    ? "Admin authority granted: Unique Part Number to distinguish identical parts across bike models/years."
+                                                    : "Part Number authority is restricted to Administrators only. Contact shop owner to modify."}
+                                            </p>
                                         </div>
                                         <div className="col-span-2 space-y-2.5">
                                             <div className="flex items-center justify-between px-1">

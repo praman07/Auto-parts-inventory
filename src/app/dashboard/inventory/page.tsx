@@ -48,7 +48,7 @@ interface ProductRow {
     supplier_id: string | null
     supplier_name: string
     is_universal: boolean
-    compatibility: { brand: string, model: string, id: string }[]
+    compatibility: { brand: string, model: string, year?: string, id: string }[]
     image_url: string | null
 }
 
@@ -145,6 +145,7 @@ export function InventoryContent() {
                     id: pb.bikes?.id,
                     model: pb.bikes?.model_name,
                     brand: pb.bikes?.companies?.name,
+                    year: pb.bikes?.year_optional,
                 })),
                 image_url: p.image_url,
             })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
@@ -175,7 +176,13 @@ export function InventoryContent() {
             p.name.toLowerCase().includes(q) ||
             (p.sku || "").toLowerCase().includes(q) ||
             (p.part_number || "").toLowerCase().includes(q) ||
-            (p.category_name || "").toLowerCase().includes(q)
+            (p.category_name || "").toLowerCase().includes(q) ||
+            (p.compatibility as any[]).some(c =>
+                (c.brand || "").toLowerCase().includes(q) ||
+                (c.model || "").toLowerCase().includes(q) ||
+                (c.year || "").toLowerCase().includes(q) ||
+                `${c.brand} ${c.model} ${c.year || ""}`.toLowerCase().includes(q)
+            )
 
         const matchesCat = !selCat || p.category_name === selCat
         const matchesSub = !selSub || p.subcategory_name === selSub
@@ -438,9 +445,30 @@ export function InventoryContent() {
                                                     {p.sku || "—"}
                                                 </td>
                                                 <td className="py-5 px-4">
-                                                    <div className="flex flex-col gap-0.5">
-                                                        <span className="font-black text-[14px] text-zinc-900 dark:text-white tracking-tight">{p.name}</span>
-                                                        <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-widest">{p.part_number || "NO PART NUMBER"}</span>
+                                                    <div className="flex flex-col gap-1">
+                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                            <span className="font-black text-[14px] text-zinc-900 dark:text-white tracking-tight">{p.name}</span>
+                                                            {p.part_number && (
+                                                                <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded">
+                                                                    P/N: {p.part_number}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex items-center gap-1 flex-wrap">
+                                                            {p.is_universal ? (
+                                                                <span className="px-1.5 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-md">
+                                                                    Universal Fit
+                                                                </span>
+                                                            ) : p.compatibility.length > 0 ? (
+                                                                p.compatibility.map((c, idx) => (
+                                                                    <span key={idx} className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-md">
+                                                                        {c.brand} {c.model}{c.year ? ` (${c.year})` : ''}
+                                                                    </span>
+                                                                ))
+                                                            ) : (
+                                                                <span className="text-[10px] text-zinc-400 dark:text-white/20 italic">No compatibility set</span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td className="py-5 px-4 text-center">
@@ -507,13 +535,26 @@ export function InventoryContent() {
                                                             {p.sku || "No SKU"}
                                                         </span>
                                                         {p.part_number && (
-                                                            <span className="font-mono bg-zinc-100 dark:bg-white/[0.04] px-1 py-0.5 rounded">
+                                                            <span className="font-mono bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/20 px-1 py-0.5 rounded">
                                                                 P/N: {p.part_number}
                                                             </span>
                                                         )}
                                                         <span className="uppercase tracking-wider px-1 py-0.5 bg-zinc-100 dark:bg-white/[0.04] rounded">
                                                             {p.category_name}
                                                         </span>
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                                                        {p.is_universal ? (
+                                                            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded">
+                                                                Universal Fit
+                                                            </span>
+                                                        ) : p.compatibility.length > 0 ? (
+                                                            p.compatibility.map((c, idx) => (
+                                                                <span key={idx} className="px-1.5 py-0.5 text-[9px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded">
+                                                                    {c.brand} {c.model}{c.year ? ` (${c.year})` : ''}
+                                                                </span>
+                                                            ))
+                                                        ) : null}
                                                     </div>
                                                 </div>
                                                 <div className="text-right flex-shrink-0">
@@ -830,15 +871,17 @@ export function InventoryContent() {
                                         Object.entries(
                                             selectedProduct.compatibility.reduce((acc: any, curr) => {
                                                 if (!acc[curr.brand]) acc[curr.brand] = []
-                                                acc[curr.brand].push(curr.model)
+                                                acc[curr.brand].push({ model: curr.model, year: curr.year })
                                                 return acc
                                             }, {})
-                                        ).map(([brand, models]: [string, any]) => (
+                                        ).map(([brand, items]: [string, any]) => (
                                             <div key={brand} className="space-y-2">
                                                 <h4 className="text-[10px] font-bold text-violet-600/80 dark:text-violet-400/60 uppercase tracking-widest">{brand}</h4>
                                                 <div className="flex flex-wrap gap-1.5">
-                                                    {models.map((m: string) => (
-                                                        <span key={m} className="px-2 py-1 rounded-md bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">{m}</span>
+                                                    {items.map((item: any, idx: number) => (
+                                                        <span key={idx} className="px-2 py-1 rounded-md bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-medium text-zinc-600 dark:text-white/60 shadow-sm dark:shadow-none">
+                                                            {item.model}{item.year ? ` (${item.year})` : ''}
+                                                        </span>
                                                     ))}
                                                 </div>
                                             </div>

@@ -25,6 +25,7 @@ interface Product {
     id: string
     name: string
     sku: string | null
+    part_number?: string | null
     stock_quantity: number
     supplier_id: string | null // Added
     cost_price: number // Added
@@ -146,7 +147,8 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
         if (!q) return false
         return (
             p.name.toLowerCase().includes(q) ||
-            (p.sku || "").toLowerCase().includes(q)
+            (p.sku || "").toLowerCase().includes(q) ||
+            (p.part_number || "").toLowerCase().includes(q)
         )
     }).slice(0, 10)
 
@@ -412,7 +414,12 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
                                                 >
                                                     <div className="text-left">
                                                         <p className="text-xs font-bold text-zinc-900 dark:text-white group-hover:text-emerald-400 transition-colors">{p.name}</p>
-                                                        <p className="text-[10px] text-zinc-500 dark:text-white/30 font-mono">{p.sku || "NO SKU"}</p>
+                                                        <div className="flex items-center gap-2 mt-0.5">
+                                                            <span className="text-[10px] text-zinc-500 dark:text-white/30 font-mono">{p.sku || "NO SKU"}</span>
+                                                            {p.part_number && (
+                                                                <span className="text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1 py-0.5 rounded border border-amber-500/20">P/N: {p.part_number}</span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                     <div className="text-right">
                                                         <p className="text-[10px] font-bold text-zinc-500 dark:text-white/40 uppercase">Stock</p>

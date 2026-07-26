@@ -18,6 +18,7 @@ export async function GET() {
                     bikes(
                         id,
                         model_name,
+                        year_optional,
                         companies(name)
                     )
                 )

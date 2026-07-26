@@ -24,7 +24,7 @@ type Product = {
     part_number: string
     stock: number
     is_universal: boolean
-    compatibility: { brand: string, model: string }[]
+    compatibility: { brand: string, model: string, year?: string }[]
     supplier_name: string
 }
 
@@ -52,6 +52,7 @@ export default function SalePage() {
                     product_bikes(
                         bikes(
                             model_name,
+                            year_optional,
                             companies(name)
                         )
                     )
@@ -78,6 +79,7 @@ export default function SalePage() {
                 compatibility: (p.product_bikes || []).map((pb: any) => ({
                     model: pb.bikes?.model_name,
                     brand: pb.bikes?.companies?.name,
+                    year: pb.bikes?.year_optional,
                 })),
             }))
 
@@ -97,7 +99,13 @@ export default function SalePage() {
             const matchesSearch =
                 product.name.toLowerCase().includes(q) ||
                 product.sku.toLowerCase().includes(q) ||
-                (product.part_number && product.part_number.toLowerCase().includes(q))
+                (product.part_number && product.part_number.toLowerCase().includes(q)) ||
+                product.compatibility.some(c =>
+                    (c.brand || "").toLowerCase().includes(q) ||
+                    (c.model || "").toLowerCase().includes(q) ||
+                    (c.year || "").toLowerCase().includes(q) ||
+                    `${c.brand} ${c.model} ${c.year || ""}`.toLowerCase().includes(q)
+                )
             const matchesCategory = activeCategory === "All" || product.category === activeCategory
             return matchesSearch && matchesCategory
         })
@@ -241,6 +249,16 @@ export default function SalePage() {
                                 <p className="text-[11px] font-medium text-zinc-900 dark:text-white/80 leading-tight truncate mb-0.5">
                                     {item.name}
                                 </p>
+                                <div className="flex flex-wrap items-center gap-1 text-[9px] text-zinc-500 dark:text-white/40 mb-0.5">
+                                    {item.part_number && (
+                                        <span className="font-mono font-bold text-amber-600 dark:text-amber-400">P/N: {item.part_number}</span>
+                                    )}
+                                    {item.compatibility.length > 0 && (
+                                        <span className="truncate text-zinc-400 dark:text-white/30">
+                                            ({item.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` ${c.year}` : ''}`).join(", ")})
+                                        </span>
+                                    )}
+                                </div>
                                 <p className="text-[10px] text-zinc-500 dark:text-white/40 tabular-nums">
                                     ₹{item.price.toLocaleString("en-IN")} × {item.quantity}
                                 </p>
@@ -405,7 +423,9 @@ export default function SalePage() {
                                         <div className="flex items-center gap-2 mb-3">
                                             <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{product.sku}</span>
                                             {product.part_number && (
-                                                <span className="text-[10px] font-mono text-zinc-700 dark:text-white/30 font-bold">{product.part_number}</span>
+                                                <span className="text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">
+                                                    P/N: {product.part_number}
+                                                </span>
                                             )}
                                         </div>
 
@@ -415,8 +435,8 @@ export default function SalePage() {
                                                     Universal
                                                 </div>
                                             ) : product.compatibility.length > 0 ? (
-                                                <div className="text-[9px] text-zinc-500 dark:text-white/30 truncate">
-                                                    Fits: {product.compatibility.map(c => `${c.brand} ${c.model}`).join(", ")}
+                                                <div className="text-[9px] text-zinc-500 dark:text-white/40 truncate">
+                                                    Fits: {product.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` (${c.year})` : ''}`).join(", ")}
                                                 </div>
                                             ) : (
                                                 <div className="text-[9px] text-zinc-400 dark:text-white/10 italic">No compatibility set</div>
