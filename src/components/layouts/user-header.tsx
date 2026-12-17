@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/sheet";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { userNavItems } from "./user-nav-config";
 import { useCart } from "@/context/cart-context";
-import { supabase } from "@/lib/supabase";
+import { useTenant } from "@/context/tenant-context";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
@@ -22,19 +22,19 @@ interface UserHeaderProps {
 
 export function UserHeader({ className }: UserHeaderProps) {
     const pathname = usePathname();
+    const router = useRouter();
     const { totalItems, isAnimating } = useCart();
-    const [user, setUser] = useState<any>(null);
+    const { user: tenantUser, logout } = useTenant();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         setMounted(true);
-        supabase.auth.getUser().then(({ data }: any) => setUser(data?.user || null));
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (_: any, session: any) => setUser(session?.user || null)
-        );
-        return () => subscription.unsubscribe();
     }, []);
+
+    const user = tenantUser
+        ? { id: tenantUser.id, email: tenantUser.email, user_metadata: { full_name: tenantUser.name } }
+        : null;
 
     // Scroll-based logo rotation: spins fast, decelerates smoothly, snaps upright
     const [logoRotation, setLogoRotation] = useState(0);
@@ -89,7 +89,7 @@ export function UserHeader({ className }: UserHeaderProps) {
     }, [pathname]);
 
     const handleSignOut = async () => {
-        await supabase.auth.signOut();
+        await logout();
         setMobileOpen(false);
         window.location.href = "/";
     };
@@ -143,7 +143,11 @@ export function UserHeader({ className }: UserHeaderProps) {
 
             <div className="flex items-center gap-2 md:gap-4">
                 {/* Search */}
-                <button className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/30 hover:bg-white/[0.06] transition-colors">
+                <button
+                    type="button"
+                    onClick={() => router.push("/shop")}
+                    className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/30 hover:bg-white/[0.06] transition-colors"
+                >
                     <Search className="w-4 h-4" />
                     <span className="text-xs font-medium pr-8">Search spares...</span>
                 </button>

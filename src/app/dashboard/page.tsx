@@ -385,12 +385,33 @@ let cachedDashboardData: DashboardData | null = null;
 
 // ─── Data Fetching ──────────────────────────────────────────────────────────────
 async function fetchDashboardData(): Promise<DashboardData> {
-    const res = await fetch("/api/dashboard", { cache: "no-store" })
-    const json = await res.json()
-    if (json.data) {
-        cachedDashboardData = json.data
-    }
-    return json.data
+    const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : null;
+    const res = await fetch("/api/dashboard", {
+        cache: "no-store",
+        headers: bizId ? { "x-business-id": bizId } : undefined,
+    });
+    const json = await res.json();
+    const raw = json?.data ?? {};
+    const totalRevenue = Number(raw?.sales?.totalRevenueMinor ?? 0) / 100;
+    const normalized: DashboardData = {
+        todaySales: Number(raw.todaySales ?? totalRevenue ?? 0),
+        yesterdaySales: Number(raw.yesterdaySales ?? 0),
+        monthRevenue: Number(raw.monthRevenue ?? totalRevenue ?? 0),
+        inventoryValue: Number(raw.inventoryValue ?? 0),
+        totalSKUs: Number(raw.totalSKUs ?? 0),
+        lowStockCount: Number(raw?.inventory?.lowStockCount ?? raw.lowStockCount ?? 0),
+        fastMovers: Array.isArray(raw.fastMovers) ? raw.fastMovers : [],
+        deadStock: Array.isArray(raw.deadStock) ? raw.deadStock : [],
+        lowStockItems: Array.isArray(raw.lowStockItems) ? raw.lowStockItems : [],
+        dailySales: Array.isArray(raw.dailySales) ? raw.dailySales : [],
+        dailySalesMap: Array.isArray(raw.dailySalesMap) ? raw.dailySalesMap : [],
+        hourlySales: Array.isArray(raw.hourlySales) ? raw.hourlySales : [],
+        inventoryByCategory: Array.isArray(raw.inventoryByCategory) ? raw.inventoryByCategory : [],
+        monthlyActivity: Array.isArray(raw.monthlyActivity) ? raw.monthlyActivity : [],
+        allSales: Array.isArray(raw.allSales) ? raw.allSales : [],
+    };
+    cachedDashboardData = normalized;
+    return normalized;
 }
 
 import { toast } from "sonner"

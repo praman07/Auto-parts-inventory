@@ -30,6 +30,7 @@ type Product = {
     name: string;
     description: string | null;
     selling_price: number;
+    stock_quantity?: number;
     image_url: string | null;
     category_id: string | null;
 };
@@ -46,7 +47,14 @@ export default function ProductDetailPage() {
         const fetchProduct = async () => {
             try {
                 const response = await fetchWithRetry(`/api/shop/products/${id}`);
-                if (response?.data) setProduct(response.data);
+                if (response?.data) {
+                    const p = response.data;
+                    setProduct({
+                        ...p,
+                        selling_price: Number(p.selling_price ?? (p.selling_price_minor ? p.selling_price_minor / 100 : 0)),
+                        stock_quantity: Number(p.stock_quantity ?? 0),
+                    });
+                }
             } catch (error) {
                 console.error("Failed to fetch product details:", error);
             } finally {
@@ -56,10 +64,9 @@ export default function ProductDetailPage() {
         fetchProduct();
     }, [id]);
 
-    const getStockStatus = (pid: string) => {
-        const hash = pid.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-        if (hash % 3 === 0) return { label: "In Stock", color: "text-green-600", light: "bg-green-50", border: "border-green-100", dot: "bg-green-500" };
-        if (hash % 3 === 1) return { label: "Limited Stock", color: "text-yellow-600", light: "bg-yellow-50", border: "border-yellow-100", dot: "bg-yellow-500" };
+    const getStockStatus = (qty: number) => {
+        if (qty > 5) return { label: "In Stock", color: "text-green-600", light: "bg-green-50", border: "border-green-100", dot: "bg-green-500" };
+        if (qty > 0) return { label: "Limited Stock", color: "text-yellow-600", light: "bg-yellow-50", border: "border-yellow-100", dot: "bg-yellow-500" };
         return { label: "Out of Stock", color: "text-red-600", light: "bg-red-50", border: "border-red-100", dot: "bg-red-500" };
     };
 
@@ -72,7 +79,7 @@ export default function ProductDetailPage() {
     if (loading) return <div className="min-h-screen pt-32 text-center font-black">Scanning database...</div>;
     if (!product) return <div className="min-h-screen pt-32 text-center">Part not found.</div>;
 
-    const stock = getStockStatus(product.id);
+    const stock = getStockStatus(product.stock_quantity ?? 0);
     const level = getDifficulty(product.id);
 
     return (

@@ -34,7 +34,9 @@ export default function ShopListingPage() {
                 if (response?.data) {
                     setProducts(response.data.map((p: any) => ({
                         ...p,
-                        category_name: p.categories?.name || "Part"
+                        selling_price: Number(p.selling_price ?? (p.selling_price_minor ? p.selling_price_minor / 100 : 0)),
+                        sku: p.sku || "",
+                        category_name: p.category_name || p.categories?.name || "Part",
                     })));
                 }
             } catch (error) {

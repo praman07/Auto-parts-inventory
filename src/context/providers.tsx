@@ -2,6 +2,7 @@
 
 import { CartProvider } from "@/context/cart-context";
 import { SecurityProvider } from "@/context/security-provider";
+import { TenantProvider } from "@/context/tenant-context";
 import { ThemeProvider } from "@/components/theme-provider";
 import { useEffect } from "react";
 
@@ -35,11 +36,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
             enableSystem
             disableTransitionOnChange
         >
-            <SecurityProvider>
-                <CartProvider>
-                    {children}
-                </CartProvider>
-            </SecurityProvider>
+            <TenantProvider>
+                <SecurityProvider>
+                    <CartProvider>
+                        {children}
+                    </CartProvider>
+                </SecurityProvider>
+            </TenantProvider>
         </ThemeProvider>
     );
 }

@@ -26,21 +26,36 @@ if (
           };
         }
         
-        const mockChain = () => new Proxy({}, {
+        const mockChain = (isSingle = false): any => new Proxy({}, {
           get(chainTarget, chainProp) {
             if (chainProp === "then") {
               return (onfulfilled: any) => Promise.resolve(onfulfilled({
-                data: [],
+                data: isSingle ? null : [],
                 error: null,
                 count: 0
               }));
             }
-            return mockChain;
+            if (chainProp === "single" || chainProp === "maybeSingle") {
+              return () => mockChain(true);
+            }
+            return () => mockChain(isSingle);
           }
         });
 
-        if (["from", "select", "insert", "update", "delete", "upsert", "eq", "neq", "gt", "lt", "order", "limit", "range", "single"].includes(prop)) {
-          return mockChain;
+        if (prop === "channel") {
+          const channelObj = {
+            on: () => channelObj,
+            subscribe: () => channelObj,
+            unsubscribe: () => Promise.resolve("ok"),
+          };
+          return () => channelObj;
+        }
+        if (prop === "removeChannel") {
+          return () => Promise.resolve("ok");
+        }
+
+        if (["from", "select", "insert", "update", "delete", "upsert", "eq", "neq", "gt", "lt", "order", "limit", "range", "single", "maybeSingle"].includes(prop)) {
+          return () => mockChain(prop === "single" || prop === "maybeSingle");
         }
 
         return createMockProxy();
