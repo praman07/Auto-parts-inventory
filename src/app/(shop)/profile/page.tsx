@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useTenant } from "@/context/tenant-context";
 import { Button } from "@/components/ui/animated-button";
 import {
     Calendar,
@@ -26,14 +27,16 @@ import Link from "next/link";
 
 type Appointment = {
     id: string;
-    vehicle_model: string;
-    problem_type: string;
-    preferred_date: string;
-    preferred_time: string;
-    status: "pending" | "approved" | "rejected";
-    admin_notes: string | null;
+    vehicle_model: string | null;
+    problem_type?: string | null;
+    notes?: string | null;
+    preferred_date?: string | null;
+    preferred_time?: string | null;
+    scheduled_at?: string | null;
+    status: string;
+    admin_notes?: string | null;
     created_at: string;
-    sales: {
+    sales?: {
         total_amount: number;
         sale_items: Array<{
             quantity: number;
@@ -41,6 +44,16 @@ type Appointment = {
         }>;
     } | null;
 };
+
+function formatProfileAppointmentDate(appt: Appointment): string {
+    const raw = appt.preferred_date
+        ? (appt.preferred_date.includes("T") ? appt.preferred_date : `${appt.preferred_date}T00:00:00`)
+        : (appt.scheduled_at || appt.created_at);
+    if (!raw) return "Scheduled";
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return "Scheduled";
+    return parsed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
 
 const timeLabels: Record<string, string> = {
     morning: "Morning (9AM–12PM)",
@@ -53,30 +66,27 @@ export default function CustomerProfilePage() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    const { user: tenantUser, activeBusiness, loading: tenantLoading, logout } = useTenant();
 
-    useEffect(() => { fetchData(); }, []);
-
-    const fetchData = async () => {
-        setLoading(true);
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
+    useEffect(() => {
+        if (tenantLoading) return;
+        if (!tenantUser) {
             router.push("/auth/login?redirect=/profile");
             return;
         }
-        setUser(user);
-
-        const { data: appts } = await supabase
-            .from("appointments")
-            .select(`*, sales(total_amount, sale_items(quantity, products(name)))`)
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
-
-        setAppointments(appts || []);
-        setLoading(false);
-    };
+        setUser({ id: tenantUser.id, email: tenantUser.email, user_metadata: { full_name: tenantUser.name } });
+        if (activeBusiness) {
+            fetch("/api/v2/appointments", { headers: { "x-business-id": activeBusiness.id } })
+                .then((r) => (r.ok ? r.json() : { data: [] }))
+                .then((j) => setAppointments(j.data || []))
+                .finally(() => setLoading(false));
+        } else {
+            setLoading(false);
+        }
+    }, [tenantLoading, tenantUser, activeBusiness, router]);
 
     const handleSignOut = async () => {
-        await supabase.auth.signOut();
+        await logout();
         router.push("/");
     };
 
@@ -119,7 +129,7 @@ export default function CustomerProfilePage() {
                             </p>
                         </div>
                         <div className="flex gap-2 shrink-0">
-                            <button onClick={fetchData} className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors">
+                            <button onClick={() => window.location.reload()} className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors">
                                 <RefreshCw className="w-3.5 h-3.5 text-white/50" />
                             </button>
                             <button onClick={handleSignOut} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-xs font-bold transition-colors">
@@ -193,13 +203,20 @@ function AppointmentCard({ appt, index }: { appt: Appointment; index: number }) 
     const isApproved = appt.status === "approved";
     const isPending = appt.status === "pending";
 
-    const statusStyles = {
+    const statusMap: Record<string, { card: string; badge: string; dot: string; icon: any; label: string }> = {
         pending: {
             card: "border-zinc-100 bg-white",
             badge: "bg-amber-50 text-amber-700 border-amber-200",
             dot: "bg-amber-400",
             icon: Clock3,
             label: "Pending Review",
+        },
+        in_progress: {
+            card: "border-blue-100 bg-blue-50/30",
+            badge: "bg-blue-50 text-blue-700 border-blue-200",
+            dot: "bg-blue-500",
+            icon: Clock3,
+            label: "In Progress",
         },
         approved: {
             card: "border-green-100 bg-green-50/30",
@@ -208,6 +225,13 @@ function AppointmentCard({ appt, index }: { appt: Appointment; index: number }) 
             icon: CheckCircle2,
             label: "Confirmed ✓",
         },
+        completed: {
+            card: "border-emerald-100 bg-emerald-50/30",
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            dot: "bg-emerald-500",
+            icon: CheckCircle2,
+            label: "Completed ✓",
+        },
         rejected: {
             card: "border-red-100 bg-red-50/20",
             badge: "bg-red-50 text-red-600 border-red-200",
@@ -215,7 +239,15 @@ function AppointmentCard({ appt, index }: { appt: Appointment; index: number }) 
             icon: XCircle,
             label: "Not Available",
         },
-    }[appt.status];
+        cancelled: {
+            card: "border-zinc-200 bg-zinc-50",
+            badge: "bg-zinc-100 text-zinc-700 border-zinc-200",
+            dot: "bg-zinc-400",
+            icon: XCircle,
+            label: "Cancelled",
+        },
+    };
+    const statusStyles = statusMap[appt.status] || statusMap.pending;
 
     const StatusIcon = statusStyles.icon;
 
@@ -268,8 +300,8 @@ function AppointmentCard({ appt, index }: { appt: Appointment; index: number }) 
                                 <Bike className={`w-5 h-5 ${isApproved ? 'text-green-600' : isRejected ? 'text-red-400' : 'text-zinc-400'}`} />
                             </div>
                             <div>
-                                <h3 className="font-black text-sm text-zinc-900">{appt.vehicle_model}</h3>
-                                <p className="text-[10px] font-bold text-zinc-400 mt-0.5">{appt.problem_type}</p>
+                                <h3 className="font-black text-sm text-zinc-900">{appt.vehicle_model || "Vehicle"}</h3>
+                                <p className="text-[10px] font-bold text-zinc-400 mt-0.5">{appt.problem_type || appt.notes || "Workshop Service"}</p>
                             </div>
                         </div>
                         <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border shrink-0 ${statusStyles.badge}`}>
@@ -282,11 +314,11 @@ function AppointmentCard({ appt, index }: { appt: Appointment; index: number }) 
                     <div className="flex flex-wrap gap-3 text-xs text-zinc-500 mb-4">
                         <div className="flex items-center gap-1.5">
                             <Calendar className="w-3.5 h-3.5" />
-                            <span className="font-bold">{new Date(appt.preferred_date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                            <span className="font-bold">{formatProfileAppointmentDate(appt)}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <Clock className="w-3.5 h-3.5" />
-                            <span className="font-bold">{timeLabels[appt.preferred_time] || appt.preferred_time}</span>
+                            <span className="font-bold">{(appt.preferred_time && timeLabels[appt.preferred_time]) || appt.preferred_time || "Flexible slot"}</span>
                         </div>
                     </div>
 

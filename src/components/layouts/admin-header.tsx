@@ -1,12 +1,14 @@
 "use client";
 
-import { Menu, Home, Search, Bell, Monitor, Radio, Cpu, User } from "lucide-react";
+import { Menu, Home, Search, Bell, Monitor, Radio, Cpu, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { CommandPalette } from "@/components/layouts/command-palette";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useTenant } from "@/context/tenant-context";
+import { SyncStatusBadge } from "@/components/offline/sync-status-badge";
 
 const pageTitles: Record<string, string> = {
     "/dashboard": "Dashboard",
@@ -30,6 +32,8 @@ interface AdminHeaderProps {
 export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
     const [openCommand, setOpenCommand] = useState(false);
     const pathname = usePathname();
+    const router = useRouter();
+    const { user, businesses, activeBusiness, switchBusiness, logout } = useTenant();
     const title = pageTitles[pathname] || "Dashboard";
 
     return (
@@ -80,6 +84,8 @@ export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
 
                     <div className="h-7 w-px bg-zinc-200 dark:bg-white/[0.06] mx-1" />
 
+                    <SyncStatusBadge />
+
                     <ThemeToggle />
 
                     <Link href="/">
@@ -91,13 +97,38 @@ export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
                     <div className="h-7 w-px bg-zinc-200 dark:bg-white/[0.06] mx-1" />
 
                     <div className="flex items-center gap-2 pl-1 select-none">
+                        {businesses.length > 0 && (
+                            <select
+                                aria-label="Active business"
+                                value={activeBusiness?.id ?? ""}
+                                onChange={(e) => switchBusiness(e.target.value)}
+                                className="h-7 max-w-[140px] rounded-md border border-zinc-200 dark:border-white/[0.08] bg-transparent px-2 text-[10px] font-medium"
+                            >
+                                {businesses.map((b) => (
+                                    <option key={b.id} value={b.id}>
+                                        {b.name}{b.status === "suspended" ? " (Suspended)" : ""}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
                         <div className="flex flex-col items-end">
-                            <span className="text-[9px] font-black text-zinc-500 dark:text-white/40 uppercase tracking-widest leading-none">Admin</span>
-                            <span className="text-[10px] font-bold text-zinc-800 dark:text-white/70">Bhogal</span>
+                            <span className="text-[9px] font-black text-zinc-500 dark:text-white/40 uppercase tracking-widest leading-none">
+                                {activeBusiness?.role_id?.replace("role_", "") ?? "User"}
+                            </span>
+                            <span className="text-[10px] font-bold text-zinc-800 dark:text-white/70">
+                                {user?.name ?? "Account"}
+                            </span>
                         </div>
-                        <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 border border-zinc-300 dark:border-white/[0.08] flex items-center justify-center text-[10px] font-black text-zinc-500 dark:text-white/40">
-                            <User className="w-4 h-4 text-zinc-400 dark:text-white/20" />
-                        </div>
+                        <button
+                            onClick={async () => {
+                                await logout();
+                                router.replace("/dashboard/login");
+                            }}
+                            className="p-1.5 text-zinc-500 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.04] rounded-md transition-colors"
+                            title="Sign out"
+                        >
+                            <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                        </button>
                     </div>
                 </div>
             </header>

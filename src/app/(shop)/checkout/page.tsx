@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/cart-context";
+import { useTenant } from "@/context/tenant-context";
 import { Button } from "@/components/ui/animated-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/animated-card";
 import { Input } from "@/components/ui/input";
@@ -73,19 +74,15 @@ export default function CheckoutPage() {
     });
     const minDate = getTomorrow();
     const router = useRouter();
-
+    const { user: tenantUser, loading: tenantLoading } = useTenant();
 
     useEffect(() => {
-        const checkAuth = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                toast.error("Please login to proceed with booking");
-                router.push("/auth/login");
-                return;
-            }
-        };
-        checkAuth();
-    }, []);
+        if (tenantLoading) return;
+        if (!tenantUser) {
+            toast.error("Please login to proceed with booking");
+            router.push("/auth/login?redirect=/checkout");
+        }
+    }, [tenantLoading, tenantUser, router]);
 
     const handleCheckout = async () => {
 

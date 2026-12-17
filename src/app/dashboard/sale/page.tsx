@@ -1,10 +1,13 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, ArrowLeft } from "lucide-react"
+import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, ArrowLeft, Camera } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { getGstSettings, GST_EVENT_NAME } from "@/lib/gst-config"
+import { useTenant } from "@/context/tenant-context"
+import { BarcodeScannerPanel } from "@/components/barcode/barcode-scanner-dialog"
+import { getLocalProducts, lookupLocalBarcode, queueOfflineSale } from "@/lib/offline/operations"
 import {
     Sheet,
     SheetContent,
@@ -32,6 +35,8 @@ type CartItem = Product & { quantity: number }
 
 // ─── Main Component ─────────────────────────────────────────────────────────────
 export default function SalePage() {
+    const { user, activeBusiness } = useTenant()
+    const [showScanner, setShowScanner] = useState(false)
     const [products, setProducts] = useState<Product[]>([])
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
@@ -51,53 +56,58 @@ export default function SalePage() {
         return () => window.removeEventListener(GST_EVENT_NAME, handleGstChange)
     }, [])
 
-    // Fetch products + categories from Supabase
+    // Fetch products from /api/v2/products (with offline Dexie fallback)
     useEffect(() => {
+        if (!activeBusiness) return
         async function fetchProducts() {
-            const { data: prods, error } = await supabase
-                .from("products")
-                .select(`
-                    id, name, sku, part_number, selling_price, stock_quantity, category_id, is_universal,
-                    categories(name),
-                    suppliers(name),
-                    product_bikes(
-                        bikes(
-                            model_name,
-                            year_optional,
-                            companies(name)
-                        )
-                    )
-                `)
-                .order("name")
-
-            if (error) {
-                console.error("Error fetching products:", error)
+            setLoading(true)
+            try {
+                if (navigator.onLine) {
+                    const res = await fetch("/api/v2/products?limit=100", {
+                        headers: { "x-business-id": activeBusiness!.id },
+                    })
+                    if (res.ok) {
+                        const json = (await res.json()) as { data?: any[] }
+                        const mapped: Product[] = (json.data || []).map((p: any, i: number) => ({
+                            id: p.id,
+                            name: p.name,
+                            category: p.category_name || "Uncategorized",
+                            price: Number(p.selling_price_minor ?? 0) / 100,
+                            sku: p.sku || `SKU-${i + 1}`,
+                            part_number: p.part_number || "",
+                            stock: Number(p.stock_quantity ?? 0),
+                            is_universal: !!p.is_universal,
+                            supplier_name: p.supplier_name || "None",
+                            compatibility: [],
+                        }))
+                        setProducts(mapped)
+                        setLoading(false)
+                        return
+                    }
+                }
+                const localProds = await getLocalProducts(activeBusiness!.id)
+                setProducts(
+                    localProds.map((p, i) => ({
+                        id: p.id,
+                        name: p.name,
+                        category: "Cached",
+                        price: Number(p.sellingPriceMinor ?? 0) / 100,
+                        sku: p.sku || `SKU-${i + 1}`,
+                        part_number: "",
+                        stock: Number(p.stockQuantity ?? 0),
+                        is_universal: true,
+                        supplier_name: "Cached",
+                        compatibility: [],
+                    }))
+                )
+            } catch (err) {
+                console.error("Error fetching products:", err)
+            } finally {
                 setLoading(false)
-                return
             }
-
-            const mapped: Product[] = (prods || []).map((p: any, i: number) => ({
-                id: p.id,
-                name: p.name,
-                category: p.categories?.name || "Uncategorized",
-                price: Number(p.selling_price),
-                sku: p.sku || `SKU-${i + 1}`,
-                part_number: p.part_number,
-                stock: Number(p.stock_quantity),
-                is_universal: !!p.is_universal,
-                supplier_name: p.suppliers?.name || "None",
-                compatibility: (p.product_bikes || []).map((pb: any) => ({
-                    model: pb.bikes?.model_name,
-                    brand: pb.bikes?.companies?.name,
-                    year: pb.bikes?.year_optional,
-                })),
-            }))
-
-            setProducts(mapped)
-            setLoading(false)
         }
         fetchProducts()
-    }, [])
+    }, [activeBusiness])
 
     // Pre-fill cart if redirected from Sales Activity Modal "Update Sales" button
     useEffect(() => {
@@ -191,32 +201,95 @@ export default function SalePage() {
         )
     }
 
+    const handleBarcodeDetected = async (code: string) => {
+        if (!activeBusiness) return
+        try {
+            let matchedProduct: any = null
+            if (navigator.onLine) {
+                const res = await fetch(`/api/v2/barcodes/lookup?code=${encodeURIComponent(code)}`, {
+                    headers: { "x-business-id": activeBusiness.id },
+                })
+                if (res.ok) {
+                    const json = (await res.json()) as { data?: any }
+                    matchedProduct = json.data ?? null
+                }
+            } else {
+                const localProd = await lookupLocalBarcode(activeBusiness.id, code)
+                if (localProd) {
+                    matchedProduct = {
+                        id: localProd.id,
+                        name: localProd.name,
+                        selling_price_minor: localProd.sellingPriceMinor,
+                        sku: localProd.sku,
+                        stock_quantity: localProd.stockQuantity,
+                    }
+                }
+            }
+
+            const product: Product | undefined =
+                products.find((p) => p.id === matchedProduct?.id) ??
+                (matchedProduct
+                    ? {
+                          id: matchedProduct.id,
+                          name: matchedProduct.name,
+                          category: matchedProduct.category_name || "Uncategorized",
+                          price: Number(matchedProduct.selling_price_minor ?? 0) / 100,
+                          sku: matchedProduct.sku || code,
+                          part_number: matchedProduct.part_number || "",
+                          stock: Number(matchedProduct.stock_quantity ?? 0),
+                          is_universal: !!matchedProduct.is_universal,
+                          supplier_name: matchedProduct.supplier_name || "None",
+                          compatibility: [],
+                      }
+                    : undefined)
+
+            if (product) {
+                addToCart(product)
+                toast.success(`Added ${product.name} (${code})`)
+            } else {
+                toast.error(`No product found for barcode ${code}`)
+            }
+        } catch {
+            toast.error(`Barcode lookup failed for ${code}`)
+        }
+    }
+
     const handleCheckout = async () => {
+        if (!activeBusiness || !user) {
+            toast.error("Please select an active business first.")
+            return
+        }
         setIsProcessing(true)
         try {
-            // Get shop_id
-            const { data: shops } = await supabase.from("shops").select("id").limit(1)
-            const shopId = shops?.[0]?.id
-            if (!shopId) {
-                toast.error("No shop configured. Please add a shop first.")
-                setIsProcessing(false)
+            const items = cart.map((item) => ({
+                productId: item.id,
+                quantity: item.quantity,
+            }))
+
+            if (!navigator.onLine) {
+                await queueOfflineSale({
+                    businessId: activeBusiness.id,
+                    userId: user.id,
+                    items: cart.map((item) => ({
+                        productId: item.id,
+                        quantity: item.quantity,
+                        unitPriceMinor: Math.round(item.price * 100),
+                    })),
+                })
+                toast.success(`Offline sale queued (₹${total.toLocaleString("en-IN")})`)
+                setCart([])
                 return
             }
 
-            const items = cart.map((item) => ({
-                product_id: item.id,
-                quantity: item.quantity,
-                unit_price: item.price,
-            }))
-
-            const res = await fetch('/api/sales', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const res = await fetch("/api/v2/sales", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-business-id": activeBusiness.id,
+                },
                 body: JSON.stringify({
-                    shop_id: shopId,
-                    user_id: null, // Admin quick sale — no user
-                    total_amount: total,
                     items,
+                    idempotencyKey: crypto.randomUUID(),
                 }),
             })
 
@@ -229,17 +302,6 @@ export default function SalePage() {
 
             toast.success(`Sale of ₹${total.toLocaleString("en-IN")} recorded!`)
             setCart([])
-
-            // Refresh product stock display
-            const { data: refreshed } = await supabase.from("products").select("id, stock_quantity")
-            if (refreshed) {
-                setProducts((prev) =>
-                    prev.map((p) => {
-                        const updated = refreshed.find((r: any) => r.id === p.id)
-                        return updated ? { ...p, stock: Number(updated.stock_quantity) } : p
-                    })
-                )
-            }
         } catch (err) {
             console.error("Checkout error:", err)
             toast.error("An unexpected error occurred")
@@ -380,24 +442,41 @@ export default function SalePage() {
             <div className="flex-1 flex flex-col min-w-0 h-full">
                 {/* Search + Categories */}
                 <div className="px-3 pt-3 pb-2 space-y-2 border-b border-zinc-200 dark:border-white/[0.06] flex-none">
-                    <div className="relative">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-white/25" strokeWidth={1.5} />
-                        <input
-                            type="text"
-                            placeholder="Search by name or SKU..."
-                            className="w-full pl-8 pr-4 py-2 md:py-1.5 text-sm md:text-[12px] bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg text-zinc-900 dark:text-white/80 placeholder:text-zinc-400 dark:placeholder:text-zinc-400 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10 transition-colors shadow-sm dark:shadow-none"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        {searchQuery && (
-                            <button
-                                onClick={() => setSearchQuery("")}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/50 transition-colors"
-                            >
-                                <X className="h-3 w-3" />
-                            </button>
-                        )}
+                    <div className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-white/25" strokeWidth={1.5} />
+                            <input
+                                type="text"
+                                placeholder="Search by name or SKU..."
+                                className="w-full pl-8 pr-4 py-2 md:py-1.5 text-sm md:text-[12px] bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg text-zinc-900 dark:text-white/80 placeholder:text-zinc-400 dark:placeholder:text-zinc-400 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10 transition-colors shadow-sm dark:shadow-none"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/50 transition-colors"
+                                >
+                                    <X className="h-3 w-3" />
+                                </button>
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowScanner((s) => !s)}
+                            className="h-9 md:h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.04] text-xs font-medium flex items-center gap-1.5 hover:bg-zinc-100 dark:hover:bg-white/[0.08]"
+                            title="Toggle Barcode Scanner"
+                        >
+                            <Camera className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">Scan</span>
+                        </button>
                     </div>
+                    {showScanner && (
+                        <BarcodeScannerPanel
+                            onDetected={handleBarcodeDetected}
+                            onClose={() => setShowScanner(false)}
+                        />
+                    )}
                     <div className="flex gap-1 overflow-x-auto pb-0.5 scrollbar-hide">
                         {categories.map((cat) => (
                             <button

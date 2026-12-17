@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { useTenant } from "@/context/tenant-context";
 import { AuthChangeEvent, Session } from '@supabase/supabase-js';
 
 type CartItem = {
@@ -30,6 +31,7 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+    const { user: tenantUser, loading: tenantLoading } = useTenant();
     const [items, setItems] = useState<CartItem[]>([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isAnimating, setIsAnimating] = useState(false);
@@ -38,6 +40,30 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     // prevent double-fetch on mount
     const hasFetched = useRef(false);
+
+    useEffect(() => {
+        if (tenantLoading) return;
+        if (tenantUser) {
+            setUserId(tenantUser.id);
+            setIsLoggedIn(true);
+            try {
+                const cached = localStorage.getItem(`bhogal-cart:${tenantUser.id}`);
+                if (cached && !hasFetched.current) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed)) setItems(parsed);
+                    hasFetched.current = true;
+                }
+            } catch {
+                // ignore malformed cached cart
+            }
+        } else {
+            setItems([]);
+            setUserId(null);
+            setAuthToken(null);
+            setIsLoggedIn(false);
+            hasFetched.current = false;
+        }
+    }, [tenantUser, tenantLoading]);
 
     // ── Auth state watcher ───────────────────────────────────
     useEffect(() => {
@@ -48,7 +74,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 setUserId(session.user.id);
                 setAuthToken(session.access_token);
                 setIsLoggedIn(true);
-            } else {
+            } else if (!tenantUser) {
                 // Not logged in — cart is strictly empty
                 setItems([]);
                 setIsLoggedIn(false);
@@ -123,9 +149,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const persistLocalCart = (nextItems: CartItem[], uid: string | null) => {
+        if (!uid) return;
+        try {
+            localStorage.setItem(`bhogal-cart:${uid}`, JSON.stringify(nextItems));
+        } catch {
+            // ignore storage quota failures
+        }
+    };
+
     // ── Actions ──────────────────────────────────────────────
     const addItem = (newItem: Omit<CartItem, "quantity">, quantityToAdd = 1) => {
-        if (!isLoggedIn || !authToken) {
+        if (!isLoggedIn) {
             // Save the current page so we can redirect back after login
             const returnUrl = window.location.pathname;
             window.location.href = `/auth/login?redirect=${encodeURIComponent(returnUrl)}`;
@@ -141,18 +176,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
             syncCartItem(newItem.id, finalQty, "add");
 
-            if (existing) {
-                return current.map((i) =>
-                    i.id === newItem.id ? { ...i, quantity: finalQty } : i
-                );
-            }
-            return [...current, { ...newItem, quantity: quantityToAdd }];
+            const next = existing
+                ? current.map((i) =>
+                      i.id === newItem.id ? { ...i, quantity: finalQty } : i
+                  )
+                : [...current, { ...newItem, quantity: quantityToAdd }];
+            persistLocalCart(next, userId);
+            return next;
         });
+        toast.success(`Added ${newItem.name} to cart`, { duration: 2000 });
     };
 
     const removeItem = (id: string) => {
         if (!isLoggedIn) return;
-        setItems((current) => current.filter((i) => i.id !== id));
+        setItems((current) => {
+            const next = current.filter((i) => i.id !== id);
+            persistLocalCart(next, userId);
+            return next;
+        });
         syncCartItem(id, 0, "remove");
         toast.info("Part removed", { duration: 2000 });
     };
@@ -163,15 +204,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             removeItem(id);
             return;
         }
-        setItems((current) =>
-            current.map((i) => (i.id === id ? { ...i, quantity } : i))
-        );
+        setItems((current) => {
+            const next = current.map((i) => (i.id === id ? { ...i, quantity } : i));
+            persistLocalCart(next, userId);
+            return next;
+        });
         syncCartItem(id, quantity, "update");
     };
 
     const clearCart = () => {
         if (!isLoggedIn) return;
         setItems([]);
+        if (userId) localStorage.removeItem(`bhogal-cart:${userId}`);
         syncCartItem("", 0, "clear");
     };
 

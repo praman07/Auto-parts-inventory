@@ -70,11 +70,13 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
             setSelectedOrder("none")
             setPendingOrders([])
 
-            // Fetch suppliers
-            supabase.from("suppliers").select("id, name").order("name")
-                .then(({ data }: any) => {
-                    if (data) setSuppliers(data)
-                })
+            const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : null;
+            if (bizId) {
+                fetch("/api/v2/catalog", { cache: "no-store", headers: { "x-business-id": bizId } })
+                    .then((r) => (r.ok ? r.json() : null))
+                    .then((json) => { if (json?.suppliers) setSuppliers(json.suppliers) })
+                    .catch(() => {})
+            }
         }
     }, [open])
 
@@ -233,40 +235,26 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
 
         setSaving(true)
         try {
-            const { data: shops } = await supabase.from("shops").select("id").limit(1)
-            const shopId = shops?.[0]?.id
-            if (!shopId) throw new Error("No shop found")
+            const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : null;
+            if (!bizId) throw new Error("No active business selected")
 
             for (const item of validItems) {
                 const addQty = parseInt(item.arrived)
-                const { error: updateError } = await supabase
-                    .from("products")
-                    .update({ stock_quantity: item.current + addQty })
-                    .eq("id", item.id)
-
-                if (updateError) throw updateError
-
-                if (selectedOrder !== "none") {
-                    await supabase
-                        .from("purchase_order_items")
-                        .update({ quantity_received: addQty })
-                        .eq("order_id", selectedOrder)
-                        .eq("product_id", item.id)
+                const res = await fetch("/api/v2/inventory/adjust", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-business-id": bizId },
+                    body: JSON.stringify({
+                        productId: item.id,
+                        quantityDelta: addQty,
+                        type: "purchase",
+                        notes: `Stock arrival: +${addQty}`,
+                        idempotencyKey: crypto.randomUUID(),
+                    }),
+                });
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    throw new Error(errJson.error || "Failed to update stock");
                 }
-
-                await supabase.from("stock_movements").insert({
-                    shop_id: shopId,
-                    product_id: item.id,
-                    type: "restock",
-                    quantity: addQty,
-                    notes: selectedOrder !== "none" ? `Received from PO ${selectedOrder}` : `Stock arrival: +${addQty}`,
-                })
-            }
-
-            if (selectedOrder !== "none") {
-                await supabase.from("purchase_orders")
-                    .update({ status: 'received' })
-                    .eq("id", selectedOrder)
             }
 
             toast.success("Stock inventory updated successfully")

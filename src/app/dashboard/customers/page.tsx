@@ -18,6 +18,8 @@ import {
 import { Button } from "@/components/ui/animated-button";
 import { Card } from "@/components/ui/animated-card";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTenant } from "@/context/tenant-context";
+import { toast } from "sonner";
 
 type CustomerData = {
     id: string;
@@ -31,25 +33,59 @@ type CustomerData = {
 };
 
 export default function CustomersPage() {
+    const { activeBusiness } = useTenant();
     const [customers, setCustomers] = useState<CustomerData[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
+    const [newName, setNewName] = useState("");
+    const [newPhone, setNewPhone] = useState("");
 
-    useEffect(() => { fetchCustomers(); }, []);
+    useEffect(() => { if (activeBusiness) fetchCustomers(); }, [activeBusiness]);
 
     async function fetchCustomers() {
+        if (!activeBusiness) return;
         setLoading(true);
         try {
-            const res = await fetch('/api/customers');
+            const res = await fetch('/api/v2/customers', {
+                cache: 'no-store',
+                headers: { 'x-business-id': activeBusiness.id },
+            });
             if (!res.ok) throw new Error(`API error: ${res.status}`);
-            const { customers: data, error } = await res.json();
+            const { data, error } = await res.json();
             if (error) throw new Error(error);
-            setCustomers(data || []);
+            setCustomers((data || []).map((c: any) => ({
+                id: c.id,
+                name: c.name,
+                email: c.email || c.phone || "—",
+                phone: c.phone || null,
+                bookings: Number(c.bookings ?? 0),
+                lastBooking: c.lastBooking || c.created_at || null,
+                vehicles: Array.isArray(c.vehicles) ? c.vehicles : [],
+                totalSpent: Number(c.totalSpent ?? 0),
+            })));
         } catch (err: any) {
             console.error('fetchCustomers error:', err.message || err);
         } finally {
             setLoading(false);
         }
+    }
+
+    async function handleAddCustomer(e: React.FormEvent) {
+        e.preventDefault();
+        if (!activeBusiness || !newName.trim()) return;
+        const res = await fetch('/api/v2/customers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-business-id': activeBusiness.id },
+            body: JSON.stringify({ name: newName.trim(), phone: newPhone.trim() || undefined }),
+        });
+        if (!res.ok) {
+            toast.error("Failed to create customer");
+            return;
+        }
+        toast.success("Customer added");
+        setNewName("");
+        setNewPhone("");
+        void fetchCustomers();
     }
 
     const filtered = customers.filter(c => {
@@ -101,6 +137,25 @@ export default function CustomersPage() {
             </div>
 
             {/* Directory */}
+            <form onSubmit={handleAddCustomer} className="flex flex-wrap gap-2 items-center">
+                <input
+                    placeholder="New customer name"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="h-10 px-3 rounded-[0.625rem] border bg-background text-sm flex-1 min-w-[180px]"
+                    required
+                />
+                <input
+                    placeholder="Phone (optional)"
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    className="h-10 px-3 rounded-[0.625rem] border bg-background text-sm w-44"
+                />
+                <Button type="submit" className="rounded-[0.625rem] h-10 px-4 text-xs">
+                    + Add Customer
+                </Button>
+            </form>
+
             <div className="bg-white dark:bg-black/40 border border-zinc-200 dark:border-white/[0.08] rounded-[2.5rem] overflow-hidden shadow-sm dark:shadow-none">
                 <div className="p-6 border-b border-zinc-200 dark:border-white/[0.06]">
                     <div className="relative group">

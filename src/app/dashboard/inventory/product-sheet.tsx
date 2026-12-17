@@ -394,42 +394,22 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
     const [isAdmin, setIsAdmin] = useState(true)
 
     const loadData = useCallback(async () => {
-        const [{ data: shops }, { data: cats }, { data: subs }, { data: supps }, { data: comps }, { data: bks }, authUserRes] = await Promise.all([
-            supabase.from("shops").select("id").limit(1),
-            supabase.from("categories").select("id, name").order("name"),
-            supabase.from("subcategories").select("id, name, category_id").order("name"),
-            supabase.from("suppliers").select("id, name").order("name"),
-            supabase.from("companies").select("id, name").order("name"),
-            supabase.from("bikes").select("id, model_name, company_id, year_optional").order("model_name"),
-            supabase.auth.getUser(),
-        ])
-
-        if (authUserRes?.data?.user) {
-            const user = authUserRes.data.user
-            const metaRole = user.user_metadata?.role
-            if (metaRole === "owner" || metaRole === "admin") {
-                setIsAdmin(true)
-            } else if (metaRole === "staff" || metaRole === "customer") {
-                setIsAdmin(false)
-            } else {
-                const { data: dbUser } = await supabase.from("users").select("role").eq("id", user.id).maybeSingle()
-                if (dbUser) {
-                    setIsAdmin(dbUser.role === "owner")
-                } else {
-                    setIsAdmin(true)
-                }
-            }
-        } else {
-            setIsAdmin(true)
-        }
-
-        if (shops?.[0]) setShopId(shops[0].id)
-        if (cats) setCategories(cats)
-        if (subs) setSubcategories(subs)
-        if (supps) setSuppliers(supps)
-        if (comps) setCompanies(comps)
-        if (bks) {
-            setBikes(bks.map((b: any) => ({ id: b.id, name: `${b.model_name}${b.year_optional ? ` (${b.year_optional})` : ''}`, company_id: b.company_id })))
+        const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : null;
+        if (!bizId) return;
+        const res = await fetch("/api/v2/catalog", {
+            cache: "no-store",
+            headers: { "x-business-id": bizId },
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        setShopId(bizId);
+        setIsAdmin(true);
+        if (json.categories) setCategories(json.categories);
+        if (json.subcategories) setSubcategories(json.subcategories);
+        if (json.suppliers) setSuppliers(json.suppliers);
+        if (json.companies) setCompanies(json.companies);
+        if (json.vehicles) {
+            setBikes(json.vehicles.map((b: any) => ({ id: b.id, name: `${b.model_name}${b.year_optional ? ` (${b.year_optional})` : ''}`, company_id: b.company_id })));
         }
     }, [])
 
@@ -579,53 +559,35 @@ export function ProductSheet({ open, onOpenChange, onSaved, initialData }: Produ
 
             const initialQty = parseInt(stockQuantity) || 0
 
-            let res;
-            const productPayload = {
-                shop_id: shopId,
+            const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : shopId;
+            if (!bizId) { toast.error("No active business selected"); return; }
+
+            const v2Payload = {
                 name: name.trim(),
-                category_id: categoryId || null,
-                subcategory_id: subcategoryId || null,
-                supplier_id: supplierId || null,
+                categoryId: categoryId || null,
+                subcategoryId: subcategoryId || null,
+                supplierId: supplierId || null,
                 sku: finalSku,
-                cost_price: parseFloat(costPrice) || 0,
-                selling_price: parseFloat(sellingPrice) || 0,
-                part_number: partNumber,
-                stock_quantity: parseInt(stockQuantity) || 0,
-                low_stock_threshold: trackInventory ? (parseInt(lowStockThreshold) || 5) : 0,
-                is_universal: isUniversal,
-                image_url: imageUrl.trim() || null,
+                partNumber: partNumber || null,
+                costPriceMinor: Math.round((parseFloat(costPrice) || 0) * 100),
+                sellingPriceMinor: Math.round((parseFloat(sellingPrice) || 0) * 100),
+                stockQuantity: initialQty,
+                lowStockThreshold: trackInventory ? (parseInt(lowStockThreshold) || 5) : 0,
+                isUniversal,
+                vehicleIds: isUniversal ? [] : selectedBikeIds,
                 description: description.trim() || null,
-            }
+            };
 
-            if (initialData?.id) {
-                res = await supabase.from("products").update(productPayload).eq("id", initialData.id).select("id").single()
-                // Clear old compatibility
-                await supabase.from("product_bikes").delete().eq("product_id", initialData.id)
-            } else {
-                res = await supabase.from("products").insert(productPayload).select("id").single()
-            }
-
-            if (res.error) { console.error(res.error); toast.error("Failed to save product"); return }
-            const data = res.data
-
-            // Compatibility
-            if (!isUniversal && selectedBikeIds.length > 0) {
-                const inserts = selectedBikeIds.map(bikeId => ({
-                    product_id: data.id,
-                    bike_id: bikeId
-                }))
-                await supabase.from("product_bikes").insert(inserts)
-            }
-
-            // Initial Stock Movement (Only for new)
-            if (!initialData?.id && initialQty > 0) {
-                await supabase.from("stock_movements").insert({
-                    shop_id: shopId,
-                    product_id: data.id,
-                    type: "initial",
-                    quantity: initialQty,
-                    notes: "Opening stock",
-                })
+            const endpoint = initialData?.id ? `/api/v2/products/${initialData.id}` : "/api/v2/products";
+            const apiRes = await fetch(endpoint, {
+                method: initialData?.id ? "PATCH" : "POST",
+                headers: { "Content-Type": "application/json", "x-business-id": bizId },
+                body: JSON.stringify(v2Payload),
+            });
+            if (!apiRes.ok) {
+                const errJson = await apiRes.json().catch(() => ({}));
+                toast.error(errJson.error || "Failed to save product");
+                return;
             }
 
             if (addAnother) {

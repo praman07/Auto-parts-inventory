@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
-import { fetchWithRetry } from "@/lib/api-client"
+import { useTenant } from "@/context/tenant-context"
 import dynamic from "next/dynamic"
 
 const ProductSheet = dynamic(() => import("./product-sheet").then(mod => mod.ProductSheet), { ssr: false })
@@ -55,6 +55,7 @@ interface ProductRow {
 }
 
 export function InventoryContent() {
+    const { activeBusiness } = useTenant()
     const [products, setProducts] = useState<ProductRow[]>([])
     const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
     const [loading, setLoading] = useState(true)
@@ -108,15 +109,16 @@ export function InventoryContent() {
     }, [searchParams])
 
     const fetchData = useCallback(async () => {
+        if (!activeBusiness) return
         try {
-            const response = await fetchWithRetry("/api/inventory/products");
+            const res = await fetch("/api/v2/products?limit=200", {
+                cache: "no-store",
+                headers: { "x-business-id": activeBusiness.id },
+            });
+            const response = await res.json();
 
-            if (response.error) {
-                if (response.error.includes("fetch failed") || response.status === 502) {
-                    toast.error("Database Connection Failed. Please check if your Supabase project is paused in the dashboard.")
-                } else {
-                    toast.error(`Error fetching products: ${response.error}`)
-                }
+            if (!res.ok || response.error) {
+                toast.error(`Error fetching products: ${response.error || res.status}`)
                 setLoading(false)
                 return
             }
@@ -128,39 +130,30 @@ export function InventoryContent() {
                 name: p.name,
                 sku: p.sku,
                 part_number: p.part_number,
-                cost_price: Number(p.cost_price),
-                selling_price: Number(p.selling_price),
-                stock_quantity: Number(p.stock_quantity),
-                low_stock_threshold: Number(p.low_stock_threshold),
+                cost_price: Number(p.cost_price_minor ?? p.cost_price ?? 0) / (p.cost_price_minor !== undefined ? 100 : 1),
+                selling_price: Number(p.selling_price_minor ?? p.selling_price ?? 0) / (p.selling_price_minor !== undefined ? 100 : 1),
+                stock_quantity: Number(p.stock_quantity ?? 0),
+                low_stock_threshold: Number(p.low_stock_threshold ?? 5),
                 description: p.description,
                 category_id: p.category_id,
-                category_name: p.categories?.name || "Uncategorized",
+                category_name: p.category_name || p.categories?.name || "Uncategorized",
                 subcategory_id: p.subcategory_id,
-                subcategory_name: p.subcategories?.name || "None",
+                subcategory_name: p.subcategory_name || p.subcategories?.name || "None",
                 supplier_id: p.supplier_id,
-                supplier_name: p.suppliers?.name || "None",
+                supplier_name: p.supplier_name || p.suppliers?.name || "None",
                 is_universal: !!p.is_universal,
-                compatibility: (p.product_bikes || []).map((pb: any) => ({
-                    id: pb.bikes?.id,
-                    model: pb.bikes?.model_name,
-                    brand: pb.bikes?.companies?.name,
-                    year: pb.bikes?.year_optional,
-                })),
-                image_url: p.image_url,
+                compatibility: [],
+                image_url: p.image_r2_key || p.image_url || null,
             })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
 
             setProducts(mapped)
         } catch (error: any) {
             console.error("Detailed Fetch Error:", error)
-            if (error.message.includes("fetch failed") || error.message.includes("502")) {
-                toast.error("Database Connection Failed. Please check if your Supabase project is paused in the dashboard.")
-            } else {
-                toast.error(`Error fetching products: ${error.message}`)
-            }
+            toast.error(`Error fetching products: ${error.message}`)
         } finally {
             setLoading(false)
         }
-    }, [])
+    }, [activeBusiness])
 
     useEffect(() => {
         fetchData()
@@ -748,8 +741,52 @@ export function InventoryContent() {
                                 >
                                     Edit Part
                                 </button>
-                                <button className="w-10 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 rounded-sm flex items-center justify-center transition-colors shadow-sm dark:shadow-none">
+                                <button
+                                    onClick={async () => {
+                                        if (!activeBusiness || !selectedProduct) return;
+                                        const res = await fetch(`/api/v2/products/${selectedProduct.id}/barcodes`, {
+                                            method: "POST",
+                                            headers: { "Content-Type": "application/json", "x-business-id": activeBusiness.id },
+                                            body: JSON.stringify({ mode: "generate", setPrimary: true }),
+                                        });
+                                        const json = (await res.json().catch(() => ({}))) as { data?: { barcode?: string }; error?: string };
+                                        if (res.ok && json.data?.barcode) {
+                                            toast.success(`Generated Barcode: ${json.data.barcode}`);
+                                        } else {
+                                            toast.error(json.error || "Barcode generation failed");
+                                        }
+                                    }}
+                                    title="Generate Barcode"
+                                    className="px-3 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-white/70 hover:bg-zinc-50 rounded-sm text-xs font-bold transition-colors"
+                                >
+                                    Barcode
+                                </button>
+                                <button
+                                    onClick={() => router.push("/dashboard/stock")}
+                                    title="Stock History"
+                                    className="w-10 h-10 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 rounded-sm flex items-center justify-center transition-colors shadow-sm dark:shadow-none"
+                                >
                                     <History className="w-4 h-4" />
+                                </button>
+                                <button
+                                    onClick={async () => {
+                                        if (!activeBusiness || !selectedProduct) return;
+                                        const res = await fetch(`/api/v2/products/${selectedProduct.id}`, {
+                                            method: "DELETE",
+                                            headers: { "x-business-id": activeBusiness.id },
+                                        });
+                                        if (res.ok) {
+                                            toast.success("Product archived");
+                                            setSelectedId(null);
+                                            void fetchData();
+                                        } else {
+                                            toast.error("Failed to delete product");
+                                        }
+                                    }}
+                                    title="Delete Product"
+                                    className="px-3 h-10 bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500/20 rounded-sm text-xs font-bold transition-colors"
+                                >
+                                    Delete
                                 </button>
                             </div>
                         </div>
@@ -915,13 +952,58 @@ export function InventoryContent() {
                         </div>
 
                         {/* Footer Actions */}
-                        <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex items-center rounded-b-lg">
+                        <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.02] flex items-center gap-2 rounded-b-lg">
                             <button
                                 onClick={() => { setDialogOpen(false); router.push(`/dashboard/inventory?action=edit-product&id=${selectedId}`) }}
-                                className="w-full h-11 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white rounded-sm text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
+                                className="flex-1 h-11 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white rounded-sm text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
                             >
                                 <Edit className="w-4 h-4" />
                                 Edit Part
+                            </button>
+                            <button
+                                onClick={async () => {
+                                    if (!activeBusiness || !selectedProduct) return;
+                                    const res = await fetch(`/api/v2/products/${selectedProduct.id}/barcodes`, {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json", "x-business-id": activeBusiness.id },
+                                        body: JSON.stringify({ mode: "generate", setPrimary: true }),
+                                    });
+                                    const json = (await res.json().catch(() => ({}))) as { data?: { barcode?: string }; error?: string };
+                                    if (res.ok && json.data?.barcode) {
+                                        toast.success(`Generated Barcode: ${json.data.barcode}`);
+                                    } else {
+                                        toast.error(json.error || "Barcode generation failed");
+                                    }
+                                }}
+                                className="px-3 h-11 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-white/70 hover:bg-zinc-50 rounded-sm text-xs font-bold transition-colors"
+                            >
+                                Barcode
+                            </button>
+                            <button
+                                onClick={() => { setDialogOpen(false); router.push("/dashboard/stock"); }}
+                                className="px-3 h-11 bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-white/70 hover:bg-zinc-50 rounded-sm text-xs font-bold transition-colors"
+                            >
+                                Stock History
+                            </button>
+                            <button
+                                onClick={async () => {
+                                    if (!activeBusiness || !selectedProduct) return;
+                                    const res = await fetch(`/api/v2/products/${selectedProduct.id}`, {
+                                        method: "DELETE",
+                                        headers: { "x-business-id": activeBusiness.id },
+                                    });
+                                    if (res.ok) {
+                                        toast.success("Product archived");
+                                        setDialogOpen(false);
+                                        setSelectedId(null);
+                                        void fetchData();
+                                    } else {
+                                        toast.error("Failed to delete product");
+                                    }
+                                }}
+                                className="px-3 h-11 bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500/20 rounded-sm text-xs font-bold transition-colors"
+                            >
+                                Delete
                             </button>
                         </div>
                     </div>

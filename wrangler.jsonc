@@ -1,0 +1,88 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bhogal-auto-saas",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bhogal-saas-dev",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "bhogal-saas-storage-dev"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "INGESTION_QUEUE",
+        "queue": "bhogal-rag-ingestion-dev"
+      }
+    ]
+  },
+  "env": {
+    "staging": {
+      "name": "bhogal-auto-saas-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bhogal-saas-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "STORAGE",
+          "bucket_name": "bhogal-saas-storage-staging"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "INGESTION_QUEUE",
+            "queue": "bhogal-rag-ingestion-staging"
+          }
+        ]
+      }
+    },
+    "production": {
+      "name": "bhogal-auto-saas-prod",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bhogal-saas-prod",
+          "database_id": "REPLACE_WITH_PROD_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "STORAGE",
+          "bucket_name": "bhogal-saas-storage-prod"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "INGESTION_QUEUE",
+            "queue": "bhogal-rag-ingestion-prod"
+          }
+        ]
+      }
+    }
+  }
+  // Reserved for Stage 13 (Future RAG Activation):
+  // "vectorize": [{ "binding": "VECTORIZE", "index_name": "bhogal-rag-index" }],
+  // "ai": { "binding": "AI" }
+}

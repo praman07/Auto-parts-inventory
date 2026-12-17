@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { useTenant } from "@/context/tenant-context";
 import {
     Calendar, Clock, ChevronRight, Bike, CheckCircle2,
     XCircle, Clock3, Plus, HeartCrack, PartyPopper, AlertCircle,
@@ -13,14 +14,26 @@ import Link from "next/link";
 
 type Appointment = {
     id: string;
-    vehicle_model: string;
-    problem_type: string;
-    preferred_date: string;
-    preferred_time: string;
-    status: "pending" | "approved" | "rejected";
-    admin_notes: string | null;
+    vehicle_model: string | null;
+    problem_type?: string | null;
+    notes?: string | null;
+    preferred_date?: string | null;
+    preferred_time?: string | null;
+    scheduled_at?: string | null;
+    status: string;
+    admin_notes?: string | null;
     created_at: string;
 };
+
+function formatAppointmentDate(appt: Appointment): string {
+    const raw = appt.preferred_date
+        ? (appt.preferred_date.includes("T") ? appt.preferred_date : `${appt.preferred_date}T00:00:00`)
+        : (appt.scheduled_at || appt.created_at);
+    if (!raw) return "Scheduled";
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return "Scheduled";
+    return parsed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
 
 const timeLabels: Record<string, string> = {
     morning: "Morning (9AM–12PM)",
@@ -33,34 +46,37 @@ export default function AppointmentsPage() {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    const { user: tenantUser, activeBusiness, loading: tenantLoading } = useTenant();
 
-    useEffect(() => { init(); }, []);
-
-    const init = async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
+    useEffect(() => {
+        if (tenantLoading) return;
+        if (!tenantUser) {
             router.push("/auth/login?redirect=/appointments");
             return;
         }
-        setUser(user);
-        await fetchAppointments(user.id);
-    };
-
-    const fetchAppointments = async (uid: string) => {
-        setLoading(true);
-        const { data } = await supabase
-            .from("appointments")
-            .select("*")
-            .eq("user_id", uid)
-            .order("created_at", { ascending: false });
-        const list = data || [];
-        // Redirect BEFORE setting state — spinner stays, page never shows
-        if (list.length === 0) {
-            router.replace("/book?from=appointments");
-            return; // stay in loading state, component will unmount
+        setUser({ id: tenantUser.id, email: tenantUser.email });
+        if (activeBusiness) {
+            fetch("/api/v2/appointments", { headers: { "x-business-id": activeBusiness.id } })
+                .then((r) => (r.ok ? r.json() : { data: [] }))
+                .then((j) => setAppointments(j.data || []))
+                .finally(() => setLoading(false));
+        } else {
+            setLoading(false);
         }
-        setAppointments(list);
-        setLoading(false);
+    }, [tenantLoading, tenantUser, activeBusiness, router]);
+
+    const fetchAppointments = async (_uid: string) => {
+        if (!activeBusiness) return;
+        setLoading(true);
+        try {
+            const res = await fetch("/api/v2/appointments", {
+                headers: { "x-business-id": activeBusiness.id },
+            });
+            const json = res.ok ? await res.json() : { data: [] };
+            setAppointments(json.data || []);
+        } finally {
+            setLoading(false);
+        }
     };
 
     if (loading) return (
@@ -141,11 +157,15 @@ export default function AppointmentsPage() {
 }
 
 function AppCard({ appt, index }: { appt: Appointment; index: number }) {
-    const cfg = {
+    const map: Record<string, { banner: string; icon: any; title: string; sub: string; card: string; badge: string; label: string }> = {
         pending: { banner: "bg-amber-500", icon: AlertCircle, title: "Awaiting Confirmation", sub: "Our team will review and confirm shortly.", card: "border-zinc-100", badge: "bg-amber-50 text-amber-700 border-amber-200", label: "Pending" },
+        in_progress: { banner: "bg-blue-600", icon: RefreshCw, title: "Work In Progress", sub: "Our mechanics are currently servicing your vehicle.", card: "border-blue-100", badge: "bg-blue-50 text-blue-700 border-blue-200", label: "In Progress" },
         approved: { banner: "bg-green-600", icon: PartyPopper, title: "Appointment Confirmed!", sub: "Please arrive on time. We're ready for you.", card: "border-green-100", badge: "bg-green-50 text-green-700 border-green-200", label: "Confirmed ✓" },
+        completed: { banner: "bg-emerald-600", icon: PartyPopper, title: "Service Completed!", sub: "Your vehicle service is complete.", card: "border-emerald-100", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", label: "Completed ✓" },
         rejected: { banner: "bg-red-600", icon: HeartCrack, title: "We're sorry — slot not available", sub: "Please rebook for a different date or time.", card: "border-red-100", badge: "bg-red-50 text-red-600 border-red-200", label: "Not Available" },
-    }[appt.status];
+        cancelled: { banner: "bg-zinc-600", icon: HeartCrack, title: "Appointment Cancelled", sub: "Book a new slot whenever needed.", card: "border-zinc-200", badge: "bg-zinc-100 text-zinc-700 border-zinc-200", label: "Cancelled" },
+    };
+    const cfg = map[appt.status] || map.pending;
     const Icon = cfg.icon;
 
     return (
@@ -167,8 +187,8 @@ function AppCard({ appt, index }: { appt: Appointment; index: number }) {
                                 <Bike className="w-4 h-4 text-zinc-400" />
                             </div>
                             <div>
-                                <p className="font-black text-sm text-zinc-900">{appt.vehicle_model}</p>
-                                <p className="text-[10px] font-bold text-zinc-400">{appt.problem_type}</p>
+                                <p className="font-black text-sm text-zinc-900">{appt.vehicle_model || "Vehicle"}</p>
+                                <p className="text-[10px] font-bold text-zinc-400">{appt.problem_type || appt.notes || "Workshop Service"}</p>
                             </div>
                         </div>
                         <span className={`text-[10px] font-black uppercase tracking-wider border px-2.5 py-1 rounded-full ${cfg.badge}`}>
@@ -180,12 +200,12 @@ function AppCard({ appt, index }: { appt: Appointment; index: number }) {
                         <div className="flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5" />
                             <span className="font-bold">
-                                {new Date(appt.preferred_date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                                {formatAppointmentDate(appt)}
                             </span>
                         </div>
                         <div className="flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5" />
-                            <span className="font-bold">{timeLabels[appt.preferred_time] || appt.preferred_time}</span>
+                            <span className="font-bold">{(appt.preferred_time && timeLabels[appt.preferred_time]) || appt.preferred_time || "Flexible slot"}</span>
                         </div>
                     </div>
 

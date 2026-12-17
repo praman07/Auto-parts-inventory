@@ -1,26 +1,27 @@
+import { NextResponse } from "next/server";
+import { authorizeRequest } from "@/lib/rbac";
+import { ProductRepository } from "@/lib/repositories/products";
 
-import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(
-    request: Request,
-    { params }: { params: { id: string } | Promise<{ id: string }> }
+  request: Request,
+  context: { params: Promise<{ id: string }> }
 ) {
-    try {
-        const resolvedParams = await params;
-        const id = resolvedParams.id;
-        const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+  const { ctx, db, errorResponse } = await authorizeRequest(request, "inventory.read");
+  if (errorResponse) return errorResponse;
 
-        if (error) {
-            console.error(`API /api/shop/products/${id} Fetch Error:`, error);
-            return NextResponse.json({ error: error.message }, { status: 502 });
-        }
-
-        return NextResponse.json({ data });
-    } catch (e: any) {
-        console.error(`API /api/shop/products/[id] Unexpected Error:`, e);
-        return NextResponse.json({ error: e.message || 'Internal Server Error' }, { status: 500 });
-    }
+  const { id } = await context.params;
+  const p = await new ProductRepository(db, ctx).getById(id);
+  if (!p) {
+    return NextResponse.json({ error: "Product not found" }, { status: 404 });
+  }
+  return NextResponse.json({
+    data: {
+      ...p,
+      selling_price: Number(p.selling_price_minor ?? 0) / 100,
+      cost_price: Number(p.cost_price_minor ?? 0) / 100,
+      image_url: p.image_r2_key ?? null,
+    },
+  });
 }

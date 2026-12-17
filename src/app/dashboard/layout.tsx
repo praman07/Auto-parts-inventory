@@ -4,8 +4,9 @@ import { Sidebar } from "@/components/layouts/sidebar";
 import { AdminHeader } from "@/components/layouts/admin-header";
 import { AdminBottomNav } from "@/components/layouts/admin-bottom-nav";
 import { useState, useEffect } from "react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePathname, useRouter } from "next/navigation";
+import { useTenant } from "@/context/tenant-context";
 
 import { DashboardInstallBanner } from "@/components/dashboard/dashboard-install-banner";
 
@@ -15,7 +16,7 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+    const { user, businesses, activeBusiness, loading } = useTenant();
     const pathname = usePathname();
     const router = useRouter();
 
@@ -30,28 +31,39 @@ export default function DashboardLayout({
         manifestLink.href = "/manifest-dashboard.json";
     }, []);
 
+    const isPublicDashboardRoute = pathname === "/dashboard/login" || pathname === "/dashboard/onboarding";
+
     useEffect(() => {
-        if (pathname === '/dashboard/login') {
-            setIsAuthenticated(true);
+        if (loading || isPublicDashboardRoute) return;
+        if (!user) {
+            router.replace("/dashboard/login");
             return;
         }
-
-        const auth = sessionStorage.getItem("admin_auth");
-        if (auth === "true") {
-            setIsAuthenticated(true);
-        } else {
-            setIsAuthenticated(false);
-            router.replace("/dashboard/login");
+        if (businesses.length === 0) {
+            router.replace("/dashboard/onboarding");
         }
-    }, [pathname, router]);
+    }, [loading, isPublicDashboardRoute, user, businesses.length, router]);
 
-    if (isAuthenticated === null) return <div className="min-h-screen bg-background" />;
-
-    if (pathname === '/dashboard/login') {
+    if (isPublicDashboardRoute) {
         return <div className="bg-background min-h-screen">{children}</div>;
     }
 
-    if (!isAuthenticated) return null;
+    if (loading || !user || businesses.length === 0) {
+        return <div className="min-h-screen bg-background" />;
+    }
+
+    if (activeBusiness?.status === "suspended") {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-background p-6 text-center">
+                <div className="max-w-md space-y-2 rounded-[0.625rem] border p-6">
+                    <h2 className="text-lg font-semibold">Business Suspended</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Access to {activeBusiness.name} is currently suspended. Contact platform support.
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="flex h-screen overflow-hidden bg-background dark:bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
@@ -61,6 +73,7 @@ export default function DashboardLayout({
             {/* Mobile Sidebar (Drawer) */}
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetContent side="left" className="p-0 w-52 bg-background dark:bg-zinc-950 border-border dark:border-white/[0.06]">
+                    <SheetTitle className="sr-only">Dashboard Navigation</SheetTitle>
                     <Sidebar className="flex w-full h-full" />
                 </SheetContent>
             </Sheet>

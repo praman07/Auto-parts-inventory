@@ -67,6 +67,7 @@ function MiniCalendar({ selectedDate, onSelect, minDate }: { selectedDate: strin
 
 // ─── Booking Form ────────────────────────────────────────────────────────────
 import { useCart } from "@/context/cart-context";
+import { useTenant } from "@/context/tenant-context";
 
 function BookingForm() {
     const searchParams = useSearchParams();
@@ -98,15 +99,14 @@ function BookingForm() {
         }
     }, [cartItems]);
 
+    const { user: tenantUser, loading: tenantLoading } = useTenant();
+
     useEffect(() => {
-        const init = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) { router.push(`/auth/login?redirect=/book`); return; }
-            setUser(user);
-            setLoading(false);
-        };
-        init();
-    }, [router]);
+        if (tenantLoading) return;
+        if (!tenantUser) { router.push(`/auth/login?redirect=/book`); return; }
+        setUser({ id: tenantUser.id, email: tenantUser.email, user_metadata: { full_name: tenantUser.name } });
+        setLoading(false);
+    }, [tenantLoading, tenantUser, router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

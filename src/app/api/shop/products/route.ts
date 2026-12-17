@@ -1,24 +1,23 @@
+import { NextResponse } from "next/server";
+import { authorizeRequest } from "@/lib/rbac";
+import { ProductRepository } from "@/lib/repositories/products";
 
-import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+export const dynamic = "force-dynamic";
 
-export const dynamic = 'force-dynamic';
+export async function GET(request: Request) {
+  const { ctx, db, errorResponse } = await authorizeRequest(request, "inventory.read");
+  if (errorResponse) return errorResponse;
 
-export async function GET() {
-    try {
-        const { data, error } = await supabase
-            .from('products')
-            .select('*, categories(name)')
-            .order('name');
+  const url = new URL(request.url);
+  const limit = Number(url.searchParams.get("limit") ?? 50);
+  const offset = Number(url.searchParams.get("offset") ?? 0);
 
-        if (error) {
-            console.error("API /api/shop/products Fetch Error:", error);
-            return NextResponse.json({ error: error.message }, { status: 502 });
-        }
-
-        return NextResponse.json({ data });
-    } catch (e: any) {
-        console.error("API /api/shop/products Unexpected Error:", e);
-        return NextResponse.json({ error: e.message || 'Internal Server Error' }, { status: 500 });
-    }
+  const rows = await new ProductRepository(db, ctx).list(limit, offset);
+  const data = rows.map((p) => ({
+    ...p,
+    selling_price: Number(p.selling_price_minor ?? 0) / 100,
+    cost_price: Number(p.cost_price_minor ?? 0) / 100,
+    image_url: p.image_r2_key ?? null,
+  }));
+  return NextResponse.json({ data });
 }
