@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/animated-button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/animated-card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/animated-card";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Key, ChevronLeft, ChevronRight, Check, History } from "lucide-react";
+import { Mail, ChevronLeft, Check, History } from "lucide-react";
 
 export default function ForgotPasswordPage() {
     const [loading, setLoading] = useState(false);
@@ -38,59 +36,64 @@ export default function ForgotPasswordPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-zinc-50 p-4">
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-md"
-            >
-                <Link href="/auth/login" className="inline-flex items-center gap-2 text-sm font-black text-zinc-400 hover:text-orange-600 mb-8 transition-colors uppercase tracking-widest">
-                    <ChevronLeft className="h-4 w-4" /> Back to Login
+            <div className="w-full max-w-md">
+                <Link
+                    href="/auth/login"
+                    className="inline-flex items-center min-h-[44px] gap-2 text-sm font-medium text-zinc-600 hover:text-amber-600 mb-6 transition-[transform,opacity,background-color,color] ease-house duration-200"
+                >
+                    <ChevronLeft className="h-4 w-4" /> Back to login
                 </Link>
 
-                <Card className="rounded-[3rem] border-2 border-zinc-100 shadow-2xl shadow-zinc-200/50 overflow-hidden bg-white">
-                    <CardHeader className="text-center pb-2 pt-10">
-                        <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <History className="h-8 w-8 text-orange-600" />
+                <Card className="rounded-3xl border border-zinc-200 shadow-sm overflow-hidden bg-white">
+                    <CardHeader className="text-center pb-2 pt-8">
+                        <div className="w-14 h-14 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <History className="h-7 w-7 text-amber-600" />
                         </div>
-                        <CardTitle className="text-3xl font-black text-zinc-900 tracking-tight">Recover ID</CardTitle>
-                        <CardDescription className="text-zinc-500 font-bold uppercase text-[10px] tracking-widest mt-1">
-                            Email Recovery
+                        <CardTitle className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">Recover ID</CardTitle>
+                        <CardDescription className="text-zinc-500 font-medium text-xs mt-1">
+                            Email recovery
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="p-8">
+                    <CardContent className="p-6 sm:p-8">
                         {!sent ? (
                             <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-black uppercase tracking-widest text-zinc-400">Email Address</label>
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium text-zinc-700">Email address</label>
                                     <div className="relative group">
-                                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-300 group-focus-within:text-orange-600 transition-colors" />
+                                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400 group-focus-within:text-amber-600 transition-[transform,opacity,background-color,color] ease-house duration-200" />
                                         <Input
                                             type="email"
                                             placeholder="your@email.com"
-                                            className="h-14 pl-12 rounded-xl border-zinc-100 bg-zinc-50 font-bold"
+                                            className="min-h-[44px] h-12 pl-11 rounded-xl border-zinc-200 bg-zinc-50 text-base font-medium"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                         />
                                     </div>
                                 </div>
                                 <Button
-                                    className="w-full h-16 rounded-2xl bg-zinc-900 font-black text-xl shadow-xl shadow-zinc-900/10 mt-6 gap-2"
+                                    className="w-full min-h-[44px] h-13 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-base mt-4 gap-2 transition-[transform,opacity,background-color,color] ease-house duration-200"
                                     onClick={handleReset}
                                     disabled={loading}
                                 >
-                                    {loading ? "Sending..." : "Send Reset Link"}
+                                    {loading ? "Sending..." : "Send reset link"}
                                 </Button>
                             </div>
                         ) : (
                             <div className="text-center py-6 space-y-4">
-                                <Check className="h-12 w-12 text-emerald-500 mx-auto" />
-                                <p className="font-bold text-zinc-600">Check your inbox for the recovery link.</p>
-                                <Button variant="outline" className="w-full" onClick={() => setSent(false)}>Resend Email</Button>
+                                <Check className="h-12 w-12 text-emerald-600 mx-auto" />
+                                <p className="font-medium text-zinc-700">Check your inbox for the recovery link.</p>
+                                <Button
+                                    variant="outline"
+                                    className="w-full min-h-[44px] h-12 rounded-xl text-base font-medium transition-[transform,opacity,background-color,color] ease-house duration-200"
+                                    onClick={() => setSent(false)}
+                                >
+                                    Resend email
+                                </Button>
                             </div>
                         )}
                     </CardContent>
                 </Card>
-            </motion.div>
+            </div>
         </div>
     );
 }

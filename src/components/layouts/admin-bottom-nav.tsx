@@ -1,23 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { useState, useEffect } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { LayoutDashboard, Package, ShoppingCart, Box, Import } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTab } from "@/components/keyframery/tabs";
 
 export function AdminBottomNav() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const router = useRouter();
     const action = searchParams.get("action");
-
-    const handleNavigate = (e: React.SyntheticEvent, href: string) => {
-        e.preventDefault();
-        if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-        }
-        router.push(href);
-    };
 
     const navItems = [
         {
@@ -53,61 +46,107 @@ export function AdminBottomNav() {
         },
     ];
 
+    const routeValue =
+        navItems.find((item) => item.isActive)?.href ?? "/dashboard";
+    const [pendingValue, setPendingValue] = useState<string | null>(null);
+
+    useEffect(() => {
+        setPendingValue(null);
+    }, [pathname, action]);
+
+    const activeValue = pendingValue ?? routeValue;
+
     return (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] shadow-2xl select-none">
-            <div className="grid grid-cols-5 w-full items-stretch justify-items-stretch">
-                {navItems.map((item) => {
-                    const Icon = item.icon;
-
-                    if (item.isCenter) {
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onPointerDown={(e) => handleNavigate(e, item.href)}
-                                onClick={(e) => handleNavigate(e, item.href)}
-                                className="flex flex-col items-center justify-center w-full h-full pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center transition-all active:scale-95 relative"
-                            >
-                                <div className={cn(
-                                    "w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-all border -mt-2",
-                                    item.isActive
-                                        ? "bg-orange-500 border-orange-400 text-white shadow-orange-500/20"
-                                        : "bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-800 dark:border-white/90"
-                                )}>
-                                    <Icon className="w-5 h-5 stroke-[2.2px]" />
-                                </div>
-                                <span className={cn(
-                                    "text-[9px] font-extrabold tracking-wide uppercase mt-0.5",
-                                    item.isActive ? "text-orange-600 dark:text-orange-500" : "text-zinc-500 dark:text-white/40"
-                                )}>
-                                    {item.title}
-                                </span>
-                            </Link>
-                        );
+        <nav
+            data-motion="playful"
+            aria-label="Mobile dashboard navigation"
+            style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+            className="md:hidden fixed bottom-3 left-3 right-3 mx-auto max-w-md z-[100] select-none"
+        >
+            <Tabs
+                value={activeValue}
+                onValueChange={(value) => {
+                    if (typeof value === "string") {
+                        setPendingValue(value);
+                        router.push(value);
                     }
+                }}
+                className="w-full"
+            >
+                <TabsList
+                    aria-label="Dashboard navigation"
+                    className="grid grid-cols-5 w-full rounded-2xl bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] shadow-2xl p-1.5 gap-1 h-auto overflow-visible"
+                >
+                    {navItems.map((item) => {
+                        const Icon = item.icon;
 
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            onPointerDown={(e) => handleNavigate(e, item.href)}
-                            onClick={(e) => handleNavigate(e, item.href)}
-                            className={cn(
-                                "flex flex-col items-center justify-center w-full h-full pt-2.5 pb-[calc(0.6rem+env(safe-area-inset-bottom,0px))] gap-0.5 text-center transition-all active:scale-95",
-                                item.isActive ? "text-orange-600 dark:text-orange-500 bg-zinc-100/50 dark:bg-white/[0.03]" : "text-zinc-500 dark:text-white/40"
-                            )}
-                        >
-                            <Icon className={cn("w-5 h-5", item.isActive ? "stroke-[2.2px]" : "stroke-[1.8px]")} />
-                            <span className={cn(
-                                "text-[9px] font-extrabold tracking-wide uppercase",
-                                item.isActive ? "text-orange-600 dark:text-orange-500" : "text-zinc-500/80 dark:text-white/35"
-                            )}>
-                                {item.title}
-                            </span>
-                        </Link>
-                    );
-                })}
-            </div>
+                        if (item.isCenter) {
+                            return (
+                                <TabsTab
+                                    key={item.href}
+                                    value={item.href}
+                                    className="w-full h-auto py-1.5 px-1 text-center rounded-xl overflow-visible outline-none focus-visible:outline-none"
+                                >
+                                    <div className="flex flex-col items-center justify-center gap-0.5 w-full">
+                                        <div
+                                            className={cn(
+                                                "w-9 h-9 rounded-full flex items-center justify-center shadow-sm border transition-[transform,background-color,color,border-color] ease-pop duration-300",
+                                                item.isActive
+                                                    ? "bg-orange-500 border-orange-400 text-white shadow-orange-500/20"
+                                                    : "bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-800 dark:border-white/90"
+                                            )}
+                                        >
+                                            <Icon className="w-5 h-5 stroke-[2.2px]" />
+                                        </div>
+                                        <span
+                                            className={cn(
+                                                "text-[9px] font-extrabold tracking-wide uppercase mt-0.5",
+                                                item.isActive
+                                                    ? "text-orange-600 dark:text-orange-500"
+                                                    : "text-zinc-500 dark:text-white/40"
+                                            )}
+                                        >
+                                            {item.title}
+                                        </span>
+                                    </div>
+                                </TabsTab>
+                            );
+                        }
+
+                        return (
+                            <TabsTab
+                                key={item.href}
+                                value={item.href}
+                                className={cn(
+                                    "w-full h-auto py-2 px-1 text-center rounded-xl outline-none focus-visible:outline-none",
+                                    item.isActive
+                                        ? "text-orange-600 dark:text-orange-500"
+                                        : "text-zinc-500 dark:text-white/40"
+                                )}
+                            >
+                                <div className="flex flex-col items-center justify-center gap-0.5 w-full">
+                                    <Icon
+                                        className={cn(
+                                            "w-5 h-5",
+                                            item.isActive ? "stroke-[2.2px]" : "stroke-[1.8px]"
+                                        )}
+                                    />
+                                    <span
+                                        className={cn(
+                                            "text-[9px] font-extrabold tracking-wide uppercase",
+                                            item.isActive
+                                                ? "text-orange-600 dark:text-orange-500"
+                                                : "text-zinc-500/80 dark:text-white/35"
+                                        )}
+                                    >
+                                        {item.title}
+                                    </span>
+                                </div>
+                            </TabsTab>
+                        );
+                    })}
+                </TabsList>
+            </Tabs>
         </nav>
     );
 }

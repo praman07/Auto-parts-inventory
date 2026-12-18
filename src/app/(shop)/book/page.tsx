@@ -10,9 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
     Bike, CheckCircle, CalendarDays, ChevronUp, ChevronDown,
-    Search, Plus, Minus, Package, X, Wrench, ArrowRight, Loader2,
+    Plus, Package, X, Wrench, ArrowRight, Loader2,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import Link from "next/link";
 import Image from "next/image";
@@ -36,13 +35,13 @@ function MiniCalendar({ selectedDate, onSelect, minDate }: { selectedDate: strin
     const goNext = () => vm === 11 ? (setVm(0), setVy(vy + 1)) : setVm(vm + 1);
     const goPrev = () => { if (!(vy === minD.getFullYear() && vm <= minD.getMonth())) vm === 0 ? (setVm(11), setVy(vy - 1)) : setVm(vm - 1); };
     return (
-        <div className="bg-white rounded-2xl border-2 border-zinc-100 shadow-2xl p-4 w-full max-w-xs">
+        <div className="bg-white rounded-2xl border border-zinc-200 shadow-lg p-4 w-full max-w-xs">
             <div className="flex items-center justify-between mb-3">
-                <button type="button" onClick={goPrev} className="w-7 h-7 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition-colors"><ChevronUp className="w-3.5 h-3.5 -rotate-90" /></button>
-                <span className="font-black text-xs text-zinc-900">{months[vm]} {vy}</span>
-                <button type="button" onClick={goNext} className="w-7 h-7 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition-colors"><ChevronDown className="w-3.5 h-3.5 -rotate-90" /></button>
+                <button type="button" onClick={goPrev} className="w-10 h-10 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition-colors ease-house duration-150" aria-label="Previous month"><ChevronUp className="w-4 h-4 -rotate-90" /></button>
+                <span className="font-bold text-sm text-zinc-900 tabular-nums">{months[vm]} {vy}</span>
+                <button type="button" onClick={goNext} className="w-10 h-10 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition-colors ease-house duration-150" aria-label="Next month"><ChevronDown className="w-4 h-4 -rotate-90" /></button>
             </div>
-            <div className="grid grid-cols-7 mb-1">{days.map(d => <div key={d} className="text-center text-[9px] font-bold text-zinc-400 py-1">{d}</div>)}</div>
+            <div className="grid grid-cols-7 mb-1">{days.map(d => <div key={d} className="text-center text-xs font-semibold text-zinc-400 py-1">{d}</div>)}</div>
             <div className="grid grid-cols-7 gap-0.5">
                 {Array.from({ length: firstDay }).map((_, i) => <div key={i} />)}
                 {Array.from({ length: dim }).map((_, i) => {
@@ -52,10 +51,10 @@ function MiniCalendar({ selectedDate, onSelect, minDate }: { selectedDate: strin
                     const sel = ds === selectedDate;
                     return (
                         <button key={day} type="button" disabled={disabled} onClick={() => onSelect(ds)}
-                            className={`w-full aspect-square rounded-lg text-xs font-bold transition-all flex items-center justify-center
-                            ${sel ? "bg-orange-600 text-white shadow-md" : ""}
+                            className={`w-full aspect-square rounded-lg text-xs font-semibold transition-colors ease-house duration-150 flex items-center justify-center tabular-nums
+                            ${sel ? "bg-orange-600 text-white shadow-sm" : ""}
                             ${!sel && !disabled ? "text-zinc-800 hover:bg-orange-50 hover:text-orange-600" : ""}
-                            ${disabled ? "text-zinc-200 cursor-not-allowed" : "cursor-pointer"}`}>
+                            ${disabled ? "text-zinc-300 cursor-not-allowed" : "cursor-pointer"}`}>
                             {day}
                         </button>
                     );
@@ -173,121 +172,108 @@ function BookingForm() {
         <div className="min-h-screen flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
                 <div className="w-10 h-10 rounded-full border-4 border-orange-500/20 border-t-orange-500 animate-spin" />
-                <p className="text-sm font-black text-zinc-400">Loading...</p>
+                <p className="text-sm font-semibold text-zinc-500">Loading...</p>
             </div>
         </div>
     );
 
     if (success) return (
-        <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-2xl border-2 border-green-100">
-                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                    <CheckCircle className="h-10 w-10 text-green-600" />
+        <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4 pb-[max(5rem,env(safe-area-inset-bottom))]">
+            <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-lg border border-green-200">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <CheckCircle className="h-8 w-8 text-green-600" />
                 </div>
-                <h2 className="text-2xl font-black text-zinc-900 mb-2">Appointment Booked!</h2>
-                <p className="text-zinc-500 font-medium text-sm leading-relaxed mb-6">
-                    We've received your booking. Our team will confirm your slot shortly via the appointments page.
+                <h2 className="text-2xl font-bold text-zinc-900 mb-2">Appointment booked</h2>
+                <p className="text-zinc-600 font-medium text-sm leading-relaxed mb-6">
+                    We&apos;ve received your booking. Our team will confirm your slot shortly via the appointments page.
                 </p>
                 {cartItems.length > 0 && (
                     <div className="mb-6 bg-orange-50 rounded-2xl p-4 text-left">
-                        <p className="text-[10px] font-black text-orange-600 uppercase tracking-widest mb-2">Parts Included</p>
+                        <p className="text-xs font-semibold text-orange-700 mb-2">Parts included</p>
                         {cartItems.map(p => (
-                            <div key={p.id} className="flex items-center gap-2 py-1 text-xs font-bold text-zinc-700">
-                                <span className="text-orange-500">{p.quantity}×</span> {p.name}
-                                <span className="ml-auto text-zinc-400">₹{(p.price * p.quantity).toLocaleString("en-IN")}</span>
+                            <div key={p.id} className="flex items-center gap-2 py-1 text-xs font-semibold text-zinc-700 tabular-nums">
+                                <span className="text-orange-600">{p.quantity}×</span> {p.name}
+                                <span className="ml-auto text-zinc-500">₹{(p.price * p.quantity).toLocaleString("en-IN")}</span>
                             </div>
                         ))}
                     </div>
                 )}
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                     <Link href="/appointments" className="block">
-                        <button className="w-full h-12 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-sm transition-colors flex items-center justify-center gap-2">
-                            Track My Appointment <ArrowRight className="w-4 h-4" />
+                        <button className="w-full min-h-[44px] h-12 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm transition-colors ease-house duration-150 flex items-center justify-center gap-2">
+                            Track my appointment <ArrowRight className="w-4 h-4" />
                         </button>
                     </Link>
                     <Link href="/shop" className="block">
-                        <button className="w-full h-12 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-black text-sm transition-colors">
-                            Browse More Parts
+                        <button className="w-full min-h-[44px] h-12 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold text-sm transition-colors ease-house duration-150">
+                            Browse more parts
                         </button>
                     </Link>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 
     return (
-        <div className="min-h-screen bg-zinc-50 pt-20 sm:pt-24 pb-24">
+        <div className="min-h-screen bg-zinc-50 pt-20 sm:pt-24 pb-[max(6rem,env(safe-area-inset-bottom))]">
             <div className="container mx-auto px-4 max-w-xl">
                 {/* Header */}
                 <div className="text-center pt-8 mb-8">
-                    <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-4">
-                        <Wrench className="w-3 h-3" /> Workshop Booking
+                    <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-700 text-xs font-semibold px-3.5 py-1.5 rounded-full mb-4">
+                        <Wrench className="w-3.5 h-3.5" /> Workshop booking
                     </div>
-                    <h1 className="text-3xl sm:text-4xl font-black text-zinc-900 tracking-tight">
-                        Book a <span className="text-orange-600">Service</span>
+                    <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 tracking-tight">
+                        Book a <span className="text-orange-600">service</span>
                     </h1>
-                    <p className="text-zinc-400 text-sm font-medium mt-2">Fill in details. We'll confirm your slot.</p>
+                    <p className="text-zinc-500 text-sm font-medium mt-2">Fill in details. We&apos;ll confirm your slot.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
 
                     {/* Redirected from appointments banner */}
                     {fromAppointments && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 flex gap-3"
-                        >
+                        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex gap-3">
                             <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
                                 <CalendarDays className="w-4 h-4 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-sm font-black text-blue-900">No appointments yet!</p>
-                                <p className="text-xs font-medium text-blue-600 mt-0.5 leading-relaxed">
-                                    Looks like you haven't booked any service yet. Fill out the form below and we'll get you sorted — it only takes a minute!
+                                <p className="text-sm font-bold text-blue-900">No appointments yet</p>
+                                <p className="text-xs font-medium text-blue-700 mt-0.5 leading-relaxed">
+                                    Looks like you haven&apos;t booked any service yet. Fill out the form below and we&apos;ll get you sorted.
                                 </p>
                             </div>
-                        </motion.div>
+                        </div>
                     )}
 
                     {/* Concise Cart Items Display */}
-                    <div className="bg-white rounded-2xl border-2 border-zinc-100 overflow-hidden">
-                        <div className="p-4 flex items-center justify-between">
+                    <div className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden">
+                        <div className="p-4 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center">
+                                <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center shrink-0">
                                     <Package className="w-4 h-4 text-orange-600" />
                                 </div>
                                 <div className="text-left">
-                                    <p className="text-sm font-black text-zinc-900">Parts to Install</p>
-                                    <p className="text-[10px] font-bold text-zinc-400">
+                                    <p className="text-sm font-bold text-zinc-900">Parts to install</p>
+                                    <p className="text-xs font-medium text-zinc-500 tabular-nums">
                                         {cartItems.length > 0
                                             ? `${cartItems.length} parts selected · ₹${totalPrice.toLocaleString("en-IN")}`
                                             : "Optional — add parts if needed"}
                                     </p>
                                 </div>
                             </div>
-                            {cartItems.length === 0 ? (
-                                <Link href="/shop">
-                                    <button type="button" className="h-8 px-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-black rounded-lg transition-colors flex items-center gap-1.5">
-                                        <Plus className="w-3.5 h-3.5" /> Browse Parts
-                                    </button>
-                                </Link>
-                            ) : (
-                                <Link href="/shop">
-                                    <button type="button" className="h-8 px-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-black rounded-lg transition-colors flex items-center gap-1.5">
-                                        <Plus className="w-3.5 h-3.5" /> Add More
-                                    </button>
-                                </Link>
-                            )}
+                            <Link href="/shop">
+                                <button type="button" className="min-h-[44px] h-11 px-4 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold rounded-xl transition-colors ease-house duration-150 flex items-center gap-1.5 whitespace-nowrap">
+                                    <Plus className="w-3.5 h-3.5" /> {cartItems.length === 0 ? "Browse parts" : "Add more"}
+                                </button>
+                            </Link>
                         </div>
 
                         {cartItems.length > 0 && (
                             <div className="px-4 pb-4 space-y-2">
                                 {cartItems.map((item) => (
-                                    <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border border-zinc-100 bg-zinc-50/50 gap-2">
+                                    <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 gap-2">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-10 h-10 rounded-lg bg-white border border-zinc-100 overflow-hidden shrink-0 flex items-center justify-center">
+                                            <div className="w-10 h-10 rounded-lg bg-white border border-zinc-200/80 overflow-hidden shrink-0 flex items-center justify-center">
                                                 {item.image ? (
                                                     <Image src={item.image} alt={item.name} width={40} height={40} className="w-full h-full object-cover" />
                                                 ) : (
@@ -295,18 +281,18 @@ function BookingForm() {
                                                 )}
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-black text-zinc-900 truncate">{item.name}</p>
-                                                <p className="text-[10px] font-bold text-zinc-500 mt-0.5">
-                                                    Qty: {item.quantity} · <span className="text-orange-600">₹{(item.price * item.quantity).toLocaleString("en-IN")}</span>
+                                                <p className="text-xs font-bold text-zinc-900 truncate">{item.name}</p>
+                                                <p className="text-xs font-medium text-zinc-500 mt-0.5 tabular-nums">
+                                                    Qty: {item.quantity} · <span className="text-orange-600 font-semibold">₹{(item.price * item.quantity).toLocaleString("en-IN")}</span>
                                                 </p>
                                             </div>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => removeItem(item.id)}
-                                            className="h-8 px-3 flex items-center justify-center gap-1.5 bg-white border border-red-100 hover:bg-red-50 text-red-500 rounded-lg text-[10px] font-black transition-colors self-end sm:self-auto shrink-0"
+                                            className="min-h-[44px] h-10 px-3 flex items-center justify-center gap-1.5 bg-white border border-red-200 hover:bg-red-50 text-red-600 rounded-lg text-xs font-semibold transition-colors ease-house duration-150 self-end sm:self-auto shrink-0"
                                         >
-                                            <X className="w-3 h-3" /> Remove
+                                            <X className="w-3.5 h-3.5" /> Remove
                                         </button>
                                     </div>
                                 ))}
@@ -315,26 +301,26 @@ function BookingForm() {
                     </div>
 
                     {/* Vehicle + Service */}
-                    <div className="bg-white rounded-2xl border-2 border-zinc-100 p-5 space-y-4">
+                    <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 space-y-4">
                         <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Vehicle Model *</Label>
+                            <Label className="text-xs font-semibold text-zinc-600">Vehicle model *</Label>
                             <div className="relative">
                                 <Bike className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                                 <Input required placeholder="Honda Shine, Hero Splendor, TVS Jupiter…"
-                                    className="pl-10 h-12 rounded-xl border-zinc-200 bg-zinc-50 font-bold"
+                                    className="pl-10 min-h-[44px] h-12 rounded-xl border-zinc-200 bg-zinc-50 text-base font-medium"
                                     value={form.vehicleModel} onChange={e => setForm({ ...form, vehicleModel: e.target.value })} />
                             </div>
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Service Type *</Label>
+                            <Label className="text-xs font-semibold text-zinc-600">Service type *</Label>
                             <Select required value={form.problemType} onValueChange={v => setForm({ ...form, problemType: v })}>
-                                <SelectTrigger className="h-12 rounded-xl border-zinc-200 bg-zinc-50 font-bold">
+                                <SelectTrigger className="min-h-[44px] h-12 rounded-xl border-zinc-200 bg-zinc-50 text-base font-medium">
                                     <SelectValue placeholder="Select service type" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {["Part Installation", "General Service", "Brake Issue", "Engine Issue", "Electrical", "Oil Change", "Tyre Change", "Other"].map(s => (
-                                        <SelectItem key={s} value={s} className="font-bold">{s}</SelectItem>
+                                        <SelectItem key={s} value={s} className="font-medium">{s}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -342,62 +328,60 @@ function BookingForm() {
                     </div>
 
                     {/* Date & Time */}
-                    <div className="bg-white rounded-2xl border-2 border-zinc-100 p-5 space-y-4">
+                    <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 space-y-4">
                         <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Preferred Date *</Label>
+                            <Label className="text-xs font-semibold text-zinc-600">Preferred date *</Label>
                             <button type="button" onClick={() => setShowCalendar(!showCalendar)}
-                                className="w-full h-12 rounded-xl border-2 border-zinc-200 bg-zinc-50 font-bold text-sm flex items-center px-4 justify-between hover:border-orange-300 transition-colors">
+                                className="w-full min-h-[44px] h-12 rounded-xl border border-zinc-200 bg-zinc-50 font-medium text-base flex items-center px-4 justify-between hover:border-orange-300 transition-colors ease-house duration-150 tabular-nums">
                                 <span className={form.preferredDate ? "text-zinc-900" : "text-zinc-400"}>{form.preferredDate || "Pick a date"}</span>
                                 <CalendarDays className="w-4 h-4 text-zinc-400" />
                             </button>
-                            <AnimatePresence>
-                                {showCalendar && (
-                                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex justify-center">
-                                        <MiniCalendar selectedDate={form.preferredDate} minDate={minDate}
-                                            onSelect={d => { setForm({ ...form, preferredDate: d }); setShowCalendar(false); }} />
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                            {showCalendar && (
+                                <div className="flex justify-center pt-2">
+                                    <MiniCalendar selectedDate={form.preferredDate} minDate={minDate}
+                                        onSelect={d => { setForm({ ...form, preferredDate: d }); setShowCalendar(false); }} />
+                                </div>
+                            )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Preferred Time *</Label>
+                            <Label className="text-xs font-semibold text-zinc-600">Preferred time *</Label>
                             <Select required onValueChange={v => setForm({ ...form, preferredTime: v })}>
-                                <SelectTrigger className="h-12 rounded-xl border-zinc-200 bg-zinc-50 font-bold">
+                                <SelectTrigger className="min-h-[44px] h-12 rounded-xl border-zinc-200 bg-zinc-50 text-base font-medium">
                                     <SelectValue placeholder="Select time window" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="morning" className="font-bold">Morning (9AM–12PM)</SelectItem>
-                                    <SelectItem value="afternoon" className="font-bold">Afternoon (1PM–4PM)</SelectItem>
-                                    <SelectItem value="evening" className="font-bold">Evening (4PM–7PM)</SelectItem>
+                                    <SelectItem value="morning" className="font-medium">Morning (9AM–12PM)</SelectItem>
+                                    <SelectItem value="afternoon" className="font-medium">Afternoon (1PM–4PM)</SelectItem>
+                                    <SelectItem value="evening" className="font-medium">Evening (4PM–7PM)</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                     </div>
 
                     {/* Notes */}
-                    <div className="bg-white rounded-2xl border-2 border-zinc-100 p-5">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5 block">Notes (Optional)</Label>
+                    <div className="bg-white rounded-2xl border border-zinc-200/80 p-5">
+                        <Label className="text-xs font-semibold text-zinc-600 mb-1.5 block">Notes (optional)</Label>
                         <Textarea placeholder="Any extra details about your vehicle or the issue…"
-                            className="min-h-[80px] rounded-xl border-zinc-200 bg-zinc-50 font-medium text-sm resize-none"
+                            className="min-h-[88px] rounded-xl border-zinc-200 bg-zinc-50 font-medium text-base resize-none"
                             value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} />
                     </div>
 
                     {/* Submit */}
                     <button type="submit" disabled={submitting}
-                        className="w-full h-16 rounded-2xl bg-zinc-950 hover:bg-orange-600 disabled:opacity-60 text-white font-black text-lg transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3">
+                        className="w-full min-h-[44px] h-14 rounded-xl bg-zinc-900 hover:bg-orange-600 disabled:opacity-60 text-white font-semibold text-base transition-[background-color,transform] ease-house duration-150 shadow-sm active:scale-95 flex items-center justify-center gap-3 tabular-nums">
                         {submitting ? (
                             <><Loader2 className="w-5 h-5 animate-spin" /> Booking...</>
                         ) : cartItems.length > 0 ? (
-                            `Book + ${cartItems.length} Part${cartItems.length > 1 ? "s" : ""}`
+                            `Book + ${cartItems.length} part${cartItems.length > 1 ? "s" : ""}`
                         ) : (
-                            "Confirm Appointment"
+                            "Confirm appointment"
                         )}
                     </button>
 
                     {/* Already have one? */}
-                    <div className="text-center">
-                        <Link href="/appointments" className="text-xs font-bold text-zinc-400 hover:text-orange-600 transition-colors">
+                    <div className="text-center pt-1">
+                        <Link href="/appointments" className="inline-flex items-center min-h-[44px] text-xs font-semibold text-zinc-500 hover:text-orange-600 transition-colors ease-house duration-150">
                             View my existing appointments →
                         </Link>
                     </div>

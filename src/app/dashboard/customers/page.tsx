@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/animated-button";
 import { Card } from "@/components/ui/animated-card";
-import { motion, AnimatePresence } from "framer-motion";
 import { useTenant } from "@/context/tenant-context";
 import { toast } from "sonner";
 
@@ -100,7 +99,7 @@ export default function CustomersPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div>
-                    <h1 className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">Customer Intelligence</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Customer intelligence</h1>
                     <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-1">LTV analysis & Behavioral mapping</p>
                 </div>
                 <Button onClick={fetchCustomers} variant="outline" className="gap-2 bg-zinc-100 dark:bg-white/5 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white shadow-sm dark:shadow-none h-12 px-6">
@@ -113,25 +112,25 @@ export default function CustomersPage() {
                 <Card className="bg-white dark:bg-black/40 border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 shadow-sm dark:shadow-none">
                     <div className="flex items-center justify-between mb-6">
                         <Users className="w-6 h-6 text-violet-500" />
-                        <span className="text-[10px] font-black text-zinc-600 uppercase">User Base</span>
+                        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">User base</span>
                     </div>
-                    <p className="text-4xl font-black text-zinc-900 dark:text-white">{customers.length}</p>
+                    <p className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tabular-nums">{customers.length}</p>
                     <p className="text-[10px] text-zinc-600 font-bold uppercase mt-1">Identified Profiles</p>
                 </Card>
                 <Card className="bg-white dark:bg-black/40 border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 shadow-sm dark:shadow-none">
                     <div className="flex items-center justify-between mb-6">
                         <TrendingUp className="w-6 h-6 text-emerald-500" />
-                        <span className="text-[10px] font-black text-zinc-600 uppercase">Cumulative Value</span>
+                        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Cumulative value</span>
                     </div>
-                    <p className="text-4xl font-black text-zinc-900 dark:text-white">₹{customers.reduce((acc, c) => acc + c.totalSpent, 0).toLocaleString("en-IN")}</p>
+                    <p className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tabular-nums">₹{customers.reduce((acc, c) => acc + c.totalSpent, 0).toLocaleString("en-IN")}</p>
                     <p className="text-[10px] text-zinc-600 font-bold uppercase mt-1">Lifetime Revenue</p>
                 </Card>
                 <Card className="bg-white dark:bg-black/40 border-zinc-200 dark:border-white/5 rounded-[2.5rem] p-8 shadow-sm dark:shadow-none">
                     <div className="flex items-center justify-between mb-6">
                         <ShieldCheck className="w-6 h-6 text-orange-500" />
-                        <span className="text-[10px] font-black text-zinc-600 uppercase">Retention</span>
+                        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Retention</span>
                     </div>
-                    <p className="text-4xl font-black text-zinc-900 dark:text-white">{activeRate}%</p>
+                    <p className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tabular-nums">{activeRate}%</p>
                     <p className="text-[10px] text-zinc-600 font-bold uppercase mt-1">Booking Conversion</p>
                 </Card>
             </div>
@@ -173,86 +172,81 @@ export default function CustomersPage() {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-white/[0.01]">
-                                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Customer Identity</th>
-                                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Contact Details</th>
-                                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Recent Assets</th>
-                                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right">LTV Score</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-zinc-500">Customer identity</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-zinc-500">Contact details</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-zinc-500">Recent assets</th>
+                                <th className="px-6 py-4 text-xs font-semibold text-zinc-500 text-right">LTV score</th>
                                 <th className="px-8 py-5"></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <AnimatePresence mode="popLayout">
-                                {loading ? (
+                            {loading ? (
                                     Array(6).fill(0).map((_, i) => (
                                         <tr key={i} className="border-b border-zinc-100 dark:border-white/[0.04]">
-                                            <td className="px-8 py-6">
+                                            <td className="px-6 py-5">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-2xl" />
+                                                    <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-900/50 rounded-2xl" />
                                                     <div className="space-y-2">
-                                                        <div className="h-4 w-32 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" />
-                                                        <div className="h-3 w-40 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" />
+                                                        <div className="h-4 w-32 bg-zinc-100 dark:bg-zinc-900/50 rounded" />
+                                                        <div className="h-3 w-40 bg-zinc-100 dark:bg-zinc-900/50 rounded" />
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6"><div className="h-4 w-40 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" /></td>
-                                            <td className="px-8 py-6"><div className="h-4 w-24 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" /></td>
-                                            <td className="px-8 py-6"><div className="h-4 w-16 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded ml-auto" /></td>
-                                            <td className="px-8 py-6"><div className="h-10 w-10 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-xl" /></td>
+                                            <td className="px-6 py-5"><div className="h-4 w-40 bg-zinc-100 dark:bg-zinc-900/50 rounded" /></td>
+                                            <td className="px-6 py-5"><div className="h-4 w-24 bg-zinc-100 dark:bg-zinc-900/50 rounded" /></td>
+                                            <td className="px-6 py-5"><div className="h-4 w-16 bg-zinc-100 dark:bg-zinc-900/50 rounded ml-auto" /></td>
+                                            <td className="px-6 py-5"><div className="h-11 w-11 bg-zinc-100 dark:bg-zinc-900/50 rounded-xl" /></td>
                                         </tr>
                                     ))
                                 ) : filtered.length === 0 ? (
                                     <tr>
                                         <td colSpan={5} className="py-20 text-center">
                                             <Users className="w-12 h-12 text-zinc-300 dark:text-zinc-800 mx-auto mb-4" />
-                                            <p className="text-zinc-600 font-bold text-xs uppercase tracking-widest">No matching identities found</p>
+                                            <p className="text-zinc-600 font-semibold text-xs">No matching identities found</p>
                                         </td>
                                     </tr>
                                 ) : (
                                     filtered.map((user) => (
-                                        <motion.tr
+                                        <tr
                                             key={user.id}
-                                            layout
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            className="border-b border-zinc-100 dark:border-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.01] transition-colors group"
+                                            className="border-b border-zinc-100 dark:border-white/[0.04] hover:bg-zinc-50 dark:hover:bg-white/[0.01] transition-colors ease-house duration-150 group"
                                         >
-                                            <td className="px-8 py-6">
+                                            <td className="px-6 py-5">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 flex items-center justify-center font-black text-zinc-400 dark:text-white/40 text-lg shrink-0 group-hover:scale-105 transition-all">
+                                                    <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 flex items-center justify-center font-bold text-zinc-500 dark:text-white/50 text-lg shrink-0">
                                                         {user.name.charAt(0).toUpperCase()}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <p className="text-[14px] font-black text-zinc-900 dark:text-white tracking-tight truncate max-w-[160px]">{user.name}</p>
-                                                        <p className="text-[9px] font-bold text-zinc-600 uppercase tracking-tighter truncate max-w-[120px]">{user.id}</p>
+                                                        <p className="text-sm font-bold text-zinc-900 dark:text-white tracking-tight truncate max-w-[160px]">{user.name}</p>
+                                                        <p className="text-[11px] font-medium text-zinc-500 truncate max-w-[120px] tabular-nums">{user.id}</p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6">
-                                                <div className="flex items-center gap-2 text-zinc-500 font-bold text-xs">
-                                                    <Mail className="w-3.5 h-3.5 opacity-20" /> {user.email}
+                                            <td className="px-6 py-5">
+                                                <div className="flex items-center gap-2 text-zinc-500 font-medium text-xs">
+                                                    <Mail className="w-3.5 h-3.5 opacity-40" /> {user.email}
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6">
+                                            <td className="px-6 py-5">
                                                 <div className="flex flex-wrap gap-1">
                                                     {user.vehicles.slice(0, 2).map((v, i) => (
-                                                        <span key={i} className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-[9px] font-black text-zinc-600 dark:text-zinc-500 uppercase">{v}</span>
+                                                        <span key={i} className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.06] text-[10px] font-semibold text-zinc-600 dark:text-zinc-400">{v}</span>
                                                     ))}
-                                                    {user.vehicles.length > 2 && <span className="text-[9px] text-zinc-500 dark:text-zinc-700 font-black">+{user.vehicles.length - 2}</span>}
+                                                    {user.vehicles.length > 2 && <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold tabular-nums">+{user.vehicles.length - 2}</span>}
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6 text-right">
-                                                <p className="text-sm font-black text-zinc-900 dark:text-white tracking-tight">₹{user.totalSpent.toLocaleString("en-IN")}</p>
-                                                <p className="text-[10px] font-bold text-emerald-600/60 dark:text-emerald-500/40 uppercase tracking-widest">{user.bookings} Bookings</p>
+                                            <td className="px-6 py-5 text-right">
+                                                <p className="text-sm font-bold text-zinc-900 dark:text-white tracking-tight tabular-nums">₹{user.totalSpent.toLocaleString("en-IN")}</p>
+                                                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">{user.bookings} bookings</p>
                                             </td>
-                                            <td className="px-8 py-6 text-right">
-                                                <button className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-center text-zinc-400 dark:text-zinc-600 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-white/10 transition-all opacity-0 group-hover:opacity-100">
+                                            <td className="px-6 py-5 text-right">
+                                                <button className="min-h-[44px] min-w-[44px] rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-white/10 transition-[opacity,background-color,color] ease-house duration-150 sm:opacity-0 sm:group-hover:opacity-100">
                                                     <ChevronRight className="w-4 h-4" />
                                                 </button>
                                             </td>
-                                        </motion.tr>
+                                        </tr>
                                     ))
                                 )}
-                            </AnimatePresence>
                         </tbody>
                     </table>
                 </div>

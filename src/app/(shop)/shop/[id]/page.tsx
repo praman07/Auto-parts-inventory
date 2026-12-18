@@ -21,9 +21,9 @@ import {
     ShoppingCart
 } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useCart } from "@/context/cart-context";
 import NextImage from "next/image";
+import { Package } from "lucide-react";
 
 type Product = {
     id: string;
@@ -72,38 +72,40 @@ export default function ProductDetailPage() {
 
     const getDifficulty = (pid: string) => {
         const hash = pid.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-        if (hash % 2 === 0) return { label: "Easy", icon: "🟢", desc: "No special tools needed." };
-        return { label: "Medium", icon: "🟡", desc: "Mechanic recommended." };
+        if (hash % 2 === 0) return { label: "Easy", dot: "bg-green-500", desc: "No special tools needed." };
+        return { label: "Medium", dot: "bg-amber-500", desc: "Mechanic recommended." };
     };
 
-    if (loading) return <div className="min-h-screen pt-32 text-center font-black">Scanning database...</div>;
-    if (!product) return <div className="min-h-screen pt-32 text-center">Part not found.</div>;
+    if (loading) return <div className="min-h-screen pt-32 text-center font-semibold text-zinc-500">Scanning database...</div>;
+    if (!product) return <div className="min-h-screen pt-32 text-center font-medium text-zinc-600">Part not found.</div>;
 
     const stock = getStockStatus(product.stock_quantity ?? 0);
     const level = getDifficulty(product.id);
 
     return (
-        <div className="min-h-screen bg-white pt-24 pb-20">
+        <div className="min-h-screen bg-white pt-24 pb-[max(5rem,env(safe-area-inset-bottom))]">
             <div className="container mx-auto px-4">
-                <Link href="/shop" className="inline-flex items-center gap-2 text-sm font-black text-zinc-400 hover:text-orange-600 mb-8 transition-colors uppercase tracking-widest">
-                    <ChevronLeft className="h-4 w-4" /> Back to Parts
+                <Link href="/shop" className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-zinc-500 hover:text-orange-600 mb-6 transition-colors ease-house duration-150">
+                    <ChevronLeft className="h-4 w-4" /> Back to parts
                 </Link>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                    {/* Left: Huge Images */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+                    {/* Left: Product Image */}
                     <div className="space-y-6">
-                        <div className="aspect-square bg-zinc-50 rounded-[3rem] border-2 border-zinc-100 flex items-center justify-center p-12 relative group overflow-hidden">
+                        <div className="aspect-square bg-zinc-50 rounded-3xl border border-zinc-200/80 flex items-center justify-center p-10 relative group overflow-hidden">
                             {product.image_url ? (
                                 <NextImage
                                     src={product.image_url}
                                     alt={product.name}
                                     fill
-                                    className="object-contain group-hover:scale-110 transition-transform duration-700 p-12"
+                                    className="object-contain group-hover:scale-105 transition-transform ease-house duration-300 p-10"
                                     sizes="(max-width: 768px) 100vw, 50vw"
                                 />
-                            ) : <div className="text-9xl">⚙️</div>}
+                            ) : (
+                                <Package className="h-20 w-20 text-zinc-300" />
+                            )}
 
-                            <div className={`absolute bottom-8 left-8 ${stock.light} ${stock.color} ${stock.border} border px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 shadow-sm`}>
+                            <div className={`absolute bottom-6 left-6 ${stock.light} ${stock.color} ${stock.border} border px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-sm`}>
                                 <div className={`w-2 h-2 rounded-full ${stock.dot}`} />
                                 {stock.label}
                             </div>
@@ -111,59 +113,61 @@ export default function ProductDetailPage() {
                     </div>
 
                     {/* Right: Info */}
-                    <div className="space-y-10">
-                        <div className="space-y-4">
-                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-zinc-900 tracking-tighter leading-none">{product.name}</h1>
+                    <div className="space-y-8">
+                        <div className="space-y-3">
+                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-zinc-900 tracking-tight leading-tight">{product.name}</h1>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-black text-zinc-900">₹{product.selling_price.toLocaleString("en-IN")}</span>
-                                <span className="text-zinc-400 font-bold text-sm">Incl. taxes</span>
+                                <span className="text-3xl sm:text-4xl font-bold text-zinc-900 tabular-nums">₹{product.selling_price.toLocaleString("en-IN")}</span>
+                                <span className="text-zinc-500 font-medium text-sm">Incl. taxes</span>
                             </div>
                         </div>
 
                         {/* Fit Check Card */}
-                        <div className="bg-zinc-50 rounded-3xl p-6 border border-zinc-100 shadow-sm space-y-4">
+                        <div className="bg-zinc-50 rounded-2xl p-5 sm:p-6 border border-zinc-200/80 space-y-4">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center border border-zinc-200 shadow-sm">
                                     <ShieldCheck className="w-5 h-5 text-green-600" />
                                 </div>
-                                <p className="font-black text-zinc-900">Compatibility Check</p>
+                                <p className="font-bold text-zinc-900">Compatibility check</p>
                             </div>
                             <div className="grid grid-cols-1 gap-3">
-                                <div className="bg-white p-4 rounded-xl border border-zinc-100 flex items-center justify-between">
-                                    <span className="text-xs font-black text-zinc-400 uppercase tracking-wider">Exact Model Match</span>
-                                    <span className="font-bold text-zinc-900">{product.description?.split(',')[0] || "Fits All Models"}</span>
+                                <div className="bg-white p-4 rounded-xl border border-zinc-200/80 flex items-center justify-between gap-4">
+                                    <span className="text-xs font-semibold text-zinc-500">Exact model match</span>
+                                    <span className="font-semibold text-zinc-900 text-right">{product.description?.split(',')[0] || "Fits all models"}</span>
                                 </div>
-                                <div className="bg-white p-4 rounded-xl border border-zinc-100 flex items-center justify-between">
-                                    <span className="text-xs font-black text-zinc-400 uppercase tracking-wider">Year Range</span>
-                                    <span className="font-bold text-zinc-900">2018—2024</span>
+                                <div className="bg-white p-4 rounded-xl border border-zinc-200/80 flex items-center justify-between gap-4">
+                                    <span className="text-xs font-semibold text-zinc-500">Year range</span>
+                                    <span className="font-semibold text-zinc-900 tabular-nums">2018–2024</span>
                                 </div>
                             </div>
                         </div>
 
                         {/* Action Box */}
-                        <Card className="rounded-[2.5rem] border-2 border-orange-100 shadow-2xl shadow-orange-600/10 overflow-hidden bg-orange-50/30">
-                            <CardContent className="p-6 sm:p-8 space-y-6">
-                                <div className="flex items-center gap-4">
-                                    <span className="text-4xl">{level.icon}</span>
+                        <Card className="rounded-3xl border border-orange-200/80 shadow-sm overflow-hidden bg-orange-50/30">
+                            <CardContent className="p-5 sm:p-7 space-y-6">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-3.5 h-3.5 rounded-full shrink-0 ${level.dot}`} />
                                     <div>
-                                        <p className="font-black text-xl leading-none">Installation: {level.label}</p>
-                                        <p className="text-sm font-medium text-orange-800/70">{level.desc}</p>
+                                        <p className="font-bold text-lg text-zinc-900 leading-snug">Installation: {level.label}</p>
+                                        <p className="text-sm font-medium text-zinc-600">{level.desc}</p>
                                     </div>
                                 </div>
 
-                                <div className="space-y-3 pt-4">
+                                <div className="space-y-3 pt-2">
                                     <div className="flex gap-3">
-                                        <div className="flex items-center justify-between border-2 border-zinc-200/50 rounded-2xl p-1 bg-white/50 w-32 shrink-0 shadow-inner">
+                                        <div className="flex items-center justify-between border border-zinc-200 rounded-xl p-1 bg-white w-36 shrink-0">
                                             <button
                                                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-orange-50 text-zinc-600 transition-colors shadow-sm border border-zinc-100"
+                                                className="w-11 h-11 flex items-center justify-center rounded-lg bg-zinc-50 hover:bg-orange-50 text-zinc-700 transition-colors ease-house duration-150"
+                                                aria-label="Decrease quantity"
                                             >
                                                 <Minus className="w-4 h-4" />
                                             </button>
-                                            <span className="font-black text-lg w-8 text-center text-zinc-900">{quantity}</span>
+                                            <span className="font-bold text-base w-8 text-center text-zinc-900 tabular-nums">{quantity}</span>
                                             <button
                                                 onClick={() => setQuantity(quantity + 1)}
-                                                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white hover:bg-orange-50 text-orange-600 transition-colors shadow-sm border border-zinc-100"
+                                                className="w-11 h-11 flex items-center justify-center rounded-lg bg-zinc-50 hover:bg-orange-50 text-orange-600 transition-colors ease-house duration-150"
+                                                aria-label="Increase quantity"
                                             >
                                                 <Plus className="w-4 h-4 text-orange-600" />
                                             </button>
@@ -177,24 +181,22 @@ export default function ProductDetailPage() {
                                                     image: product.image_url || undefined
                                                 }, quantity);
                                             }}
-                                            className="flex-1 h-14 rounded-2xl bg-orange-600 hover:bg-orange-500 font-black text-lg shadow-xl shadow-orange-600/20 text-white flex items-center justify-center gap-2"
+                                            className="flex-1 min-h-[44px] h-13 rounded-xl bg-orange-600 hover:bg-orange-500 font-semibold text-base shadow-sm text-white flex items-center justify-center gap-2 transition-colors ease-house duration-150"
                                         >
-                                            <ShoppingCart className="w-5 h-5" /> Add to Cart
+                                            <ShoppingCart className="w-5 h-5" /> Add to cart
                                         </Button>
                                     </div>
                                     <Link href={`/book?part=${id}`} className="block">
-                                        <Button className="w-full h-14 rounded-2xl bg-zinc-900 hover:bg-zinc-800 font-black text-lg shadow-xl shadow-zinc-900/10 text-white">
-                                            Book Installation Only
+                                        <Button className="w-full min-h-[44px] h-13 rounded-xl bg-zinc-900 hover:bg-zinc-800 font-semibold text-base shadow-sm text-white transition-colors ease-house duration-150">
+                                            Book installation only
                                         </Button>
                                     </Link>
-                                    <p className="text-center text-[10px] font-black uppercase tracking-widest text-zinc-500 mt-4 px-6 leading-relaxed">
+                                    <p className="text-center text-xs font-medium text-zinc-500 pt-1 px-4 leading-relaxed">
                                         Select parts and book an appointment for installation.
                                     </p>
                                 </div>
                             </CardContent>
                         </Card>
-
-
                     </div>
                 </div>
             </div>
