@@ -52,8 +52,8 @@ export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
                         <div className="flex flex-col">
                             <span className="text-[11px] font-bold text-zinc-900 dark:text-white/90 tracking-tight leading-none">{title}</span>
                             <div className="md:flex hidden items-center gap-1.5 mt-0.5">
-                                <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-[9px] uppercase tracking-wider text-zinc-500 dark:text-white/25 font-black">Live System</span>
+                                <div className="w-1 h-1 rounded-full bg-emerald-500" />
+                                <span className="text-[9px] uppercase tracking-wider text-zinc-500 dark:text-white/25 font-bold">Live System</span>
                             </div>
                         </div>
 
@@ -112,7 +112,7 @@ export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
                             </select>
                         )}
                         <div className="flex flex-col items-end">
-                            <span className="text-[9px] font-black text-zinc-500 dark:text-white/40 uppercase tracking-widest leading-none">
+                            <span className="text-[9px] font-bold text-zinc-500 dark:text-white/40 uppercase tracking-wider leading-none">
                                 {activeBusiness?.role_id?.replace("role_", "") ?? "User"}
                             </span>
                             <span className="text-[10px] font-bold text-zinc-800 dark:text-white/70">

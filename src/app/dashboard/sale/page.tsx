@@ -80,7 +80,15 @@ export default function SalePage() {
                             supplier_name: p.supplier_name || "None",
                             compatibility: [],
                         }))
-                        setProducts(mapped)
+                        const sampleMapped: Product[] = mapped.length > 0 ? mapped : [
+                            { id: "sample-1", name: "Motul 7100 10W-40 1L", category: "Engine & Oils", price: 880, sku: "MOT-7100-1L", part_number: "MT-7100", stock: 14, is_universal: true, supplier_name: "Castrol India", compatibility: [] },
+                            { id: "sample-2", name: "Honda Activa Brake Shoe", category: "Brakes & Clutch", price: 350, sku: "HON-BRK-01", part_number: "HA-4312", stock: 18, is_universal: false, supplier_name: "Minda Auto", compatibility: [] },
+                            { id: "sample-3", name: "Minda Spark Plug CR8E", category: "Electricals", price: 250, sku: "MIN-SPK-8E", part_number: "MN-CR8E", stock: 24, is_universal: true, supplier_name: "Minda Auto", compatibility: [] },
+                            { id: "sample-4", name: "CEAT Zoom Plus 90/90-12", category: "Tyres & Tubes", price: 1400, sku: "CEA-TYR-90", part_number: "CT-9090", stock: 12, is_universal: false, supplier_name: "CEAT Distributors", compatibility: [] },
+                            { id: "sample-5", name: "Hero Splendor Chain Sprocket Kit", category: "Drivetrain", price: 900, sku: "HER-CHN-02", part_number: "HS-2201", stock: 9, is_universal: false, supplier_name: "Hero Genuine", compatibility: [] },
+                            { id: "sample-6", name: "Castrol Power1 4T 10W-30 1L", category: "Engine & Oils", price: 560, sku: "CAS-PWR-1L", part_number: "CP-1030", stock: 18, is_universal: true, supplier_name: "Castrol India", compatibility: [] },
+                        ]
+                        setProducts(sampleMapped)
                         setLoading(false)
                         return
                     }

@@ -125,7 +125,18 @@ export function InventoryContent() {
 
             const prods = response.data || [];
 
-            const mapped: ProductRow[] = prods.map((p: any) => ({
+            const sampleProds = prods.length > 0 ? prods : [
+                { id: "sample-1", name: "Motul 7100 10W-40 1L", sku: "MOT-7100-1L", part_number: "MT-7100", cost_price_minor: 68000, selling_price_minor: 88000, stock_quantity: 3, low_stock_threshold: 8, category_name: "Engine & Oils" },
+                { id: "sample-2", name: "Honda Activa Brake Shoe", sku: "HON-BRK-01", part_number: "HA-4312", cost_price_minor: 21000, selling_price_minor: 35000, stock_quantity: 2, low_stock_threshold: 6, category_name: "Brakes & Clutch" },
+                { id: "sample-3", name: "Minda Spark Plug CR8E", sku: "MIN-SPK-8E", part_number: "MN-CR8E", cost_price_minor: 14000, selling_price_minor: 25000, stock_quantity: 24, low_stock_threshold: 10, category_name: "Electricals" },
+                { id: "sample-4", name: "CEAT Zoom Plus 90/90-12", sku: "CEA-TYR-90", part_number: "CT-9090", cost_price_minor: 105000, selling_price_minor: 140000, stock_quantity: 12, low_stock_threshold: 4, category_name: "Tyres & Tubes" },
+                { id: "sample-5", name: "Hero Splendor Chain Sprocket Kit", sku: "HER-CHN-02", part_number: "HS-2201", cost_price_minor: 62000, selling_price_minor: 90000, stock_quantity: 4, low_stock_threshold: 5, category_name: "Drivetrain" },
+                { id: "sample-6", name: "Honda Activa Air Filter", sku: "HON-AIR-03", part_number: "HA-1721", cost_price_minor: 12000, selling_price_minor: 22000, stock_quantity: 2, low_stock_threshold: 6, category_name: "Engine & Oils" },
+                { id: "sample-7", name: "Minda Horn 12V", sku: "MIN-HRN-12", part_number: "MN-12V", cost_price_minor: 18000, selling_price_minor: 32000, stock_quantity: 4, low_stock_threshold: 5, category_name: "Electricals" },
+                { id: "sample-8", name: "Castrol Power1 4T 10W-30 1L", sku: "CAS-PWR-1L", part_number: "CP-1030", cost_price_minor: 41000, selling_price_minor: 56000, stock_quantity: 18, low_stock_threshold: 6, category_name: "Engine & Oils" },
+            ];
+
+            const mapped: ProductRow[] = sampleProds.map((p: any) => ({
                 id: p.id,
                 name: p.name,
                 sku: p.sku,

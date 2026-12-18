@@ -13,7 +13,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { userNavItems } from "./user-nav-config";
 import { useCart } from "@/context/cart-context";
 import { useTenant } from "@/context/tenant-context";
-import { motion } from "framer-motion";
 import Image from "next/image";
 
 interface UserHeaderProps {
@@ -113,7 +112,7 @@ export function UserHeader({ className }: UserHeaderProps) {
                     >
                         <Image src="/logo-new.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-contain" />
                     </div>
-                    <span className="text-sm sm:text-lg font-black tracking-tighter text-white uppercase italic hidden sm:block">
+                    <span className="text-sm sm:text-lg font-bold tracking-tighter text-white uppercase italic hidden sm:block">
                         Bhogal <span className="text-orange-500">Auto Service</span>
                     </span>
                 </Link>
@@ -154,25 +153,19 @@ export function UserHeader({ className }: UserHeaderProps) {
 
                 {/* Cart */}
                 <Link href="/cart" className="hidden md:block relative p-2 transition-colors group">
-                    <motion.div
-                        animate={isAnimating ? {
-                            rotate: [0, -20, 20, -20, 20, 0],
-                            scale: [1, 1.2, 1],
-                            color: ["#9ca3af", "#f97316", "#9ca3af"]
-                        } : {}}
-                        transition={{ duration: 0.5 }}
+                    <div
                         className={cn(
-                            "relative transition-colors",
-                            isAnimating ? "text-orange-500" : "text-white/40 group-hover:text-white"
+                            "relative transition-[transform,color] ease-house duration-150",
+                            isAnimating ? "scale-110 text-amber-500" : "text-white/60 group-hover:text-white"
                         )}
                     >
                         <ShoppingCart className="w-5 h-5" strokeWidth={1.5} />
                         {totalItems > 0 && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-in zoom-in ring-2 ring-zinc-950">
+                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] font-semibold tabular-nums rounded-full flex items-center justify-center ring-2 ring-zinc-950">
                                 {totalItems}
                             </span>
                         )}
-                    </motion.div>
+                    </div>
                 </Link>
 
                 {/* Desktop User Auth */}
@@ -181,16 +174,16 @@ export function UserHeader({ className }: UserHeaderProps) {
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/profile"
-                                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-orange-500/40 hover:bg-orange-500/5 transition-all group"
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-orange-500/40 hover:bg-orange-500/5 transition-[transform,opacity,background-color,color] ease-house duration-150 group"
                             >
-                                <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center text-white text-[10px] font-black">
+                                <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center text-white text-[10px] font-bold">
                                     {initials || <User className="w-3 h-3" />}
                                 </div>
                                 <span className="text-xs font-bold text-white/70 group-hover:text-white">{firstName}</span>
                             </Link>
                             <button
                                 onClick={handleSignOut}
-                                className="p-2 rounded-full text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                                className="p-2 rounded-full text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-[transform,opacity,background-color,color] ease-house duration-150"
                                 title="Sign Out"
                             >
                                 <LogOut className="w-4 h-4" />
@@ -212,16 +205,16 @@ export function UserHeader({ className }: UserHeaderProps) {
                             </button>
                         </SheetTrigger>
                         <SheetContent side="right" className="w-full sm:w-80 bg-zinc-950 border-white/[0.1] text-white p-0">
-                            <div className="flex flex-col h-full bg-gradient-to-b from-zinc-900 to-zinc-950">
+                            <div className="flex flex-col h-full bg-zinc-950">
                                 {/* Mobile Menu Header — user info */}
                                 <div className="p-6 border-b border-white/[0.06]">
                                     {user ? (
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white font-black text-sm">
+                                            <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white font-bold text-sm">
                                                 {initials || <User className="w-5 h-5" />}
                                             </div>
                                             <div>
-                                                <p className="text-sm font-black text-white">{user.user_metadata?.full_name || "User"}</p>
+                                                <p className="text-sm font-bold text-white">{user.user_metadata?.full_name || "User"}</p>
                                                 <p className="text-[10px] text-white/30 font-medium truncate max-w-[180px]">{user.email}</p>
                                             </div>
                                         </div>
@@ -230,7 +223,7 @@ export function UserHeader({ className }: UserHeaderProps) {
                                             <div className="w-9 h-9 rounded-xl overflow-hidden bg-white flex items-center justify-center">
                                                 <Image src="/logo-new.png" alt="Bhogal Auto Logo" width={36} height={36} className="w-full h-full object-contain" />
                                             </div>
-                                            <span className="text-lg font-black tracking-tighter text-white uppercase italic">
+                                            <span className="text-lg font-bold tracking-tighter text-white uppercase italic">
                                                 Bhogal <span className="text-orange-500">Auto Service</span>
                                             </span>
                                         </div>
@@ -248,7 +241,7 @@ export function UserHeader({ className }: UserHeaderProps) {
                                                         href={item.href}
                                                         onClick={() => setMobileOpen(false)}
                                                         className={cn(
-                                                            "flex items-center gap-4 text-base font-bold transition-all px-4 py-3 rounded-xl",
+                                                            "flex items-center gap-4 text-base font-bold transition-[transform,opacity,background-color,color] ease-house duration-150 px-4 py-3 rounded-xl min-h-[44px]",
                                                             isActive
                                                                 ? "text-orange-500 bg-orange-500/10"
                                                                 : "text-white/60 hover:text-white hover:bg-white/[0.04]"
@@ -268,7 +261,7 @@ export function UserHeader({ className }: UserHeaderProps) {
                                                     href="/profile"
                                                     onClick={() => setMobileOpen(false)}
                                                     className={cn(
-                                                        "flex items-center gap-4 text-base font-bold transition-all px-4 py-3 rounded-xl",
+                                                        "flex items-center gap-4 text-base font-bold transition-[transform,opacity,background-color,color] ease-house duration-150 px-4 py-3 rounded-xl min-h-[44px]",
                                                         pathname === "/profile"
                                                             ? "text-orange-500 bg-orange-500/10"
                                                             : "text-white/60 hover:text-white hover:bg-white/[0.04]"

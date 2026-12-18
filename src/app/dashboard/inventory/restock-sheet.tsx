@@ -380,7 +380,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                                                         onClick={() => {
                                                             setOrderItems(current => current.map(i => i.id === item.id ? { ...i, to_order: Math.max(0, i.to_order - 1) } : i))
                                                         }}
-                                                        className="w-7 h-7 flex items-center justify-center rounded-none bg-zinc-200 dark:bg-white/10 text-zinc-900 dark:text-white hover:bg-orange-500 hover:text-white active:scale-95 text-sm font-extrabold shrink-0 select-none border border-zinc-300 dark:border-transparent transition-colors"
+                                                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-none bg-zinc-200 dark:bg-white/10 text-zinc-900 dark:text-white hover:bg-orange-500 hover:text-white active:scale-95 text-sm font-bold shrink-0 select-none border border-zinc-300 dark:border-transparent transition-colors ease-house duration-150"
                                                     >
                                                         -
                                                     </button>
@@ -402,7 +402,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                                                         onClick={() => {
                                                             setOrderItems(current => current.map(i => i.id === item.id ? { ...i, to_order: i.to_order + 1 } : i))
                                                         }}
-                                                        className="w-7 h-7 flex items-center justify-center rounded-none bg-zinc-200 dark:bg-white/10 text-zinc-900 dark:text-white hover:bg-orange-500 hover:text-white active:scale-95 text-sm font-extrabold shrink-0 select-none border border-zinc-300 dark:border-transparent transition-colors"
+                                                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-none bg-zinc-200 dark:bg-white/10 text-zinc-900 dark:text-white hover:bg-orange-500 hover:text-white active:scale-95 text-sm font-bold shrink-0 select-none border border-zinc-300 dark:border-transparent transition-colors ease-house duration-150"
                                                     >
                                                         +
                                                     </button>
@@ -429,7 +429,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                                 {filteredItems.map((item) => (
                                     <div
                                         key={item.id}
-                                        className={`p-2 rounded-md border flex flex-col justify-between transition-all ${
+                                        className={`p-2 rounded-md border flex flex-col justify-between transition-[border-color,background-color] ease-house duration-150 ${
                                             item.selected
                                                 ? "bg-white dark:bg-zinc-900 border-orange-500/50 dark:border-orange-500/40 shadow-sm"
                                                 : "bg-zinc-100/80 dark:bg-zinc-900/40 border-zinc-200 dark:border-white/[0.06] opacity-75"
@@ -528,7 +528,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                         </Button>
                         <Button
                             onClick={handleGenerateOrderClick}
-                            className="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs h-9 px-4 shadow-md transition-all active:scale-95"
+                            className="min-h-[44px] bg-orange-500 hover:bg-orange-600 text-white font-semibold text-xs px-4 shadow-sm transition-[background-color,transform] ease-house duration-150 active:scale-95"
                         >
                             Generate Order ({selectedCount})
                         </Button>
@@ -548,7 +548,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                     <div className="flex flex-col gap-2 pt-1">
                         <Button
                             onClick={() => processOrderGeneration('pdf')}
-                            className="w-full bg-orange-500 hover:bg-orange-600 text-white h-11 flex items-center justify-between px-4 rounded-md group shadow-sm transition-all active:scale-[0.98]"
+                            className="w-full min-h-[44px] bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-between px-4 rounded-md group shadow-sm transition-[background-color,transform] ease-house duration-150 active:scale-[0.98]"
                         >
                             <div className="flex flex-col items-start leading-tight">
                                 <span className="font-bold text-sm text-white">PDF Document</span>
@@ -559,7 +559,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
 
                         <Button
                             onClick={() => processOrderGeneration('excel')}
-                            className="w-full bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white h-11 flex items-center justify-between px-4 rounded-md shadow-sm border border-zinc-800 dark:border-zinc-700 transition-all active:scale-[0.98]"
+                            className="w-full min-h-[44px] bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white flex items-center justify-between px-4 rounded-md shadow-sm border border-zinc-800 dark:border-zinc-700 transition-[background-color,transform] ease-house duration-150 active:scale-[0.98]"
                         >
                             <div className="flex flex-col items-start leading-tight">
                                 <span className="font-bold text-sm text-white">Excel / CSV</span>

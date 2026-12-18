@@ -20,7 +20,7 @@ export function Sidebar({ className }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "relative flex flex-col border-r border-zinc-200 dark:border-white/[0.06] bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white transition-all duration-300 ease-in-out z-30",
+        "relative flex flex-col border-r border-zinc-200 dark:border-white/[0.06] bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white transition-[transform,opacity,background-color,color] ease-house duration-150 z-30",
         "w-52",
         className
       )}
@@ -31,7 +31,7 @@ export function Sidebar({ className }: SidebarProps) {
           <Image src="/logo.png" alt="Logo" width={24} height={24} className="w-full h-full object-cover" />
         </div>
         <span className={cn(
-          "text-xs font-black tracking-widest text-zinc-950 dark:text-white uppercase whitespace-nowrap transition-opacity duration-200",
+          "text-xs font-bold tracking-wider text-zinc-950 dark:text-white uppercase whitespace-nowrap transition-opacity duration-200",
           isExpanded ? "opacity-100" : "opacity-0 w-0 hidden"
         )}>
           Bhogal

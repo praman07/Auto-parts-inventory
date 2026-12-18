@@ -1,21 +1,18 @@
 "use client";
 
-import { Sidebar } from "@/components/layouts/sidebar";
-import { AdminHeader } from "@/components/layouts/admin-header";
+import { DashboardSidebar } from "@/components/layouts/dashboard-sidebar";
 import { AdminBottomNav } from "@/components/layouts/admin-bottom-nav";
-import { useState, useEffect } from "react";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTenant } from "@/context/tenant-context";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/keyframery/sidebar";
 
-import { DashboardInstallBanner } from "@/components/dashboard/dashboard-install-banner";
 
 export default function DashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const { user, businesses, activeBusiness, loading } = useTenant();
     const pathname = usePathname();
     const router = useRouter();
@@ -66,29 +63,19 @@ export default function DashboardLayout({
     }
 
     return (
-        <div className="flex h-screen overflow-hidden bg-background dark:bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
-            {/* Sidebar - Desktop */}
-            <Sidebar className="hidden md:flex flex-shrink-0" />
-
-            {/* Mobile Sidebar (Drawer) */}
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                <SheetContent side="left" className="p-0 w-52 bg-background dark:bg-zinc-950 border-border dark:border-white/[0.06]">
-                    <SheetTitle className="sr-only">Dashboard Navigation</SheetTitle>
-                    <Sidebar className="flex w-full h-full" />
-                </SheetContent>
-            </Sheet>
-
-            {/* Main Content Area */}
-            <div className="flex flex-1 flex-col overflow-hidden">
-                <AdminHeader onMenuToggle={() => setIsMobileMenuOpen(true)} />
+        <SidebarProvider data-motion="playful">
+            <DashboardSidebar />
+            <SidebarInset className="flex flex-1 flex-col min-h-dvh overflow-hidden">
+                <div className="flex items-center p-2 md:hidden">
+                    <SidebarTrigger className="min-h-[44px] min-w-[44px]" />
+                </div>
                 <main className="flex-1 overflow-y-auto p-4 md:p-5 pb-28 md:pb-5">
-                    <div className="mx-auto max-w-7xl animate-fade-in-up">
-                        <DashboardInstallBanner />
+                    <div className="mx-auto max-w-7xl">
                         {children}
                     </div>
                 </main>
                 <AdminBottomNav />
-            </div>
-        </div>
+            </SidebarInset>
+        </SidebarProvider>
     );
 }

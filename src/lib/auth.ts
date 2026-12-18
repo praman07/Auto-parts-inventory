@@ -21,6 +21,9 @@ export function createAuth(db: D1Database, env?: Record<string, string | undefin
     secret,
     baseURL,
     trustedOrigins: [baseURL],
+    emailAndPassword: {
+      enabled: true,
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 7, // 7 days
       updateAge: 60 * 60 * 24, // Refresh session daily when active

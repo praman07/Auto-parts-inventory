@@ -117,7 +117,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                     <button
                         onClick={() => setViewMode("year")}
                         className={cn(
-                            "px-2.5 py-1 text-[11px] font-bold rounded-sm transition-all flex items-center gap-1",
+                            "px-2.5 py-1.5 min-h-[36px] text-[11px] font-semibold rounded-sm transition-[background-color,color] ease-house duration-150 flex items-center gap-1",
                             viewMode === "year"
                                 ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
                                 : "text-zinc-600 dark:text-white/60 hover:bg-zinc-200/60 dark:hover:bg-white/10"
@@ -128,7 +128,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                     <button
                         onClick={() => setViewMode("month")}
                         className={cn(
-                            "px-2.5 py-1 text-[11px] font-bold rounded-sm transition-all flex items-center gap-1",
+                            "px-2.5 py-1.5 min-h-[36px] text-[11px] font-semibold rounded-sm transition-[background-color,color] ease-house duration-150 flex items-center gap-1",
                             viewMode === "month"
                                 ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
                                 : "text-zinc-600 dark:text-white/60 hover:bg-zinc-200/60 dark:hover:bg-white/10"
@@ -205,7 +205,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                                                                     }
                                                                 }}
                                                                 className={cn(
-                                                                    "w-[10px] h-[10px] rounded-none transition-all duration-300",
+                                                                    "w-[10px] h-[10px] rounded-none transition-[background-color,border-color,transform] ease-house duration-150",
                                                                     day.level === 0 ? "bg-zinc-200 dark:bg-white/5" : "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] cursor-pointer hover:scale-125 hover:z-10 relative"
                                                                 )}
                                                             />
@@ -252,15 +252,15 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                                 }}
                                 disabled={day.level === 0}
                                 className={cn(
-                                    "h-11 sm:h-12 rounded-none border flex flex-col items-center justify-center transition-all p-1 relative",
+                                    "h-11 sm:h-12 rounded-none border flex flex-col items-center justify-center transition-[background-color,border-color,color] ease-house duration-150 p-1 relative tabular-nums",
                                     day.level > 0
                                         ? "bg-emerald-500 text-white border-emerald-400 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
                                         : "bg-zinc-100/50 dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.05] text-zinc-400 dark:text-white/20 opacity-60 cursor-default"
                                 )}
                             >
-                                <span className="text-xs font-black">{day.date.getDate()}</span>
+                                <span className="text-xs font-bold tabular-nums">{day.date.getDate()}</span>
                                 {day.count > 0 ? (
-                                    <span className="text-[9px] font-extrabold bg-black/30 px-1.5 py-0.5 rounded-none mt-0.5">
+                                    <span className="text-[9px] font-bold bg-black/30 px-1.5 py-0.5 rounded-none mt-0.5 tabular-nums">
                                         {day.count} {day.count === 1 ? "sale" : "sales"}
                                     </span>
                                 ) : (

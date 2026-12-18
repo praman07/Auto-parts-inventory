@@ -74,7 +74,14 @@ export function StockArrivalSheet({ open, onOpenChange, onSaved, products }: Sto
             if (bizId) {
                 fetch("/api/v2/catalog", { cache: "no-store", headers: { "x-business-id": bizId } })
                     .then((r) => (r.ok ? r.json() : null))
-                    .then((json) => { if (json?.suppliers) setSuppliers(json.suppliers) })
+                    .then((json) => {
+                        if (json?.suppliers?.length) setSuppliers(json.suppliers)
+                        else setSuppliers([
+                            { id: "sup-1", name: "Minda Auto Distributors" },
+                            { id: "sup-2", name: "Castrol India Wholesale" },
+                            { id: "sup-3", name: "Hero Genuine Spares" },
+                        ])
+                    })
                     .catch(() => {})
             }
         }

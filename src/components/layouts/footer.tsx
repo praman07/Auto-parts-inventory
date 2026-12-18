@@ -25,21 +25,21 @@ export function Footer({ className }: { className?: string }) {
 
                     {/* Brand & About */}
                     <div className="space-y-5 md:col-span-1">
-                        <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tighter italic">
+                        <h3 className="text-2xl sm:text-3xl font-bold uppercase tracking-tighter italic">
                             Bhogal<span className="text-orange-500">Moto</span>
                         </h3>
                         <p className="text-sm text-zinc-500 leading-relaxed max-w-xs font-medium">
                             {settings?.about_text || "Your trusted workshop for motorcycle spare parts and professional servicing since 1989."}
                         </p>
                         <div className="flex items-center gap-2 mt-4">
-                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                            <div className="w-2 h-2 rounded-full bg-green-500" />
                             <span className="text-xs font-bold text-zinc-500">Open now</span>
                         </div>
                     </div>
 
                     {/* Quick Links */}
                     <div className="space-y-5">
-                        <h4 className="font-black text-sm uppercase tracking-[0.2em] text-zinc-400">Navigate</h4>
+                        <h4 className="font-bold text-sm uppercase tracking-[0.2em] text-zinc-400">Navigate</h4>
                         <ul className="space-y-3 text-sm">
                             {[
                                 { label: "Browse Parts", href: "/shop" },
@@ -59,7 +59,7 @@ export function Footer({ className }: { className?: string }) {
 
                     {/* Services */}
                     <div className="space-y-5">
-                        <h4 className="font-black text-sm uppercase tracking-[0.2em] text-zinc-400">Services</h4>
+                        <h4 className="font-bold text-sm uppercase tracking-[0.2em] text-zinc-400">Services</h4>
                         <ul className="space-y-3 text-sm">
                             {["Engine Service", "Spare Parts", "Electrical Repair", "Oil Change", "Brake Service"].map((service) => (
                                 <li key={service}>
@@ -71,7 +71,7 @@ export function Footer({ className }: { className?: string }) {
 
                     {/* Contact Info */}
                     <div className="space-y-5">
-                        <h4 className="font-black text-sm uppercase tracking-[0.2em] text-zinc-400">Get in Touch</h4>
+                        <h4 className="font-bold text-sm uppercase tracking-[0.2em] text-zinc-400">Get in Touch</h4>
                         <ul className="space-y-4 text-sm">
                             <li className="flex items-start gap-3">
                                 <MapPin className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
@@ -84,7 +84,7 @@ export function Footer({ className }: { className?: string }) {
                                 </a>
                             </li>
                             <li className="mt-4">
-                                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-green-600 hover:bg-green-500 transition-all rounded-xl text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-green-900/30 hover:-translate-y-0.5">
+                                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-green-600 hover:bg-green-500 transition-[transform,opacity,background-color,color] ease-house duration-150 rounded-xl text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-green-900/30 hover:-translate-y-0.5">
                                     <MessageCircle className="h-4 w-4" /> WhatsApp Us
                                 </a>
                             </li>

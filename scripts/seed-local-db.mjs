@@ -97,6 +97,7 @@ try {
     { id: "usr_staff", name: "Aman Verma", email: "staff@bhogalauto.com", password: USER_PASSWORD },
     { id: "usr_cashier", name: "Simran Kaur", email: "cashier@bhogalauto.com", password: USER_PASSWORD },
     { id: "usr_admin", name: "Platform Admin", email: "admin@bhogalauto.com", password: ADMIN_PASSWORD },
+    { id: "usr_test", name: "Test Admin", email: "testmail@gmail.com", password: ADMIN_PASSWORD },
   ];
   const createdBase = daysAgo(180, 6, 0);
   for (const u of users) {

@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/animated-button";
 import { Card } from "@/components/ui/animated-card";
-import { motion, AnimatePresence } from "framer-motion";
 
 type ProductRequest = {
     id: string;
@@ -69,7 +68,7 @@ export default function OrderRequestsPage() {
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div>
-                    <h1 className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">Product Requests</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Product requests</h1>
                     <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-1">Special orders for out-of-stock components</p>
                 </div>
                 <Button onClick={fetchRequests} variant="outline" className="gap-2 bg-zinc-100 dark:bg-white/5 border-zinc-200 dark:border-white/10 rounded-2xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-white/10 h-10 px-6 shadow-sm dark:shadow-none">
@@ -89,14 +88,14 @@ export default function OrderRequestsPage() {
                             <div className={`w-10 h-10 rounded-xl bg-${stat.color}-500/10 flex items-center justify-center`}>
                                 <stat.icon className={`w-5 h-5 text-${stat.color}-500`} />
                             </div>
-                            <span className="text-[10px] font-black text-zinc-500 dark:text-zinc-600 uppercase tracking-widest">{stat.label}</span>
+                            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{stat.label}</span>
                         </div>
-                        <p className="text-3xl font-black text-zinc-900 dark:text-white">{stat.count}</p>
+                        <p className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tabular-nums">{stat.count}</p>
                     </Card>
                 ))}
                 <div className="bg-orange-500/5 rounded-2xl border border-orange-500/10 p-6 flex flex-col justify-center items-center text-center">
                     <ShoppingCart className="w-8 h-8 text-orange-500 mb-2 opacity-20" />
-                    <p className="text-[10px] font-black text-orange-500/40 uppercase tracking-widest">Global Sourcing</p>
+                    <p className="text-xs font-semibold text-orange-600 dark:text-orange-400">Global sourcing</p>
                 </div>
             </div>
 
@@ -115,62 +114,57 @@ export default function OrderRequestsPage() {
                 </div>
 
                 <div className="divide-y divide-zinc-200 dark:divide-white/[0.04]">
-                    <AnimatePresence mode="popLayout">
-                        {loading ? (
-                            Array(4).fill(0).map((_, i) => (
-                                <div key={i} className="p-8 flex items-center gap-6">
-                                    <div className="w-14 h-14 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-2xl" />
-                                    <div className="flex-1 space-y-2">
-                                        <div className="h-4 w-48 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" />
-                                        <div className="h-3 w-32 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded" />
-                                    </div>
-                                    <div className="h-10 w-24 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-xl" />
+                    {loading ? (
+                        Array(4).fill(0).map((_, i) => (
+                            <div key={i} className="p-6 sm:p-8 flex items-center gap-6">
+                                <div className="w-14 h-14 bg-zinc-100 dark:bg-zinc-900/50 rounded-2xl" />
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-48 bg-zinc-100 dark:bg-zinc-900/50 rounded" />
+                                    <div className="h-3 w-32 bg-zinc-100 dark:bg-zinc-900/50 rounded" />
                                 </div>
-                            ))
-                        ) : filtered.length === 0 ? (
-                            <div className="py-32 flex flex-col items-center justify-center text-center space-y-6">
-                                <ClipboardList className="w-12 h-12 text-zinc-800" />
-                                <p className="text-zinc-600 text-xs font-black uppercase tracking-widest">Queue is currently empty</p>
+                                <div className="h-11 w-24 bg-zinc-100 dark:bg-zinc-900/50 rounded-xl" />
                             </div>
-                        ) : (
-                            filtered.map((req) => {
-                                const sc = statusConfig[req.status];
-                                return (
-                                    <motion.div
-                                        key={req.id}
-                                        layout
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        className="p-8 hover:bg-zinc-50 dark:hover:bg-white/[0.01] transition-all group flex items-center justify-between gap-8"
-                                    >
-                                        <div className="flex gap-6 items-center flex-1 min-w-0">
-                                            <div className="w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 flex items-center justify-center text-zinc-500 dark:text-white/30 shrink-0 group-hover:scale-105 transition-transform duration-500">
-                                                <sc.icon className="w-6 h-6" />
+                        ))
+                    ) : filtered.length === 0 ? (
+                        <div className="py-24 flex flex-col items-center justify-center text-center space-y-4">
+                            <ClipboardList className="w-12 h-12 text-zinc-400 dark:text-zinc-700" />
+                            <p className="text-zinc-600 dark:text-zinc-400 text-xs font-semibold">Queue is currently empty</p>
+                        </div>
+                    ) : (
+                        filtered.map((req) => {
+                            const sc = statusConfig[req.status];
+                            return (
+                                <div
+                                    key={req.id}
+                                    className="p-5 sm:p-6 hover:bg-zinc-50 dark:hover:bg-white/[0.01] transition-colors ease-house duration-150 group flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6"
+                                >
+                                    <div className="flex gap-4 sm:gap-5 items-center flex-1 min-w-0">
+                                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 flex items-center justify-center text-zinc-500 dark:text-white/40 shrink-0">
+                                            <sc.icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2.5 mb-1">
+                                                <h3 className="font-bold text-base sm:text-lg text-zinc-900 dark:text-white tracking-tight truncate">{req.product_name}</h3>
+                                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${sc.bg}`}>
+                                                    {sc.label}
+                                                </span>
                                             </div>
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-3 mb-1.5">
-                                                    <h3 className="font-black text-xl text-zinc-900 dark:text-white tracking-tight truncate">{req.product_name}</h3>
-                                                    <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-wider border shrink-0 ${sc.bg}`}>
-                                                        {sc.label}
-                                                    </span>
-                                                </div>
-                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-zinc-500">
-                                                    <span className="flex items-center gap-1.5"><ArrowRight className="w-3 h-3 text-orange-500/40" /> {req.customer_name}</span>
-                                                    <span className="opacity-50 dark:opacity-30">• {req.customer_contact}</span>
-                                                    <span className="opacity-50 dark:opacity-30">• {new Date(req.created_at).toLocaleDateString()}</span>
-                                                </div>
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-zinc-500 tabular-nums">
+                                                <span className="flex items-center gap-1.5"><ArrowRight className="w-3 h-3 text-orange-500/60" /> {req.customer_name}</span>
+                                                <span className="opacity-60">• {req.customer_contact}</span>
+                                                <span className="opacity-60">• {new Date(req.created_at).toLocaleDateString()}</span>
                                             </div>
                                         </div>
+                                    </div>
 
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <Button size="sm" variant="ghost" className="h-10 rounded-xl text-zinc-500 dark:text-zinc-600 hover:text-zinc-900 dark:hover:text-white font-bold text-[10px] uppercase bg-zinc-100 dark:bg-transparent">Review</Button>
-                                            <Button size="sm" className="h-10 rounded-xl bg-orange-500 dark:bg-white text-white dark:text-zinc-950 px-6 font-black text-[10px] uppercase tracking-widest hover:bg-orange-600 dark:hover:bg-zinc-200">Update</Button>
-                                        </div>
-                                    </motion.div>
-                                );
-                            })
-                        )}
-                    </AnimatePresence>
+                                    <div className="flex items-center gap-2 shrink-0 justify-end">
+                                        <Button size="sm" variant="ghost" className="min-h-[44px] px-4 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-semibold text-xs bg-zinc-100 dark:bg-white/5">Review</Button>
+                                        <Button size="sm" className="min-h-[44px] rounded-xl bg-orange-500 dark:bg-white text-white dark:text-zinc-950 px-5 font-semibold text-xs hover:bg-orange-600 dark:hover:bg-zinc-200">Update</Button>
+                                    </div>
+                                </div>
+                            );
+                        })
+                    )}
                 </div>
             </div>
         </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Download, X } from "lucide-react";
 
 export function InstallPwaBanner() {
@@ -65,14 +64,10 @@ export function InstallPwaBanner() {
     if (!mounted) return null;
 
     return (
-        <AnimatePresence>
+        <>
             {isVisible && (
-                <motion.div
-                    initial={{ y: 50, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 50, opacity: 0 }}
-                    transition={{ type: "spring", damping: 25, stiffness: 220 }}
-                    className="fixed bottom-24 left-4 right-4 z-40 max-w-[388px] mx-auto select-none pointer-events-auto md:hidden"
+                <div
+                    className="fixed bottom-24 left-4 right-4 z-40 max-w-[388px] mx-auto select-none pointer-events-auto md:hidden transition-[transform,opacity] ease-house duration-150"
                 >
                     <div className="bg-zinc-900/98 backdrop-blur-md border border-white/10 text-white rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -80,7 +75,7 @@ export function InstallPwaBanner() {
                                 <Sparkles className="w-5 h-5 fill-current" />
                             </div>
                             <div className="flex flex-col">
-                                <span className="text-xs font-black text-white italic">Add to Home Screen</span>
+                                <span className="text-xs font-bold text-white italic">Add to Home Screen</span>
                                 <span className="text-[10px] text-zinc-400 font-medium leading-tight">Install Bhogal Auto for instant bookings</span>
                             </div>
                         </div>
@@ -88,21 +83,21 @@ export function InstallPwaBanner() {
                         <div className="flex items-center gap-1">
                             <button
                                 onClick={handleInstallClick}
-                                className="px-3.5 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 active:scale-95 shadow-lg shadow-orange-600/20"
+                                className="min-h-[44px] px-3.5 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl transition-[transform,opacity,background-color,color] ease-house duration-150 flex items-center gap-1.5 active:scale-95 shadow-lg shadow-orange-600/20"
                             >
                                 <Download className="w-3.5 h-3.5" />
                                 Install
                             </button>
                             <button
                                 onClick={handleClose}
-                                className="w-8 h-8 rounded-lg text-zinc-500 hover:text-zinc-300 flex items-center justify-center transition-colors"
+                                className="min-w-[44px] min-h-[44px] rounded-lg text-zinc-500 flex items-center justify-center transition-colors"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
-                </motion.div>
+                </div>
             )}
-        </AnimatePresence>
+        </>
     );
 }
