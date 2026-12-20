@@ -16,6 +16,20 @@ import {
     Filter,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Button as KfButton, ButtonIcon as KfButtonIcon } from "@/components/keyframery/button"
+import {
+    Filter as KfFilter,
+    FilterClear,
+    FilterContent,
+    FilterEmpty,
+    FilterInput,
+    FilterList,
+    FilterOption,
+    FilterSeparator,
+    FilterTrigger,
+    FilterValues,
+    type FilterItem,
+} from "@/components/keyframery/filter"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { useTenant } from "@/context/tenant-context"
@@ -237,58 +251,77 @@ export function InventoryContent() {
             <div className="flex flex-col border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-zinc-900/80 z-10">
                 <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
+                        <KfButton
+                            type="button"
+                            variant="primary"
+                            size="md"
                             onClick={() => router.push("/dashboard/inventory/new")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-sm hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
                         >
-                            <Plus className="w-3.5 h-3.5" />
+                            <KfButtonIcon>
+                                <Plus className="w-3.5 h-3.5" />
+                            </KfButtonIcon>
                             Add Product
-                        </button>
-                        <button
+                        </KfButton>
+                        <KfButton
+                            type="button"
+                            variant="default"
+                            size="md"
                             onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
-                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <KfButtonIcon>
+                                <ShoppingCart className="w-3.5 h-3.5" />
+                            </KfButtonIcon>
                             Stock Arrival
-                        </button>
-                        <button
+                        </KfButton>
+                        <KfButton
+                            type="button"
+                            variant="default"
+                            size="md"
                             onClick={() => router.push("/dashboard/inventory?action=restock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
                         >
-                            <Package className="w-3.5 h-3.5" />
+                            <KfButtonIcon>
+                                <Package className="w-3.5 h-3.5" />
+                            </KfButtonIcon>
                             Restock
-                        </button>
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className={`flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md transition-colors ${showFilters
-                                ? "bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-400 border border-violet-200 dark:border-violet-500/30"
-                                : "border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white"
-                                }`}
+                        </KfButton>
+                        <KfFilter
+                            label="Filter"
+                            placeholder="Filter categories..."
+                            options={categories.map<FilterItem>((cat) => ({
+                                value: cat,
+                                label: cat,
+                                count: products.filter((p) => p.category_name === cat).length,
+                            }))}
+                            value={selCat ? [selCat] : []}
+                            onValueChange={(vals) => {
+                                setSelCat(vals.length > 0 ? vals[vals.length - 1] : "")
+                            }}
                         >
-                            <Filter className={`w-3.5 h-3.5 ${showFilters ? "fill-current" : ""}`} />
-                            {showFilters ? "Hide" : "Filter"}
-                            {!showFilters && activeFiltersCount > 0 && (
-                                <span className="px-1.5 py-0.2 bg-violet-600 text-white text-[9px] font-bold rounded-full">
-                                    {activeFiltersCount}
-                                </span>
-                            )}
-                            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showFilters ? "rotate-180" : ""}`} />
-                        </button>
-                    </div>
-                    <div className="relative w-full md:w-auto">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-white/40" />
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full md:w-48 pl-8 pr-4 py-2 md:py-1.5 text-xs md:text-[12px] bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg text-zinc-900 dark:text-white/90 placeholder:text-zinc-400 dark:placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-white/10 shadow-sm dark:shadow-none"
-                        />
-                        {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/50">
-                                <X className="h-3 w-3" />
-                            </button>
-                        )}
+                            <FilterTrigger className="h-[var(--button-height,2rem)] gap-1.5 rounded-[var(--button-radius,9px)] border-0 px-3 text-[length:var(--button-font,13px)] font-medium text-[color:var(--button-ink,var(--foreground))] [&>svg]:mr-0 [&>svg]:size-4 [&>svg]:text-current bg-[var(--button-face,var(--background))] dark:bg-[var(--button-face,var(--accent))] bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.12),rgb(0_0_0/0.045))] dark:bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.07),rgb(0_0_0/0.1))] shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(0_0_0/0.05),0_0_0_1px_rgb(0_0_0/0.06),0_-1px_2px_rgb(0_0_0/0.025),0_3px_6px_-2px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),inset_0_-1px_0_rgb(0_0_0/0.2),0_0_0_1px_rgb(255_255_255/0.07),0_-1px_2px_rgb(0_0_0/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)] hover:bg-[color-mix(in_oklab,var(--button-face,var(--background)),var(--foreground)_3%)] dark:hover:bg-[color-mix(in_oklab,var(--button-face,var(--accent)),var(--foreground)_7%)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.5),inset_0_-1px_0_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.1),0_-1px_2px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.12)] dark:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.1),inset_0_-1px_0_rgb(0_0_0/0.2),0_0_0_1px_rgb(255_255_255/0.12),0_-1px_2px_rgb(0_0_0/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)] active:scale-[0.98] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.04),0_0_0_1px_rgb(0_0_0/0.1),0_-1px_1px_rgb(0_0_0/0.02),0_1px_2px_-1px_rgb(0_0_0/0.06)] dark:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.04),inset_0_-1px_0_rgb(0_0_0/0.14),0_0_0_1px_rgb(255_255_255/0.09),0_-1px_1px_rgb(0_0_0/0.08),0_1px_2px_-1px_rgb(0_0_0/0.6)] data-open:bg-[var(--button-face,var(--background))] dark:data-open:bg-[var(--button-face,var(--accent))] transition-[box-shadow,transform,background-color] has-[[data-slot=filter-values][data-empty]]:pr-3">
+                                <Filter className="h-3.5 w-3.5" />
+                                Filter
+                                <FilterValues max={2} />
+                            </FilterTrigger>
+                            <FilterContent>
+                                <FilterInput placeholder="Filter categories..." />
+                                <FilterEmpty>No results.</FilterEmpty>
+                                <FilterList>
+                                    {categories.map((cat) => (
+                                        <FilterOption
+                                            key={cat}
+                                            data-value={cat}
+                                            value={cat}
+                                            label={cat}
+                                            count={products.filter((p) => p.category_name === cat).length}
+                                        >
+                                            {cat}
+                                        </FilterOption>
+                                    ))}
+                                    <FilterSeparator className="hidden has-[+[data-slot=combobox-item]]:block" />
+                                    <FilterClear />
+                                </FilterList>
+                            </FilterContent>
+                        </KfFilter>
                     </div>
                 </div>
 

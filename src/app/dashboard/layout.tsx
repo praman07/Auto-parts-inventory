@@ -75,7 +75,7 @@ export default function DashboardLayout({
                 <div className="flex items-center p-2 md:hidden">
                     <SidebarTrigger className="min-h-[44px] min-w-[44px]" />
                 </div>
-                <main className="flex-1 overflow-y-auto p-4 md:p-5 pb-28 md:pb-5">
+                <main className="flex-1 overflow-y-auto p-4 md:p-5 pb-28 md:pb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     <div className="mx-auto max-w-7xl">
                         {children}
                     </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { Search, Plus, Minus, Trash2, ShoppingCart, Loader2, CheckCircle, ArrowLeft, Camera, CirclePlus } from "lucide-react"
+import { Search, Plus, Minus, Trash2, ShoppingCart, Loader2, CheckCircle, ArrowLeft, Camera, CirclePlus, Package } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { getGstSettings, GST_EVENT_NAME } from "@/lib/gst-config"
@@ -43,8 +43,17 @@ import {
 import { Button, ButtonIcon } from "@/components/keyframery/button"
 import { ButtonGroup } from "@/components/keyframery/button-group"
 import { Card } from "@/components/keyframery/card"
+import {
+    Drawer,
+    DrawerBackdrop,
+    DrawerClose,
+    DrawerContent,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/keyframery/drawer"
 import { ToastRegion } from "@/components/keyframery/toast"
 import { KeyframeryProvider } from "@/lib/keyframery"
+import { getProductImagePath } from "@/lib/product-images"
 
 type Product = {
     id: string
@@ -368,9 +377,9 @@ export default function SalePage() {
         }
     }
 
-    // Shared Cart List Component
-    const CartList = () => (
-        <div className="flex-1 overflow-y-auto">
+    // Shared Cart List JSX (inlined to avoid unmount/remount on every state change)
+    const cartListContent = (
+        <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {cart.length === 0 ? null : isProcessing ? (
                 <div className="h-full flex flex-col items-center justify-center gap-3">
                     <div className="rounded-full bg-emerald-100 dark:bg-emerald-900/30 p-3">
@@ -381,74 +390,109 @@ export default function SalePage() {
                     </p>
                 </div>
             ) : (
-                <div className="p-2 space-y-1">
-                    {cart.map((item, index) => (
-                        <div
-                            key={`${item.id}-${index}`}
-                            className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 dark:border-white/[0.05] bg-white dark:bg-white/[0.03] group shadow-sm dark:shadow-none"
+                <div className="p-3 space-y-2.5">
+                    {cart.map((item) => (
+                        <Card
+                            key={item.id}
+                            interactive
+                            spotlight
+                            className="group text-left [--card-padding:0.75rem] [--card-gap:0.5rem] [--card-radius:12px] relative select-none"
                         >
-                            {/* Info */}
-                            <div className="flex-1 min-w-0">
-                                <p className="text-[11px] font-medium text-zinc-900 dark:text-white/80 leading-tight truncate mb-0.5">
-                                    {item.name}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-1 text-[9px] text-zinc-500 dark:text-white/40 mb-0.5">
-                                    {item.part_number && (
-                                        <span className="font-mono font-bold text-amber-600 dark:text-amber-400">P/N: {item.part_number}</span>
-                                    )}
-                                    {item.compatibility.length > 0 && (
-                                        <span className="truncate text-zinc-400 dark:text-white/30">
-                                            ({item.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` ${c.year}` : ''}`).join(", ")})
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-1.5 text-[10px] mt-0.5">
-                                    <span className="font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 dark:bg-orange-500/20 px-1.5 py-0.5 rounded text-[10px]">
-                                        Qty: {item.quantity} {item.quantity === 1 ? "pc" : "pcs"}
-                                    </span>
-                                    <span className="text-zinc-500 dark:text-white/40 tabular-nums">
-                                        (₹{item.price.toLocaleString("en-IN")} each)
-                                    </span>
-                                </div>
+                            {/* Cart Quantity Badge */}
+                            <div className="absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 rounded-md bg-orange-500 text-white shadow-md flex items-center gap-1 z-10">
+                                <ShoppingCart className="w-3 h-3" /> {item.quantity} in cart
                             </div>
 
-                            {/* Link Total for item */}
-                            <div className="text-[11px] font-bold text-zinc-700 dark:text-white/60 tabular-nums w-14 text-right">
-                                ₹{(item.price * item.quantity).toLocaleString()}
-                            </div>
-
-                            {/* Qty Controls */}
-                            <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                                <button
-                                    onClick={() => updateQuantity(item.id, -1)}
-                                    className="p-1 rounded bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-500 dark:text-white/50 hover:text-zinc-900 dark:hover:text-white transition-colors"
-                                >
-                                    <Minus className="h-3 w-3" />
-                                </button>
-                                <button
-                                    onClick={() => updateQuantity(item.id, 1)}
-                                    className="p-1 rounded bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-500 dark:text-white/50 hover:text-zinc-900 dark:hover:text-white transition-colors"
-                                >
-                                    <Plus className="h-3 w-3" />
-                                </button>
-                            </div>
-
-                            {/* Remove */}
+                            {/* Remove Button */}
                             <button
                                 onClick={() => removeFromCart(item.id)}
-                                className="p-1.5 text-zinc-400 dark:text-white/10 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded transition-colors"
+                                aria-label={`Remove ${item.name} from cart`}
+                                className="absolute top-2 right-2 p-1.5 text-zinc-400 dark:text-white/30 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-md transition-colors z-10"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
                             </button>
-                        </div>
+
+                            <div className="flex flex-col px-[var(--card-padding)] pt-4">
+                                {/* Centered Product Image */}
+                                <div className="relative flex items-center justify-center w-full aspect-square max-h-36 mb-3 rounded-lg bg-zinc-50 dark:bg-white/[0.03] overflow-hidden">
+                                    <Package className="h-8 w-8 text-zinc-300 dark:text-white/15" strokeWidth={1.25} />
+                                    <img
+                                        src={getProductImagePath(item.sku, item.name, item.category)}
+                                        alt={item.name}
+                                        loading="lazy"
+                                        onError={(e) => {
+                                            e.currentTarget.style.display = "none"
+                                        }}
+                                        className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                </div>
+
+                                <p className="text-[13px] md:text-[12px] font-medium text-zinc-900 dark:text-white/90 leading-snug line-clamp-2 mb-1 pr-6">
+                                    {item.name}
+                                </p>
+
+                                <div className="flex items-center gap-2 mb-3">
+                                    <span className="text-[10px] font-mono text-zinc-500 dark:text-white/30">{item.sku}</span>
+                                    {item.part_number && (
+                                        <span className="text-[9px] font-mono font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">
+                                            P/N: {item.part_number}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="mt-auto space-y-2">
+                                    {item.is_universal ? (
+                                        <div className="text-[9px] font-bold text-emerald-400/60 dark:text-emerald-400/60 bg-emerald-400/10 dark:bg-emerald-400/5 px-1.5 py-0.5 rounded inline-block">
+                                            Universal
+                                        </div>
+                                    ) : item.compatibility.length > 0 ? (
+                                        <div className="text-[9px] text-zinc-500 dark:text-white/40 truncate">
+                                            Fits: {item.compatibility.map(c => `${c.brand} ${c.model}${c.year ? ` (${c.year})` : ''}`).join(", ")}
+                                        </div>
+                                    ) : (
+                                        <div className="text-[9px] text-zinc-400 dark:text-white/10 italic">No compatibility set</div>
+                                    )}
+
+                                    <div className="flex items-center justify-between border-t border-zinc-200 dark:border-white/[0.04] pt-2">
+                                        <div className="flex flex-col">
+                                            <span className="text-[9px] text-zinc-500 dark:text-white/20">Price</span>
+                                            <span className="text-[13px] font-bold text-zinc-900 dark:text-white/90 tabular-nums">
+                                                ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                                            </span>
+                                        </div>
+                                        <ButtonGroup orientation="horizontal">
+                                            <Button
+                                                type="button"
+                                                size="icon-sm"
+                                                variant="default"
+                                                aria-label={`Remove one ${item.name} from cart`}
+                                                onClick={() => updateQuantity(item.id, -1)}
+                                            >
+                                                <Minus />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="icon-sm"
+                                                variant="default"
+                                                disabled={item.quantity >= item.stock}
+                                                aria-label={`Add one ${item.name} to cart`}
+                                                onClick={() => updateQuantity(item.id, 1)}
+                                            >
+                                                <Plus />
+                                            </Button>
+                                        </ButtonGroup>
+                                    </div>
+                                </div>
+                            </div>
+                        </Card>
                     ))}
                 </div>
             )}
         </div>
     )
 
-    // Shared Cart Footer Component
-    const CartSummaryFooter = () => (
+    // Shared Cart Footer JSX (inlined to avoid unmount/remount on every state change)
+    const cartSummaryFooterContent = (
         <div className="px-3 py-2.5 space-y-2">
             <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-zinc-500 dark:text-white/25">
@@ -491,11 +535,11 @@ export default function SalePage() {
 
     return (
         <KeyframeryProvider motion="playful">
-        <div className="flex flex-col lg:flex-row h-[calc(100dvh-4rem)] overflow-hidden relative" data-motion="playful">
+        <div className="flex flex-col lg:flex-row h-[calc(100dvh-2.5rem)] overflow-hidden relative" data-motion="playful">
             {/* ═══════ LEFT: Product Catalog ═══════ */}
             <div className="flex-1 flex flex-col min-w-0 h-full">
                 {/* Search + Categories */}
-                <div className="px-3 pt-3 pb-2 space-y-2 border-b border-zinc-200 dark:border-white/[0.06] flex-none">
+                <div className="px-3 pt-3 pb-2 space-y-2 flex-none">
                     <div className="flex items-center gap-2">
                         <div className="flex-1 min-w-0">
                             <Autocomplete
@@ -506,8 +550,8 @@ export default function SalePage() {
                                 <AutocompleteControl>
                                     <Search strokeWidth={1.5} />
                                     <AutocompleteInput
-                                        placeholder="Search by name or SKU..."
-                                        aria-label="Search by name or SKU"
+                                        placeholder="Search"
+                                        aria-label="Search"
                                     />
                                     <AutocompleteClear aria-label="Clear search" />
                                 </AutocompleteControl>
@@ -571,6 +615,43 @@ export default function SalePage() {
                             </ButtonIcon>
                             <span className="hidden sm:inline">Scan</span>
                         </Button>
+                        <Drawer open={isCartOpen} onOpenChange={setIsCartOpen}>
+                            <DrawerTrigger
+                                render={
+                                    <Button
+                                        type="button"
+                                        variant="primary"
+                                        size="lg"
+                                        title="Open Cart"
+                                    >
+                                        <ButtonIcon>
+                                            <ShoppingCart className="h-3.5 w-3.5" />
+                                        </ButtonIcon>
+                                        <span className="hidden sm:inline">
+                                            Cart{itemCount > 0 ? ` (${itemCount})` : ""}
+                                        </span>
+                                    </Button>
+                                }
+                            />
+                            <DrawerBackdrop />
+                            <DrawerContent side="right" className="flex flex-col p-0">
+                                <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-none">
+                                    <DrawerTitle className="flex items-center gap-2 text-sm font-semibold">
+                                        <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
+                                        <span>Cart{itemCount > 0 ? ` (${itemCount})` : ""}</span>
+                                    </DrawerTitle>
+                                    <DrawerClose>Close</DrawerClose>
+                                </div>
+                                <div className="flex-1 overflow-y-auto min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                                    {cartListContent}
+                                </div>
+                                {cart.length > 0 && !isProcessing && (
+                                    <div className="border-t border-border flex-none">
+                                        {cartSummaryFooterContent}
+                                    </div>
+                                )}
+                            </DrawerContent>
+                        </Drawer>
                     </div>
                     {showScanner && (
                         <BarcodeScannerPanel
@@ -581,7 +662,7 @@ export default function SalePage() {
                 </div>
 
                 {/* Product Grid */}
-                <div className="flex-1 overflow-y-auto p-3 pb-36 lg:pb-3 min-h-0">
+                <div className="flex-1 overflow-y-auto p-3 pb-20 lg:pb-3 min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {filteredProducts.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-zinc-400 dark:text-white/10 gap-2">
                             <ShoppingCart className="h-8 w-8" strokeWidth={1} />
@@ -639,6 +720,20 @@ export default function SalePage() {
                                         )}
 
                                         <div className="flex flex-col h-full px-[var(--card-padding)] pt-4">
+                                            {/* Centered Product Image */}
+                                            <div className="relative flex items-center justify-center w-full aspect-square max-h-36 mb-3 rounded-lg bg-zinc-50 dark:bg-white/[0.03] overflow-hidden">
+                                                <Package className="h-8 w-8 text-zinc-300 dark:text-white/15" strokeWidth={1.25} />
+                                                <img
+                                                    src={getProductImagePath(product.sku, product.name, product.category)}
+                                                    alt={product.name}
+                                                    loading="lazy"
+                                                    onError={(e) => {
+                                                        e.currentTarget.style.display = "none"
+                                                    }}
+                                                    className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                                                />
+                                            </div>
+
                                             <p className="text-[13px] md:text-[12px] font-medium text-zinc-900 dark:text-white/90 leading-snug line-clamp-2 mb-1 pr-12">
                                                 {product.name}
                                             </p>
@@ -714,43 +809,6 @@ export default function SalePage() {
                 </div>
             </div>
 
-            {/* ═══════ MOBILE: Floating Bottom Cart Bar ═══════ */}
-            {cart.length > 0 && (
-                <div className="lg:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-4 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] z-30 shadow-[0_-8px_30px_rgb(0,0,0,0.06)] dark:shadow-none">
-                    <Sheet open={isCartOpen} onOpenChange={setIsCartOpen} modal={false}>
-                        <div className="flex items-center gap-3">
-                            <div className="flex-1" onClick={() => setIsCartOpen(true)}>
-                                <p className="text-xs text-zinc-500 dark:text-white/40">{itemCount} items in cart</p>
-                                <p className="text-lg font-bold text-zinc-900 dark:text-white">₹{total.toLocaleString("en-IN")}</p>
-                            </div>
-                            <SheetTrigger asChild>
-                                <button
-                                    className="bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 px-6 py-2.5 rounded-lg text-sm font-bold shadow-lg shadow-zinc-200 dark:shadow-white/10 active:scale-95 transition-transform"
-                                >
-                                    View Cart ({itemCount})
-                                </button>
-                            </SheetTrigger>
-                        </div>
-                        <SheetContent side="bottom" className="h-[100dvh] h-full max-h-none w-full inset-0 rounded-none border-0 bg-white dark:bg-zinc-950 p-0 flex flex-col z-50 [&>button]:hidden">
-                            <SheetHeader className="px-4 py-3 border-b border-zinc-200 dark:border-white/10 flex flex-row items-center gap-2 bg-zinc-50/50 dark:bg-zinc-900/50">
-                                <SheetClose asChild>
-                                    <button className="flex items-center gap-1 text-zinc-500 dark:text-white/60 hover:text-zinc-900 dark:hover:text-white transition-colors py-1.5 pr-2.5 -ml-1 text-sm font-semibold">
-                                        <ArrowLeft className="w-4.5 h-4.5" />
-                                        <span>Back to Shop</span>
-                                    </button>
-                                </SheetClose>
-                                <SheetTitle className="text-zinc-900 dark:text-white text-[14px] font-bold flex-1 truncate">Current Order ({itemCount} items)</SheetTitle>
-                            </SheetHeader>
-                            <CartList />
-                            {cart.length > 0 && !isProcessing && (
-                                <div className="border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] flex-none">
-                                    <CartSummaryFooter />
-                                </div>
-                            )}
-                        </SheetContent>
-                    </Sheet>
-                </div>
-            )}
         </div>
         <ToastRegion side="bottom" align="end" aria-label="Notifications" />
         </KeyframeryProvider>
