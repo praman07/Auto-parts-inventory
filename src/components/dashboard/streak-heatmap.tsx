@@ -111,7 +111,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
             {/* Header Controls: Zoom Modes */}
             <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-100/80 dark:bg-white/[0.03] p-1.5 rounded-md border border-zinc-200 dark:border-white/[0.06]">
                 <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-white/40 px-2">
+                    <span className="text-xs font-medium text-zinc-500 dark:text-white/40 px-2">
                         Zoom View:
                     </span>
                     <button
@@ -206,7 +206,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                                                                 }}
                                                                 className={cn(
                                                                     "w-[10px] h-[10px] rounded-none transition-[background-color,border-color,transform] ease-house duration-150",
-                                                                    day.level === 0 ? "bg-zinc-200 dark:bg-white/5" : "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] cursor-pointer hover:scale-125 hover:z-10 relative"
+                                                                    day.level === 0 ? "bg-zinc-200 dark:bg-white/5" : "bg-emerald-500 cursor-pointer relative"
                                                                 )}
                                                             />
                                                         </TooltipTrigger>
@@ -279,7 +279,7 @@ export function StreakHeatmap({ data, year = new Date().getFullYear(), onDayClic
                     <span>No Sales</span>
                 </div>
                 <div className="flex items-center gap-1.5 ml-3">
-                    <div className="w-[10px] h-[10px] rounded-none bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]" />
+                    <div className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
                     <span className="text-emerald-500/80 font-bold">Active Sales Day (Click to open)</span>
                 </div>
             </div>

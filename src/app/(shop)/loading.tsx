@@ -1,6 +1,6 @@
 export default function ShopLoading() {
     return (
-        <div className="container mx-auto px-4 py-8 max-w-7xl animate-pulse space-y-6">
+        <div className="container mx-auto px-4 py-8 max-w-7xl space-y-6">
             {/* Header skeleton */}
             <div className="flex flex-col gap-2">
                 <div className="h-8 w-48 bg-zinc-800 rounded-xl" />
