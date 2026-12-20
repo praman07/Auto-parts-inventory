@@ -260,7 +260,7 @@ export function InventoryContent() {
                         </button>
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className={`flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold rounded-sm transition-all shadow-sm dark:shadow-none ${showFilters
+                            className={`flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md transition-colors ${showFilters
                                 ? "bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-400 border border-violet-200 dark:border-violet-500/30"
                                 : "border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white"
                                 }`}

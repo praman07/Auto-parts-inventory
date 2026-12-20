@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import { Search, Plus, Minus, Trash2, ShoppingCart, X, Loader2, CheckCircle, ArrowLeft, Camera } from "lucide-react"
+import { Search, Plus, Minus, Trash2, ShoppingCart, Loader2, CheckCircle, ArrowLeft, Camera, CirclePlus } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { getGstSettings, GST_EVENT_NAME } from "@/lib/gst-config"
@@ -16,6 +16,35 @@ import {
     SheetTrigger,
     SheetClose
 } from "@/components/ui/sheet"
+import {
+    Autocomplete,
+    AutocompleteClear,
+    AutocompleteContent,
+    AutocompleteControl,
+    AutocompleteEmpty,
+    AutocompleteInput,
+    AutocompleteItem,
+    AutocompleteItemText,
+    AutocompleteList,
+} from "@/components/keyframery/autocomplete"
+import {
+    Filter,
+    FilterClear,
+    FilterContent,
+    FilterEmpty,
+    FilterInput,
+    FilterList,
+    FilterOption,
+    FilterSeparator,
+    FilterTrigger,
+    FilterValues,
+    type FilterItem,
+} from "@/components/keyframery/filter"
+import { Button, ButtonIcon } from "@/components/keyframery/button"
+import { ButtonGroup } from "@/components/keyframery/button-group"
+import { Card } from "@/components/keyframery/card"
+import { ToastRegion } from "@/components/keyframery/toast"
+import { KeyframeryProvider } from "@/lib/keyframery"
 
 type Product = {
     id: string
@@ -36,11 +65,11 @@ type CartItem = Product & { quantity: number }
 // ─── Main Component ─────────────────────────────────────────────────────────────
 export default function SalePage() {
     const { user, activeBusiness } = useTenant()
-    const [showScanner, setShowScanner] = useState(false)
+    const [showScanner, setShowScanner] = useState(true)
     const [products, setProducts] = useState<Product[]>([])
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
-    const [activeCategory, setActiveCategory] = useState("All")
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([])
     const [cart, setCart] = useState<CartItem[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
@@ -135,12 +164,24 @@ export default function SalePage() {
         }
     }, [])
 
-    const categories = ["All", ...Array.from(new Set(products.map((p) => p.category)))]
+    const categoryFilterOptions = useMemo<FilterItem[]>(() => {
+        const counts = new Map<string, number>()
+        for (const p of products) {
+            counts.set(p.category, (counts.get(p.category) ?? 0) + 1)
+        }
+        return Array.from(counts.entries()).map(([cat, count]) => ({
+            value: cat,
+            label: cat,
+            count,
+        }))
+    }, [products])
 
     const filteredProducts = useMemo(() => {
         const filtered = products.filter((product) => {
             const q = searchQuery.toLowerCase().trim()
-            if (!q) return activeCategory === "All" || product.category === activeCategory
+            const matchesCategory =
+                selectedCategories.length === 0 || selectedCategories.includes(product.category)
+            if (!q) return matchesCategory
 
             const matchesSearch =
                 product.name.toLowerCase().includes(q) ||
@@ -152,7 +193,6 @@ export default function SalePage() {
                     (c.year || "").toLowerCase().includes(q) ||
                     `${c.brand} ${c.model} ${c.year || ""}`.toLowerCase().includes(q)
                 )
-            const matchesCategory = activeCategory === "All" || product.category === activeCategory
             return matchesSearch && matchesCategory
         })
 
@@ -162,7 +202,17 @@ export default function SalePage() {
             const bOut = b.stock <= 0 ? 1 : 0
             return aOut - bOut
         })
-    }, [searchQuery, activeCategory, products])
+    }, [searchQuery, selectedCategories, products])
+
+    const autocompleteItems = useMemo(
+        () =>
+            products.map((p) => ({
+                value: p.name,
+                label: p.name,
+                keywords: [p.sku, p.part_number, p.category].filter(Boolean),
+            })),
+        [products]
+    )
 
     const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0)
     const gst = gstConfig.enabled ? Math.round((subtotal * gstConfig.rate) / 100) : 0
@@ -321,12 +371,7 @@ export default function SalePage() {
     // Shared Cart List Component
     const CartList = () => (
         <div className="flex-1 overflow-y-auto">
-            {cart.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-zinc-400 dark:text-white/10 gap-2">
-                    <ShoppingCart className="h-8 w-8" strokeWidth={1} />
-                    <p className="text-[11px] text-zinc-500 dark:text-white/20">Tap a product to add</p>
-                </div>
-            ) : isProcessing ? (
+            {cart.length === 0 ? null : isProcessing ? (
                 <div className="h-full flex flex-col items-center justify-center gap-3">
                     <div className="rounded-full bg-emerald-100 dark:bg-emerald-900/30 p-3">
                         <CheckCircle className="h-8 w-8 text-emerald-500" />
@@ -445,39 +490,87 @@ export default function SalePage() {
     }
 
     return (
-        <div className="flex flex-col lg:flex-row h-[calc(100dvh-4rem)] overflow-hidden relative">
+        <KeyframeryProvider motion="playful">
+        <div className="flex flex-col lg:flex-row h-[calc(100dvh-4rem)] overflow-hidden relative" data-motion="playful">
             {/* ═══════ LEFT: Product Catalog ═══════ */}
             <div className="flex-1 flex flex-col min-w-0 h-full">
                 {/* Search + Categories */}
                 <div className="px-3 pt-3 pb-2 space-y-2 border-b border-zinc-200 dark:border-white/[0.06] flex-none">
                     <div className="flex items-center gap-2">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-white/25" strokeWidth={1.5} />
-                            <input
-                                type="text"
-                                placeholder="Search by name or SKU..."
-                                className="w-full pl-8 pr-4 py-2 md:py-1.5 text-sm md:text-[12px] bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg text-zinc-900 dark:text-white/80 placeholder:text-zinc-400 dark:placeholder:text-zinc-400 dark:text-white/20 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-white/10 transition-colors shadow-sm dark:shadow-none"
+                        <div className="flex-1 min-w-0">
+                            <Autocomplete
                                 value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                            {searchQuery && (
-                                <button
-                                    onClick={() => setSearchQuery("")}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/50 transition-colors"
-                                >
-                                    <X className="h-3 w-3" />
-                                </button>
-                            )}
+                                onValueChange={setSearchQuery}
+                                items={autocompleteItems}
+                            >
+                                <AutocompleteControl>
+                                    <Search strokeWidth={1.5} />
+                                    <AutocompleteInput
+                                        placeholder="Search by name or SKU..."
+                                        aria-label="Search by name or SKU"
+                                    />
+                                    <AutocompleteClear aria-label="Clear search" />
+                                </AutocompleteControl>
+                                <AutocompleteContent>
+                                    <AutocompleteEmpty>No products found</AutocompleteEmpty>
+                                    <AutocompleteList>
+                                        {(state) =>
+                                            (state.items as { value: string; label: string }[]).map((item) => (
+                                                <AutocompleteItem key={item.value} value={item.value} label={item.label}>
+                                                    <AutocompleteItemText />
+                                                </AutocompleteItem>
+                                            ))
+                                        }
+                                    </AutocompleteList>
+                                </AutocompleteContent>
+                            </Autocomplete>
                         </div>
-                        <button
+                        <Filter
+                            label="Category"
+                            placeholder="Filter categories..."
+                            options={categoryFilterOptions}
+                            value={selectedCategories}
+                            onValueChange={setSelectedCategories}
+                        >
+                            <FilterTrigger className="h-[var(--button-height,2.25rem)] gap-2 rounded-[var(--button-radius,10px)] border-0 px-4 text-[length:var(--button-font,14px)] font-medium text-[color:var(--button-ink,var(--foreground))] [&>svg]:mr-0 [&>svg]:size-4 [&>svg]:text-current bg-[var(--button-face,var(--background))] dark:bg-[var(--button-face,var(--accent))] bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.12),rgb(0_0_0/0.045))] dark:bg-[image:linear-gradient(to_bottom,rgb(255_255_255/0.07),rgb(0_0_0/0.1))] shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(0_0_0/0.05),0_0_0_1px_rgb(0_0_0/0.06),0_-1px_2px_rgb(0_0_0/0.025),0_3px_6px_-2px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),inset_0_-1px_0_rgb(0_0_0/0.2),0_0_0_1px_rgb(255_255_255/0.07),0_-1px_2px_rgb(0_0_0/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)] hover:bg-[color-mix(in_oklab,var(--button-face,var(--background)),var(--foreground)_3%)] dark:hover:bg-[color-mix(in_oklab,var(--button-face,var(--accent)),var(--foreground)_7%)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.5),inset_0_-1px_0_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.1),0_-1px_2px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.12)] dark:hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.1),inset_0_-1px_0_rgb(0_0_0/0.2),0_0_0_1px_rgb(255_255_255/0.12),0_-1px_2px_rgb(0_0_0/0.1),0_2px_6px_-1px_rgb(0_0_0/0.6)] active:scale-[0.98] active:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.04),0_0_0_1px_rgb(0_0_0/0.1),0_-1px_1px_rgb(0_0_0/0.02),0_1px_2px_-1px_rgb(0_0_0/0.06)] dark:active:shadow-[inset_0_1px_0_rgb(255_255_255/0.04),inset_0_-1px_0_rgb(0_0_0/0.14),0_0_0_1px_rgb(255_255_255/0.09),0_-1px_1px_rgb(0_0_0/0.08),0_1px_2px_-1px_rgb(0_0_0/0.6)] data-open:bg-[var(--button-face,var(--background))] dark:data-open:bg-[var(--button-face,var(--accent))] transition-[box-shadow,transform,background-color] has-[[data-slot=filter-values][data-empty]]:pr-4">
+                                <CirclePlus size={14} strokeWidth={1.75} aria-hidden />
+                                Category
+                                <FilterValues max={2} />
+                            </FilterTrigger>
+                            <FilterContent>
+                                <FilterInput placeholder="Filter categories..." />
+                                <FilterEmpty>No results.</FilterEmpty>
+                                <FilterList>
+                                    {categoryFilterOptions.map((option) => (
+                                        <FilterOption
+                                            key={option.value}
+                                            data-value={option.value}
+                                            value={option.value}
+                                            label={option.label}
+                                            disabled={option.disabled}
+                                            icon={option.icon}
+                                            count={option.count}
+                                        >
+                                            {option.label}
+                                        </FilterOption>
+                                    ))}
+                                    <FilterSeparator className="hidden has-[+[data-slot=combobox-item]]:block" />
+                                    <FilterClear />
+                                </FilterList>
+                            </FilterContent>
+                        </Filter>
+                        <Button
                             type="button"
+                            variant="default"
+                            size="lg"
                             onClick={() => setShowScanner((s) => !s)}
-                            className="h-9 md:h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.04] text-xs font-medium flex items-center gap-1.5 hover:bg-zinc-100 dark:hover:bg-white/[0.08]"
                             title="Toggle Barcode Scanner"
                         >
-                            <Camera className="h-3.5 w-3.5" />
+                            <ButtonIcon>
+                                <Camera className="h-3.5 w-3.5" />
+                            </ButtonIcon>
                             <span className="hidden sm:inline">Scan</span>
-                        </button>
+                        </Button>
                     </div>
                     {showScanner && (
                         <BarcodeScannerPanel
@@ -485,20 +578,6 @@ export default function SalePage() {
                             onClose={() => setShowScanner(false)}
                         />
                     )}
-                    <div className="flex gap-1 overflow-x-auto pb-0.5 scrollbar-hide">
-                        {categories.map((cat) => (
-                            <button
-                                key={cat}
-                                onClick={() => setActiveCategory(cat)}
-                                className={`px-2.5 py-1.5 md:py-1 rounded-md text-xs md:text-[10px] font-medium whitespace-nowrap transition-colors ${activeCategory === cat
-                                    ? "bg-zinc-900 dark:bg-white/[0.1] text-white dark:text-white/80"
-                                    : "text-zinc-500 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/40 hover:bg-zinc-100 dark:hover:bg-white/[0.04]"
-                                    }`}
-                            >
-                                {cat}
-                            </button>
-                        ))}
-                    </div>
                 </div>
 
                 {/* Product Grid */}
@@ -517,15 +596,27 @@ export default function SalePage() {
                                 const quantityInCart = cartItem ? cartItem.quantity : 0
 
                                 return (
-                                    <button
+                                    <Card
                                         key={product.id}
-                                        onClick={() => addToCart(product)}
-                                        disabled={product.stock <= 0}
-                                        className={`group text-left rounded-lg border transition-all flex flex-col p-3 h-auto min-h-[100px] relative ${quantityInCart > 0
-                                                ? "border-orange-500/80 dark:border-orange-500/80 bg-orange-500/[0.03] ring-1 ring-orange-500/30"
-                                                : product.stock <= 0
-                                                    ? "bg-zinc-100/50 dark:bg-white/[0.02] border-zinc-200 dark:border-white/[0.02] opacity-40 cursor-not-allowed"
-                                                    : "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/[0.06] hover:bg-zinc-50 dark:hover:bg-white/[0.06] hover:border-zinc-300 dark:hover:border-white/[0.1] active:scale-[0.98] shadow-sm dark:shadow-none"
+                                        interactive={product.stock > 0}
+                                        spotlight={product.stock > 0}
+                                        role="button"
+                                        tabIndex={product.stock <= 0 ? -1 : 0}
+                                        aria-disabled={product.stock <= 0}
+                                        onClick={() => {
+                                            if (product.stock > 0) addToCart(product)
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (product.stock > 0 && (e.key === "Enter" || e.key === " ")) {
+                                                e.preventDefault()
+                                                addToCart(product)
+                                            }
+                                        }}
+                                        className={`group text-left [--card-padding:0.75rem] [--card-gap:0.5rem] [--card-radius:12px] h-full min-h-[120px] relative select-none ${quantityInCart > 0
+                                            ? "ring-2 ring-orange-500/80"
+                                            : product.stock <= 0
+                                                ? "opacity-45 cursor-not-allowed"
+                                                : ""
                                             }`}
                                     >
                                         {/* Cart Quantity Badge */}
@@ -537,17 +628,17 @@ export default function SalePage() {
 
                                         {/* Stock Badge - Absolute Top Right */}
                                         {product.stock <= 5 && product.stock > 0 && (
-                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/20">
+                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/20 z-10">
                                                 {product.stock} left
                                             </div>
                                         )}
                                         {product.stock === 0 && (
-                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-500 border border-red-500/20">
+                                            <div className="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-500 border border-red-500/20 z-10">
                                                 Out of Stock
                                             </div>
                                         )}
 
-                                        <div className="flex flex-col h-full pt-4">
+                                        <div className="flex flex-col h-full px-[var(--card-padding)] pt-4">
                                             <p className="text-[13px] md:text-[12px] font-medium text-zinc-900 dark:text-white/90 leading-snug line-clamp-2 mb-1 pr-12">
                                                 {product.name}
                                             </p>
@@ -581,46 +672,46 @@ export default function SalePage() {
                                                             ₹{product.price.toLocaleString("en-IN")}
                                                         </span>
                                                     </div>
-                                                    <div className="hidden lg:flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-400 dark:text-white">
-                                                        <Plus className="w-3.5 h-3.5" />
-                                                    </div>
+                                                    <ButtonGroup
+                                                        orientation="horizontal"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        <Button
+                                                            type="button"
+                                                            size="icon-sm"
+                                                            variant="default"
+                                                            disabled={quantityInCart <= 0}
+                                                            aria-label={`Remove one ${product.name} from cart`}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation()
+                                                                updateQuantity(product.id, -1)
+                                                            }}
+                                                        >
+                                                            <Minus />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon-sm"
+                                                            variant="default"
+                                                            disabled={product.stock <= 0 || quantityInCart >= product.stock}
+                                                            aria-label={`Add one ${product.name} to cart`}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation()
+                                                                addToCart(product)
+                                                            }}
+                                                        >
+                                                            <Plus />
+                                                        </Button>
+                                                    </ButtonGroup>
                                                 </div>
                                             </div>
                                         </div>
-                                    </button>
+                                    </Card>
                                 )
                             })}
                         </div>
                     )}
                 </div>
-            </div>
-
-            {/* ═══════ RIGHT: Cart (Desktop Sidebar) ═══════ */}
-            <div className="hidden lg:flex w-72 xl:w-80 border-l border-zinc-200 dark:border-white/[0.06] flex-col bg-zinc-50 dark:bg-zinc-950 flex-none h-full">
-                {/* Cart Header */}
-                <div className="px-3 py-2.5 border-b border-zinc-200 dark:border-white/[0.06] flex-none">
-                    <div className="flex items-center gap-2">
-                        <ShoppingCart className="h-3.5 w-3.5 text-zinc-400 dark:text-white/30" strokeWidth={1.5} />
-                        <span className="text-[12px] font-semibold text-zinc-700 dark:text-white/60">
-                            Current Order
-                        </span>
-                        {itemCount > 0 && (
-                            <span className="ml-auto text-[9px] font-bold bg-zinc-200 dark:bg-white/[0.1] text-zinc-700 dark:text-white/60 rounded-full px-1.5 py-0.5 tabular-nums">
-                                {itemCount} Items
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Cart Items (Desktop) */}
-                <CartList />
-
-                {/* Cart Footer (Desktop) */}
-                {cart.length > 0 && !isProcessing && (
-                    <div className="bg-zinc-50/50 dark:bg-zinc-900/50 flex-none border-t border-zinc-200 dark:border-transparent">
-                        <CartSummaryFooter />
-                    </div>
-                )}
             </div>
 
             {/* ═══════ MOBILE: Floating Bottom Cart Bar ═══════ */}
@@ -661,5 +752,7 @@ export default function SalePage() {
                 </div>
             )}
         </div>
+        <ToastRegion side="bottom" align="end" aria-label="Notifications" />
+        </KeyframeryProvider>
     )
 }

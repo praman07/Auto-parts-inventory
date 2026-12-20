@@ -60,15 +60,7 @@ export function DashboardSidebar() {
 
     return (
         <Sidebar data-motion="playful">
-            <SidebarHeader className="flex items-center justify-between gap-2 px-3 py-3">
-                <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-600 text-white">
-                        <Wrench className="h-4 w-4" strokeWidth={1.5} />
-                    </div>
-                    <SidebarLabel className="truncate font-semibold text-sm">
-                        {activeBusiness?.name || "Bhogal Auto"}
-                    </SidebarLabel>
-                </Link>
+            <SidebarHeader className="flex items-center justify-end gap-2 px-3 py-3">
                 <SidebarTrigger className="min-h-[36px] min-w-[36px]" />
             </SidebarHeader>
 
@@ -123,6 +115,14 @@ export function DashboardSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <Link href="/dashboard" className="flex items-center gap-2 min-w-0 px-2 py-2 rounded-lg hover:bg-accent/60 transition-colors">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-600 text-white">
+                        <Wrench className="h-4 w-4" strokeWidth={1.5} />
+                    </div>
+                    <SidebarLabel className="truncate font-semibold text-sm">
+                        {activeBusiness?.name || "Bhogal Auto"}
+                    </SidebarLabel>
+                </Link>
             </SidebarFooter>
         </Sidebar>
     );

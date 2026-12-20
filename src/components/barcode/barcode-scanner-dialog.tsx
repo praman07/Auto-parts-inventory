@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/keyframery/card";
+import { toast } from "@/components/keyframery/toast";
 import { attachKeyboardScanner, startCameraScanner } from "@/lib/barcode/scanner";
 
 interface BarcodeScannerPanelProps {
@@ -15,7 +17,18 @@ export function BarcodeScannerPanel({ onDetected, onClose }: BarcodeScannerPanel
   const onDetectedRef = useRef(onDetected);
   onDetectedRef.current = onDetected;
   const [error, setError] = useState<string | null>(null);
+  const lastErrorRef = useRef<string | null>(null);
   const [scanning, setScanning] = useState(true);
+
+  const reportError = (message: string) => {
+    setError(message);
+    if (lastErrorRef.current !== message) {
+      lastErrorRef.current = message;
+      toast.error(message, {
+        description: "USB/keyboard scanner remains active.",
+      });
+    }
+  };
 
   useEffect(() => {
     const detachUsb = attachKeyboardScanner((code) => onDetectedRef.current(code));
@@ -28,7 +41,7 @@ export function BarcodeScannerPanel({ onDetected, onClose }: BarcodeScannerPanel
         videoRef.current,
         (code) => onDetectedRef.current(code),
         (err) => {
-          if (!cancelled) setError(err.message);
+          if (!cancelled) reportError(err.message);
         }
       )
         .then((stop) => {
@@ -40,7 +53,7 @@ export function BarcodeScannerPanel({ onDetected, onClose }: BarcodeScannerPanel
         })
         .catch((err: unknown) => {
           if (cancelled) return;
-          setError(err instanceof Error ? err.message : "Camera unavailable");
+          reportError(err instanceof Error ? err.message : "Camera unavailable");
           setScanning(false);
         });
     }
@@ -53,35 +66,26 @@ export function BarcodeScannerPanel({ onDetected, onClose }: BarcodeScannerPanel
   }, [scanning]);
 
   return (
-    <div className="rounded-[0.625rem] border bg-card p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Camera className="h-4 w-4" />
-          <span>Barcode Scanner (Camera &amp; USB)</span>
-        </div>
-        {onClose && (
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close scanner">
-            <X className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
-
-      {scanning ? (
-        <video
-          ref={videoRef}
-          className="w-full max-h-56 rounded-[0.625rem] bg-black object-cover"
-          playsInline
-          muted
-        />
-      ) : null}
-
-      {error ? (
-        <p className="text-xs text-destructive">{error} — USB/keyboard scanner remains active.</p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          Point camera at barcode or scan with USB scanner.
-        </p>
+    <Card className="relative overflow-hidden [--card-padding:0px] [--card-gap:0px]">
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          aria-label="Close scanner"
+          className="absolute top-2 right-2 z-10 h-7 w-7 bg-black/50 text-white hover:bg-black/70 hover:text-white"
+        >
+          <X className="h-4 w-4" />
+        </Button>
       )}
-    </div>
+
+      <video
+        ref={videoRef}
+        className="w-full max-h-56 bg-black object-cover block"
+        autoPlay
+        playsInline
+        muted
+      />
+    </Card>
   );
 }

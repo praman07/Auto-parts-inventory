@@ -45,7 +45,7 @@
     --radius-3xl: calc(var(--radius) + 12px);
     --radius-4xl: calc(var(--radius) + 16px);
     --default-transition-duration: calc(150ms * var(--kf-speed, 1));
-    --default-transition-timing-function: var(--ease-house);
+    --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Custom Scrollbar */
@@ -91,8 +91,8 @@
     --accent-foreground: #18181b;
     --destructive: #ef4444;
     --destructive-foreground: #fafafa;
-    --border: #a1a1aa;
-    --input: #a1a1aa;
+    --border: rgba(9, 9, 11, 0.08);
+    --input: rgba(9, 9, 11, 0.12);
     --ring: #18181b;
 
     /* Stock Indicators */
