@@ -19,5 +19,7 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-  "registries": {}
+  "registries": {
+    "@keyframery": "https://keyframery.com/r/{name}.json"
+  }
 }

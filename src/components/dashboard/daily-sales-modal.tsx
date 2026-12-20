@@ -328,11 +328,11 @@ export function DailySalesModal({ date, onClose }: DailySalesModalProps) {
                 {/* Footer summary */}
                 {!loading && items.length > 0 && (
                     <div className="p-4 bg-zinc-100 dark:bg-zinc-900/90 border-t border-zinc-300 dark:border-white/10 flex items-center justify-between text-xs">
-                        <span className="text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider">
+                        <span className="text-zinc-700 dark:text-zinc-300 font-medium">
                             Total: <strong className="text-zinc-950 dark:text-white">{totalDayItems} items</strong>
                         </span>
                         <div className="flex items-center gap-2">
-                            <span className="text-zinc-700 dark:text-zinc-300 font-bold uppercase tracking-wider">Day Revenue:</span>
+                            <span className="text-zinc-700 dark:text-zinc-300 font-medium">Day Revenue:</span>
                             <span className="text-base font-bold text-zinc-950 dark:text-white font-mono tabular-nums">₹{totalDayRevenue.toLocaleString("en-IN")}</span>
                         </div>
                     </div>

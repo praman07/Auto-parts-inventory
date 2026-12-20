@@ -517,7 +517,7 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
                 {/* Footer Actions - Compact */}
                 <div className="p-2.5 px-3 pb-24 md:pb-2.5 border-t border-zinc-300 dark:border-white/[0.08] flex items-center justify-between gap-3 bg-white dark:bg-zinc-900/90 backdrop-blur-md shrink-0 shadow-lg dark:shadow-none">
                     <div className="flex flex-col items-start">
-                        <span className="text-[9px] uppercase tracking-wider text-zinc-500 dark:text-white/40 font-semibold">Total Order Cost</span>
+                        <span className="text-xs text-zinc-500 dark:text-white/40 font-medium">Total order cost</span>
                         <span className="text-xs md:text-sm font-bold font-mono text-orange-600 dark:text-orange-400">
                             ₹{totalOrderValue.toLocaleString()}
                         </span>

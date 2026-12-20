@@ -35,7 +35,7 @@ export function DashboardSection({
     return (
         <section
             className={cn(
-                "group relative rounded-md border transition-all duration-300",
+                "group relative rounded-md border transition-colors duration-150",
                 "bg-white border-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:border-zinc-300",
                 "dark:bg-zinc-900 dark:border-zinc-800 dark:shadow-lg dark:shadow-black/20 dark:hover:border-white/10",
                 className
@@ -62,7 +62,7 @@ export function DashboardSection({
                     {details && (
                         <Dialog open={isOpen} onOpenChange={setIsOpen}>
                             <DialogTrigger asChild>
-                                <button className="p-1.5 rounded-sm bg-transparent hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/60 transition-all">
+                                <button className="p-1.5 rounded-sm bg-transparent hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/60 transition-colors">
                                     <Maximize2 className="w-3.5 h-3.5" />
                                 </button>
                             </DialogTrigger>

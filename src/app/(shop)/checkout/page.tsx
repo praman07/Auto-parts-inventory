@@ -34,7 +34,7 @@ function MiniCalendar({ selectedDate, onSelect, minDate }: { selectedDate: strin
         <div className="bg-white rounded-2xl border-2 border-zinc-100 shadow-xl p-5 w-full max-w-[340px]">
             <div className="flex items-center justify-between mb-4">
                 <button type="button" onClick={goPrev} disabled={!canGoPrev} className="w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center disabled:opacity-20 transition-colors"><ChevronUp className="w-4 h-4 rotate-[-90deg]" /></button>
-                <span className="font-black text-sm text-zinc-900">{monthNames[viewMonth]} {viewYear}</span>
+                <span className="font-medium text-sm text-zinc-900">{monthNames[viewMonth]} {viewYear}</span>
                 <button type="button" onClick={goNext} className="w-8 h-8 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition-colors"><ChevronDown className="w-4 h-4 rotate-[-90deg]" /></button>
             </div>
             <div className="grid grid-cols-7 mb-2">{dayNames.map(d => (<div key={d} className="text-center text-[10px] font-bold text-zinc-400 uppercase py-1">{d}</div>))}</div>
@@ -49,7 +49,7 @@ function MiniCalendar({ selectedDate, onSelect, minDate }: { selectedDate: strin
                     const isToday = dateStr === today.toISOString().split("T")[0];
                     return (
                         <button type="button" key={day} disabled={disabled} onClick={() => onSelect(dateStr)}
-                            className={`w-full aspect-square rounded-lg text-sm font-bold transition-all flex items-center justify-center ${isSelected ? "bg-orange-600 text-white shadow-lg shadow-orange-600/30" : ""} ${!isSelected && isToday ? "bg-zinc-100 text-zinc-400" : ""} ${!isSelected && !isToday && !disabled ? "text-zinc-900 hover:bg-orange-50 hover:text-orange-600" : ""} ${disabled ? "text-zinc-200 cursor-not-allowed" : "cursor-pointer"}`}>
+                            className={`w-full aspect-square rounded-lg text-sm font-medium transition-colors flex items-center justify-center ${isSelected ? "bg-amber-600 text-white" : ""} ${!isSelected && isToday ? "bg-zinc-100 text-zinc-400" : ""} ${!isSelected && !isToday && !disabled ? "text-zinc-900 hover:bg-amber-50 hover:text-amber-700" : ""} ${disabled ? "text-zinc-200 cursor-not-allowed" : "cursor-pointer"}`}>
                             {day}
                         </button>
                     );

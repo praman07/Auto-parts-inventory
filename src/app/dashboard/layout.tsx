@@ -2,7 +2,7 @@
 
 import { DashboardSidebar } from "@/components/layouts/dashboard-sidebar";
 import { AdminBottomNav } from "@/components/layouts/admin-bottom-nav";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTenant } from "@/context/tenant-context";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/keyframery/sidebar";
@@ -16,6 +16,7 @@ export default function DashboardLayout({
     const { user, businesses, activeBusiness, loading } = useTenant();
     const pathname = usePathname();
     const router = useRouter();
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
     useEffect(() => {
         // Set dashboard manifest so installed PWA launches directly into /dashboard
@@ -63,7 +64,12 @@ export default function DashboardLayout({
     }
 
     return (
-        <SidebarProvider data-motion="playful">
+        <SidebarProvider
+            collapsed={sidebarCollapsed}
+            onCollapsedChange={setSidebarCollapsed}
+            defaultCollapsed={true}
+            data-motion="playful"
+        >
             <DashboardSidebar />
             <SidebarInset className="flex flex-1 flex-col min-h-dvh overflow-hidden">
                 <div className="flex items-center p-2 md:hidden">
