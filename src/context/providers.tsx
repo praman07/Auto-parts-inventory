@@ -4,7 +4,9 @@ import { CartProvider } from "@/context/cart-context";
 import { SecurityProvider } from "@/context/security-provider";
 import { TenantProvider } from "@/context/tenant-context";
 import { ThemeProvider } from "@/components/theme-provider";
-import { useEffect } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { makeQueryClient } from "@/lib/query-client";
+import { useEffect, useMemo } from "react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
     useEffect(() => {
@@ -29,21 +31,25 @@ export function Providers({ children }: { children: React.ReactNode }) {
         }
     }, []);
 
+    const queryClient = useMemo(() => makeQueryClient(), []);
+
     return (
-        <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-        >
-            <TenantProvider>
-                <SecurityProvider>
-                    <CartProvider>
-                        {children}
-                    </CartProvider>
-                </SecurityProvider>
-            </TenantProvider>
-        </ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+            <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+            >
+                <TenantProvider>
+                    <SecurityProvider>
+                        <CartProvider>
+                            {children}
+                        </CartProvider>
+                    </SecurityProvider>
+                </TenantProvider>
+            </ThemeProvider>
+        </QueryClientProvider>
     );
 }
 

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +61,7 @@ export async function GET(request: Request) {
   const sRow = (salesAgg.results?.[0] as { orderCount?: number; revenueMinor?: number } | undefined) ?? {};
   const pRow = (prodAgg.results?.[0] as { totalProducts?: number; stockValueMinor?: number; alertsCount?: number } | undefined) ?? {};
 
-  return NextResponse.json({
+  return Response.json({
     data: {
       totalRevenue: Number(sRow.revenueMinor ?? 0) / 100,
       orderCount: Number(sRow.orderCount ?? 0),

@@ -1,101 +1,99 @@
-"use client"
+"use client";
 
-import React, { useState } from "react"
-import { Maximize2, X, LucideIcon } from "lucide-react"
+import React, { useState } from "react";
+import { Maximize2, LucideIcon } from "lucide-react";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { cn } from "@/lib/utils"
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 interface DashboardSectionProps {
-    title: string
-    subtitle?: string
-    icon: LucideIcon
-    children: React.ReactNode
-    details?: React.ReactNode
-    className?: string
-    gradient?: string
+  title: string;
+  subtitle?: string;
+  icon: LucideIcon;
+  children: React.ReactNode;
+  details?: React.ReactNode;
+  className?: string;
+  gradient?: string;
 }
 
 export function DashboardSection({
-    title,
-    subtitle,
-    icon: Icon,
-    children,
-    details,
-    className,
+  title,
+  subtitle,
+  icon: Icon,
+  children,
+  details,
+  className,
 }: DashboardSectionProps) {
-    const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
 
-    return (
-        <section
-            className={cn(
-                "group relative rounded-md border transition-all duration-300",
-                "bg-white border-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:border-zinc-300",
-                "dark:bg-zinc-900 dark:border-zinc-800 dark:shadow-lg dark:shadow-black/20 dark:hover:border-white/10",
-                className
-            )}
-        >
-            <div className="px-5 py-4">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2.5">
-                        <div className="p-1.5 rounded-sm bg-zinc-100/50 dark:bg-white/5 border border-white/40 dark:border-white/5 group-hover:border-white/60 dark:group-hover:border-white/10 transition-colors">
-                            <Icon className="w-3.5 h-3.5 text-zinc-600 dark:text-white/50" />
-                        </div>
-                        <div>
-                            <h3 className="text-xs font-semibold text-zinc-900 dark:text-white/70 leading-none">
-                                {title}
-                            </h3>
-                            {subtitle && (
-                                <p className="text-[10px] text-zinc-500 dark:text-white/30 mt-1">
-                                    {subtitle}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    {details && (
-                        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                            <DialogTrigger asChild>
-                                <button className="p-1.5 rounded-sm bg-transparent hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-400 dark:text-white/20 hover:text-zinc-600 dark:hover:text-white/60 transition-all">
-                                    <Maximize2 className="w-3.5 h-3.5" />
-                                </button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-4xl h-[85vh] flex flex-col bg-white dark:bg-zinc-950 border-zinc-200 dark:border-white/10 p-0 overflow-hidden gap-0 rounded-md">
-                                <DialogHeader className="px-6 py-4 border-b border-zinc-200 dark:border-white/5 shrink-0">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 rounded-sm bg-zinc-100 dark:bg-white/5">
-                                            <Icon className="w-5 h-5 text-zinc-600 dark:text-white/70" />
-                                        </div>
-                                        <div>
-                                            <DialogTitle className="text-lg font-bold text-zinc-900 dark:text-white">
-                                                {title} - Full Report
-                                            </DialogTitle>
-                                            <p className="text-xs text-zinc-500 dark:text-white/40">
-                                                Comprehensive breakdown and historical data
-                                            </p>
-                                        </div>
-                                    </div>
-                                </DialogHeader>
-                                <ScrollArea className="flex-1 p-6">
-                                    <div className="space-y-6">
-                                        {details}
-                                    </div>
-                                </ScrollArea>
-                            </DialogContent>
-                        </Dialog>
-                    )}
-                </div>
-
-                <div className="relative">
-                    {children}
-                </div>
+  return (
+    <section
+      className={cn(
+        "taste-card taste-card-interactive group relative overflow-hidden",
+        className
+      )}
+    >
+      <div className="p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-[0.5rem] bg-[#f7f7f7] text-[#202020] transition-colors group-hover:bg-[#ededef]">
+              <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
             </div>
-        </section>
-    )
+            <div className="min-w-0">
+              <h3 className="truncate text-[13px] font-medium leading-tight tracking-[-0.01em] text-[#202020]">
+                {title}
+              </h3>
+              {subtitle && (
+                <p className="mt-0.5 truncate text-[11px] text-[#71717a]">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {details && (
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`Expand ${title}`}
+                  className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full bg-[#f7f7f7] text-[#71717a] transition-all duration-200 [transition-timing-function:var(--taste-spring)] hover:-translate-y-0.5 hover:bg-[#ededef] hover:text-[#202020]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="taste-scope flex h-[85vh] max-w-4xl flex-col gap-0 overflow-hidden rounded-[14px] border-black/[0.08] bg-[#ffffff] p-0 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_32px_-8px_rgba(0,0,0,0.14)]">
+                <DialogHeader className="shrink-0 border-b border-black/[0.08] bg-white/85 px-6 py-4 backdrop-blur-[10px]">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-8 w-8 place-items-center rounded-[0.625rem] bg-[#f7f7f7] text-[#202020]">
+                      <Icon className="h-4 w-4" strokeWidth={1.6} />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-[16px] font-medium tracking-[-0.015em] text-[#202020]">
+                        {title}
+                      </DialogTitle>
+                      <p className="text-[12px] text-[#71717a]">
+                        Comprehensive breakdown and historical data
+                      </p>
+                    </div>
+                  </div>
+                </DialogHeader>
+                <ScrollArea className="flex-1 p-6">
+                  <div className="space-y-6">{details}</div>
+                </ScrollArea>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
+
+        <div className="relative min-w-0">{children}</div>
+      </div>
+    </section>
+  );
 }

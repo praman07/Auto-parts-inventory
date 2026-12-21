@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +14,7 @@ async function getUser(req: Request) {
 export async function GET(req: Request) {
     try {
         const user = await getUser(req);
-        if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
         const { data, error } = await supabase
             .from('cart_items')
@@ -43,16 +42,16 @@ export async function GET(req: Request) {
 
         console.log(`[API Cart Sync] Fetched ${items.length} items for user ${user.id}`);
 
-        return NextResponse.json({ items });
+        return Response.json({ items });
     } catch (e: any) {
-        return NextResponse.json({ error: e.message }, { status: 500 });
+        return Response.json({ error: e.message }, { status: 500 });
     }
 }
 
 export async function POST(req: Request) {
     try {
         const user = await getUser(req);
-        if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
         const body = await req.json();
         const { action, id, quantity } = body;
@@ -84,8 +83,8 @@ export async function POST(req: Request) {
             if (error) throw error;
         }
 
-        return NextResponse.json({ success: true });
+        return Response.json({ success: true });
     } catch (e: any) {
-        return NextResponse.json({ error: e.message }, { status: 500 });
+        return Response.json({ error: e.message }, { status: 500 });
     }
 }

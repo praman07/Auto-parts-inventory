@@ -1,5 +1,4 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { NextResponse } from "next/server";
 import { requirePlatformAdmin, type PlatformAdminContext } from "./tenant-context";
 
 export type PlatformRole = PlatformAdminContext["role"];
@@ -50,7 +49,7 @@ export async function authorizePlatformAdmin(
   dbOverride?: D1Database
 ): Promise<
   | { admin: PlatformAdminContext; db: D1Database; errorResponse: null }
-  | { admin: null; db: null; errorResponse: NextResponse }
+  | { admin: null; db: null; errorResponse: Response }
 > {
   const resolved = await requirePlatformAdmin(request, dbOverride);
   if (resolved.errorResponse || !resolved.admin || !resolved.db) {
@@ -61,7 +60,7 @@ export async function authorizePlatformAdmin(
     return {
       admin: null,
       db: null,
-      errorResponse: NextResponse.json(
+      errorResponse: Response.json(
         { error: `Forbidden: missing platform permission '${permission}'` },
         { status: 403 }
       ),

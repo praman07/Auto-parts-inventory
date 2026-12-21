@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/ui/app-link";
+import { usePathname } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { Users } from "lucide-react";
-import { useState, useRef } from "react";
 import { navItems } from "@/components/layouts/nav-config";
-import Image from "next/image";
+import Image from "@/components/ui/app-image";
+import { motion } from "framer-motion";
+import { useTenant } from "@/context/tenant-context";
+import { TasteGoldBadge } from "@/components/ui/taste-primitives";
 
 interface SidebarProps {
   className?: string;
@@ -14,76 +15,126 @@ interface SidebarProps {
 
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
+  const { user, activeBusiness } = useTenant();
 
-  const isExpanded = true; // Keep expanded all the time
+  const initials = (user?.name || "Owner")
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <aside
       className={cn(
-        "relative flex flex-col border-r border-zinc-200 dark:border-white/[0.06] bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white transition-all duration-300 ease-in-out z-30",
-        "w-52",
+        "taste-scope relative z-30 flex w-56 flex-col border-r border-black/[0.08] bg-[#ffffff] text-[#202020]",
         className
       )}
     >
-      {/* Logo */}
-      <div className={cn("flex h-11 items-center border-b border-zinc-200 dark:border-white/[0.06] px-3 overflow-hidden", isExpanded ? "justify-start gap-2" : "justify-center")}>
-        <div className="w-6 h-6 rounded flex items-center justify-center shrink-0">
-          <Image src="/logo.png" alt="Logo" width={24} height={24} className="w-full h-full object-cover" />
-        </div>
-        <span className={cn(
-          "text-xs font-black tracking-widest text-zinc-950 dark:text-white uppercase whitespace-nowrap transition-opacity duration-200",
-          isExpanded ? "opacity-100" : "opacity-0 w-0 hidden"
-        )}>
-          Bhogal
-        </span>
+      {/* Brand Header */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.08] px-4">
+        <Link
+          href="/dashboard"
+          className="group flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-[#202020]"
+        >
+          <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-[6px] bg-[#f7f7f7] outline outline-1 -outline-offset-1 outline-black/10 transition-transform duration-300 [transition-timing-function:var(--taste-spring)] group-hover:-rotate-6 group-hover:scale-105">
+            <Image
+              src="/logo.png"
+              alt="Bhogal"
+              width={20}
+              height={20}
+              className="h-5 w-5 object-cover"
+            />
+          </span>
+          <span className="truncate">
+            {activeBusiness?.name || "Bhogal Auto"}
+          </span>
+        </Link>
+        <TasteGoldBadge label="Active workspace" />
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-2">
-        <ul className="space-y-0.5 px-1.5">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <li key={item.href} className={cn((item as any).mobileHidden && "hidden md:block")}>
-                <Link
-                  href={item.href}
+      {/* Navigation with Spring Glider */}
+      <div className="relative flex-1 overflow-hidden">
+        <nav className="h-full overflow-y-auto px-2.5 py-3 pb-10">
+          <ul className="space-y-0.5">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <li
+                  key={item.href}
                   className={cn(
-                    "flex items-center rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap overflow-hidden",
-                    isActive
-                      ? "bg-orange-500/10 text-orange-600 dark:text-orange-500"
-                      : "text-zinc-500 dark:text-white/35 hover:text-zinc-900 dark:hover:text-white/60 hover:bg-zinc-100 dark:hover:bg-white/[0.04]",
-                    !isExpanded && "justify-center"
+                    (item as { mobileHidden?: boolean }).mobileHidden &&
+                      "hidden md:block"
                   )}
-                  title={!isExpanded ? item.title : undefined}
                 >
-                  <item.icon className={cn("h-4 w-4 flex-shrink-0", isExpanded ? "mr-2.5" : "", isActive ? "text-zinc-700 dark:text-white/80" : "")} strokeWidth={1.5} />
-                  <span className={cn(
-                    "transition-opacity duration-200",
-                    isExpanded ? "opacity-100" : "opacity-0 w-0"
-                  )}>
-                    {item.title}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                  <Link
+                    href={item.href}
+                    prefetch
+                    className={cn(
+                      "relative flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-[0.625rem] px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3074fe]",
+                      isActive
+                        ? "text-white"
+                        : "text-[#71717a] hover:bg-[#f7f7f7] hover:text-[#202020]"
+                    )}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="sidebar-nav-glider"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 32,
+                        }}
+                        aria-hidden="true"
+                        className="absolute inset-0 z-0 rounded-[0.625rem]"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, #4b87ff 0%, #3074fe 100%)",
+                          boxShadow:
+                            "inset 0 1px 0 rgba(255,255,255,0.32), 0 2px 6px -1px rgba(48,116,254,0.34), 0 1px 2px rgba(0,0,0,0.10)",
+                        }}
+                      />
+                    )}
+                    <item.icon
+                      className={cn(
+                        "relative z-10 h-4 w-4 shrink-0 transition-colors duration-150",
+                        isActive ? "text-white" : "text-[#71717a]"
+                      )}
+                      strokeWidth={1.6}
+                    />
+                    <span className="relative z-10 truncate">{item.title}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-      {/* Footer */}
-      <div className="border-t border-zinc-200 dark:border-white/[0.06] p-2.5">
-        <div className={cn("flex items-center overflow-hidden", !isExpanded ? "justify-center" : "gap-2.5")}>
-          <div className="h-6 w-6 rounded-full bg-zinc-100 dark:bg-white/[0.08] flex items-center justify-center flex-shrink-0">
-            <Users className="h-3 w-3 text-zinc-500 dark:text-white/40" strokeWidth={1.5} />
+        {/* Progressive blur at bottom of nav list */}
+        <div
+          aria-hidden="true"
+          className="taste-prog-blur pointer-events-none absolute inset-x-0 bottom-0 h-8"
+        />
+      </div>
+
+      {/* Footer Account Pill */}
+      <div className="shrink-0 border-t border-black/[0.08] p-3">
+        <Link
+          href="/dashboard/profile"
+          className="flex items-center gap-2.5 rounded-[0.625rem] bg-[#f7f7f7] px-2.5 py-2 transition-colors duration-150 hover:bg-[#ededef]"
+        >
+          <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white bg-gradient-to-br from-[#4b87ff] to-[#3074fe] text-[10px] font-semibold text-white shadow-sm">
+            {initials}
           </div>
-          <div className={cn(
-            "flex flex-col overflow-hidden transition-opacity duration-200",
-            isExpanded ? "opacity-100" : "opacity-0 w-0"
-          )}>
-            <span className="truncate text-[11px] font-medium text-zinc-700 dark:text-white/60">Owner</span>
-            <span className="truncate text-[10px] text-zinc-400 dark:text-white/25">owner@bhogal.com</span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-medium leading-tight text-[#202020]">
+              {user?.name || "Owner"}
+            </p>
+            <p className="truncate text-[10.5px] text-[#71717a]">
+              {user?.email || "Workshop Account"}
+            </p>
           </div>
-        </div>
+        </Link>
       </div>
     </aside>
   );

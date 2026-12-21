@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 import { CustomerRepository } from "@/lib/repositories/customers-suppliers";
 
@@ -13,5 +12,5 @@ export async function GET(request: Request) {
   const offset = Number(url.searchParams.get("offset") ?? 0);
 
   const data = await new CustomerRepository(db, ctx).list(limit, offset);
-  return NextResponse.json({ data });
+  return Response.json({ data });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { supabase } from "@/lib/supabase";
 import { useTenant } from "@/context/tenant-context";
 import { Button } from "@/components/ui/animated-button";
@@ -23,7 +23,7 @@ import {
     AlertCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 
 type Appointment = {
     id: string;

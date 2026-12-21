@@ -6,8 +6,8 @@ import { Search, ShoppingBag, Filter, ArrowRight, Loader2, Package, Minus, Plus 
 import { fetchWithRetry } from "@/lib/api-client";
 import { Button } from "@/components/ui/animated-button";
 import { useCart } from "@/context/cart-context";
-import Link from "next/link";
-import NextImage from "next/image";
+import Link from "@/components/ui/app-link";
+import NextImage from "@/components/ui/app-image";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Product = {

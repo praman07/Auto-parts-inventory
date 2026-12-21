@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Receipt, RotateCcw, RefreshCw } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTenant } from "@/context/tenant-context";

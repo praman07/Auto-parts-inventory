@@ -1,139 +1,116 @@
 "use client";
 
-import { Menu, Home, Search, Bell, Monitor, Radio, Cpu, User, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu, Home, Search, Plus } from "lucide-react";
 import { useState } from "react";
 import { CommandPalette } from "@/components/layouts/command-palette";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ThemeToggle } from "@/components/theme-toggle";
+import Link from "@/components/ui/app-link";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { useTenant } from "@/context/tenant-context";
 import { SyncStatusBadge } from "@/components/offline/sync-status-badge";
 
 const pageTitles: Record<string, string> = {
-    "/dashboard": "Dashboard",
-    "/dashboard/sale": "Quick Sale",
-    "/dashboard/orders": "Sales History",
-    "/dashboard/inventory": "Inventory",
-    "/dashboard/stock": "Stock Movements",
-    "/dashboard/suppliers": "Suppliers",
-    "/dashboard/customers": "Customers",
-    "/dashboard/appointments": "Appointments",
-    "/dashboard/reports": "Reports",
-    "/dashboard/settings": "Settings",
-    "/dashboard/profile": "Profile",
-    "/dashboard/gate": "Admin Login",
+  "/dashboard": "Dashboard",
+  "/dashboard/sale": "Quick Sale",
+  "/dashboard/orders": "Sales History",
+  "/dashboard/inventory": "Inventory",
+  "/dashboard/stock": "Stock Movements",
+  "/dashboard/suppliers": "Suppliers",
+  "/dashboard/customers": "Customers",
+  "/dashboard/appointments": "Appointments",
+  "/dashboard/reports": "Reports",
+  "/dashboard/settings": "Settings",
+  "/dashboard/profile": "Profile",
+  "/dashboard/gate": "Admin Login",
 };
 
 interface AdminHeaderProps {
-    onMenuToggle: () => void;
+  onMenuToggle: () => void;
 }
 
 export function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
-    const [openCommand, setOpenCommand] = useState(false);
-    const pathname = usePathname();
-    const router = useRouter();
-    const { user, businesses, activeBusiness, switchBusiness, logout } = useTenant();
-    const title = pageTitles[pathname] || "Dashboard";
+  const [openCommand, setOpenCommand] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, businesses, activeBusiness, switchBusiness } = useTenant();
+  const title = pageTitles[pathname] || "Dashboard";
 
-    return (
-        <>
-            <header className="h-11 border-b border-zinc-200 dark:border-white/[0.06] bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl flex items-center justify-between px-4 shrink-0 z-30 sticky top-0">
-                <div className="flex items-center gap-3">
-                    {/* Mobile menu toggle */}
-                    <button
-                        className="md:hidden p-1.5 text-zinc-500 dark:text-white/40 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.04] rounded-lg transition-colors"
-                        onClick={onMenuToggle}
-                    >
-                        <Menu className="h-4 w-4" strokeWidth={1.5} />
-                    </button>
+  return (
+    <>
+      <header className="taste-scope sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-black/[0.08] bg-white/82 px-4 backdrop-blur-[10px] md:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Mobile menu toggle */}
+          <button
+            type="button"
+            aria-label="Open navigation"
+            className="rounded-[0.625rem] p-1.5 text-[#71717a] transition-colors hover:bg-[#f7f7f7] hover:text-[#202020] md:hidden"
+            onClick={onMenuToggle}
+          >
+            <Menu className="h-4 w-4" strokeWidth={1.6} />
+          </button>
 
-                    <div className="flex items-center gap-4">
-                        <div className="flex flex-col">
-                            <span className="text-[11px] font-bold text-zinc-900 dark:text-white/90 tracking-tight leading-none">{title}</span>
-                            <div className="md:flex hidden items-center gap-1.5 mt-0.5">
-                                <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                                <span className="text-[9px] uppercase tracking-wider text-zinc-500 dark:text-white/25 font-black">Live System</span>
-                            </div>
-                        </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[14px] font-semibold tracking-[-0.015em] text-[#202020]">
+              {title}
+            </span>
+            <span className="hidden h-3.5 w-px bg-black/[0.08] md:block" />
+            {/* Pill Search */}
+            <button
+              type="button"
+              onClick={() => setOpenCommand(true)}
+              className="group hidden w-48 items-center justify-between rounded-full bg-[#f7f7f7] py-1 pl-3 pr-2 text-[12px] text-[#71717a] transition-all duration-300 [transition-timing-function:var(--taste-spring)] hover:w-60 hover:bg-[#ededef] hover:text-[#202020] md:flex"
+            >
+              <span className="flex items-center gap-2">
+                <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                <span>Search…</span>
+              </span>
+              <kbd className="rounded-[6px] border border-black/[0.08] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#71717a] tabular-nums">
+                Ctrl K
+              </kbd>
+            </button>
+          </div>
+        </div>
 
-                        {/* Search on Dashboard */}
-                        <div className="h-4 w-px bg-zinc-200 dark:bg-white/[0.06] mx-2 hidden md:block" />
+        <div className="flex items-center gap-2">
+          <SyncStatusBadge />
 
-                        <button
-                            className="hidden md:flex items-center gap-2 h-7 px-3 text-[10px] text-zinc-500 dark:text-white/25 bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg hover:bg-zinc-200 dark:hover:bg-white/[0.06] transition-colors w-40 lg:w-48 group"
-                            onClick={() => setOpenCommand(true)}
-                        >
-                            <Search className="h-3 w-3 group-hover:text-orange-500/50 transition-colors" strokeWidth={1.5} />
-                            <span>Quick search</span>
-                            <kbd className="ml-auto text-[8px] text-zinc-400 dark:text-white/10 font-mono">⌘K</kbd>
-                        </button>
-                    </div>
-                </div>
+          {businesses.length > 0 && (
+            <select
+              aria-label="Active business"
+              value={activeBusiness?.id ?? ""}
+              onChange={(e) => switchBusiness(e.target.value)}
+              className="h-7 max-w-[148px] rounded-[0.625rem] border border-black/[0.08] bg-[#f7f7f7] px-2.5 text-[12px] font-medium text-[#202020] outline-none transition-colors hover:bg-[#ededef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3074fe]"
+            >
+              {businesses.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                  {b.status === "suspended" ? " (Suspended)" : ""}
+                </option>
+              ))}
+            </select>
+          )}
 
-                <div className="flex items-center gap-1.5">
-                    {/* System Status Indicators */}
-                    <div className="hidden lg:flex items-center gap-3 px-3 mr-2 py-1 rounded-full bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04]">
-                        <Cpu className="w-3 h-3 text-zinc-400 dark:text-white/20" />
-                        <div className="flex gap-1">
-                            {[1, 2, 3, 4].map(i => <div key={i} className="w-1 h-2 rounded-full bg-emerald-500/40" />)}
-                        </div>
-                    </div>
+          <Link
+            href="/"
+            title="Visit Storefront"
+            className="grid h-7 w-7 place-items-center rounded-full border border-black/[0.08] bg-white text-[#71717a] transition-colors hover:bg-[#f7f7f7] hover:text-[#202020]"
+          >
+            <Home className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </Link>
 
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard/sale")}
+            className="taste-btn-primary hidden min-h-[28px] cursor-pointer items-center gap-1 px-2.5 py-1 text-[12px] font-medium sm:inline-flex"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>Quick Sale</span>
+          </button>
 
+          <span className="sr-only">{user?.name ?? "Account"}</span>
+        </div>
+      </header>
 
-                    <div className="h-7 w-px bg-zinc-200 dark:bg-white/[0.06] mx-1" />
-
-                    <SyncStatusBadge />
-
-                    <ThemeToggle />
-
-                    <Link href="/">
-                        <button className="p-1.5 text-zinc-500 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.04] rounded-md transition-colors" title="Visit Website">
-                            <Home className="h-4 w-4" strokeWidth={1.5} />
-                        </button>
-                    </Link>
-
-                    <div className="h-7 w-px bg-zinc-200 dark:bg-white/[0.06] mx-1" />
-
-                    <div className="flex items-center gap-2 pl-1 select-none">
-                        {businesses.length > 0 && (
-                            <select
-                                aria-label="Active business"
-                                value={activeBusiness?.id ?? ""}
-                                onChange={(e) => switchBusiness(e.target.value)}
-                                className="h-7 max-w-[140px] rounded-md border border-zinc-200 dark:border-white/[0.08] bg-transparent px-2 text-[10px] font-medium"
-                            >
-                                {businesses.map((b) => (
-                                    <option key={b.id} value={b.id}>
-                                        {b.name}{b.status === "suspended" ? " (Suspended)" : ""}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                        <div className="flex flex-col items-end">
-                            <span className="text-[9px] font-black text-zinc-500 dark:text-white/40 uppercase tracking-widest leading-none">
-                                {activeBusiness?.role_id?.replace("role_", "") ?? "User"}
-                            </span>
-                            <span className="text-[10px] font-bold text-zinc-800 dark:text-white/70">
-                                {user?.name ?? "Account"}
-                            </span>
-                        </div>
-                        <button
-                            onClick={async () => {
-                                await logout();
-                                router.replace("/dashboard/login");
-                            }}
-                            className="p-1.5 text-zinc-500 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.04] rounded-md transition-colors"
-                            title="Sign out"
-                        >
-                            <LogOut className="w-4 h-4" strokeWidth={1.5} />
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            <CommandPalette open={openCommand} setOpen={setOpenCommand} />
-        </>
-    );
+      <CommandPalette open={openCommand} setOpen={setOpenCommand} />
+    </>
+  );
 }

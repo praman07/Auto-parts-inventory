@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import {
@@ -44,23 +43,41 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") ?? 100)), 200);
-  const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
+  const cursor = url.searchParams.get("cursor") ?? undefined;
 
-  const verRow = await db
-    .prepare(`SELECT COALESCE(MAX(version), 0) AS maxVer FROM products WHERE business_id = ?`)
-    .bind(ctx.businessId)
-    .first<{ maxVer: number }>();
+  // Use syncMeta cache version for invalidation (bumped on create/delete mutations)
+  const cacheVerRow = await db
+    .prepare(`SELECT value FROM sync_meta WHERE key = ?`)
+    .bind(`products_cache_version:${ctx.businessId}`)
+    .first<{ value: string }>();
+  const cacheVersion = Number(cacheVerRow?.value ?? 0);
+
   const cacheKey = buildTenantCacheKey({
     businessId: ctx.businessId,
     resource: "products",
-    version: verRow?.maxVer ?? 0,
-    query: { limit, offset },
+    version: cacheVersion,
+    query: cursor ? { limit, cursor } : { limit },
   });
 
-  const cached = await getCachedTenantJson<{ data: unknown[] }>(cacheKey);
+  const cached = await getCachedTenantJson<{ data: unknown[]; nextCursor?: string }>(cacheKey);
   if (cached) {
     logApiMetric({ route: "/api/v2/products", businessId: ctx.businessId, durationMs: performance.now() - start, cacheHit: true, status: 200 });
-    return NextResponse.json(cached, { headers: { "Cache-Control": "private, max-age=30" } });
+    return Response.json(cached, { headers: { "Cache-Control": "private, max-age=30" } });
+  }
+
+  // Cursor-based pagination: composite cursor "<updated_at>|<id>"
+  // ORDER BY updated_at DESC, id DESC  →  we page backwards from the cursor
+  let whereSql = `WHERE p.business_id = ? AND p.deleted_at IS NULL`;
+  const bindParams: unknown[] = [ctx.businessId];
+
+  if (cursor) {
+    const pipeIdx = cursor.indexOf("|");
+    if (pipeIdx !== -1) {
+      const updatedAt = cursor.slice(0, pipeIdx);
+      const id = cursor.slice(pipeIdx + 1);
+      whereSql += ` AND (p.updated_at < ? OR (p.updated_at = ? AND p.id < ?))`;
+      bindParams.push(updatedAt, updatedAt, id);
+    }
   }
 
   const res = await db
@@ -73,18 +90,24 @@ export async function GET(request: Request) {
        LEFT JOIN categories c ON c.id = p.category_id AND c.business_id = p.business_id
        LEFT JOIN subcategories sc ON sc.id = p.subcategory_id AND sc.business_id = p.business_id
        LEFT JOIN suppliers s ON s.id = p.supplier_id AND s.business_id = p.business_id
-       WHERE p.business_id = ? AND p.deleted_at IS NULL
-       ORDER BY p.updated_at DESC
-       LIMIT ? OFFSET ?`
+       ${whereSql}
+       ORDER BY p.updated_at DESC, p.id DESC
+       LIMIT ?`
     )
-    .bind(ctx.businessId, limit, offset)
+    .bind(...bindParams, limit + 1)
     .all();
 
-  const payload = { data: res.results ?? [], limit, offset };
+  const rows = res.results ?? [];
+  const hasMore = rows.length > limit;
+  const page = hasMore ? rows.slice(0, limit) : rows;
+  const last = page[page.length - 1];
+  const nextCursor = last ? `${last.updated_at}|${last.id}` : undefined;
+
+  const payload = { data: page, limit, nextCursor, hasMore };
   await putCachedTenantJson(cacheKey, payload, 30);
 
   logApiMetric({ route: "/api/v2/products", businessId: ctx.businessId, durationMs: performance.now() - start, cacheHit: false, status: 200 });
-  return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=30" } });
+  return Response.json(payload, { headers: { "Cache-Control": "private, max-age=30" } });
 }
 
 export async function POST(request: Request) {
@@ -105,7 +128,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateProductSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const d = parsed.data;
@@ -163,6 +186,13 @@ export async function POST(request: Request) {
   }
 
   await db.batch(statements);
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
   logApiMetric({ route: "/api/v2/products", businessId: ctx.businessId, durationMs: performance.now() - start, status: 201 });
-  return NextResponse.json({ id, success: true }, { status: 201 });
+  return Response.json({ id, success: true }, { status: 201 });
 }

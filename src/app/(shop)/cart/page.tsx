@@ -4,8 +4,8 @@
 import { useCart } from "@/context/cart-context";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles, ChevronLeft, Package } from "lucide-react";
 import { Button } from "@/components/ui/animated-button";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/components/ui/app-link";
+import Image from "@/components/ui/app-image";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function CartPage() {

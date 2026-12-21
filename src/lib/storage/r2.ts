@@ -50,9 +50,9 @@ export function detectMimeTypeFromBytes(buffer: ArrayBuffer): string | null {
 }
 
 export async function getCloudflareR2(): Promise<R2Bucket> {
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  const ctx = await getCloudflareContext({ async: true });
-  return (ctx.env as { STORAGE: R2Bucket }).STORAGE;
+  const { getCloudflareEnv } = await import("@/lib/auth-helpers");
+  const { env } = await getCloudflareEnv();
+  return (env as unknown as { STORAGE: R2Bucket }).STORAGE;
 }
 
 export async function uploadTenantObject(params: {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "@/lib/navigation";
 import { fetchWithRetry } from "@/lib/api-client";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/animated-button";
@@ -20,10 +20,10 @@ import {
     Plus,
     ShoppingCart
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { motion } from "framer-motion";
 import { useCart } from "@/context/cart-context";
-import NextImage from "next/image";
+import NextImage from "@/components/ui/app-image";
 
 type Product = {
     id: string;

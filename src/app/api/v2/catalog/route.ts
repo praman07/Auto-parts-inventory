@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 
@@ -46,7 +45,7 @@ export async function GET(request: Request) {
       .bind(ctx.businessId),
   ]);
 
-  return NextResponse.json({
+  return Response.json({
     categories: cats.results ?? [],
     subcategories: subs.results ?? [],
     suppliers: sups.results ?? [],
@@ -62,7 +61,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateCatalogItemSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
@@ -74,7 +73,7 @@ export async function POST(request: Request) {
         .prepare(`INSERT INTO categories (id, business_id, name) VALUES (?, ?, ?)`)
         .bind(id, ctx.businessId, d.name)
         .run();
-      return NextResponse.json({ data: { id, name: d.name } }, { status: 201 });
+      return Response.json({ data: { id, name: d.name } }, { status: 201 });
     }
 
     if (d.kind === "subcategory") {
@@ -82,7 +81,7 @@ export async function POST(request: Request) {
         .prepare(`INSERT INTO subcategories (id, business_id, category_id, name) VALUES (?, ?, ?, ?)`)
         .bind(id, ctx.businessId, d.categoryId, d.name)
         .run();
-      return NextResponse.json({ data: { id, category_id: d.categoryId, name: d.name } }, { status: 201 });
+      return Response.json({ data: { id, category_id: d.categoryId, name: d.name } }, { status: 201 });
     }
 
     if (d.kind === "supplier") {
@@ -90,7 +89,7 @@ export async function POST(request: Request) {
         .prepare(`INSERT INTO suppliers (id, business_id, name, contact_person, phone) VALUES (?, ?, ?, ?, ?)`)
         .bind(id, ctx.businessId, d.name, d.contactPerson ?? null, d.phone ?? null)
         .run();
-      return NextResponse.json({ data: { id, name: d.name } }, { status: 201 });
+      return Response.json({ data: { id, name: d.name } }, { status: 201 });
     }
 
     if (d.kind === "company") {
@@ -98,19 +97,19 @@ export async function POST(request: Request) {
         .prepare(`INSERT INTO companies (id, business_id, name) VALUES (?, ?, ?)`)
         .bind(id, ctx.businessId, d.name)
         .run();
-      return NextResponse.json({ data: { id, name: d.name } }, { status: 201 });
+      return Response.json({ data: { id, name: d.name } }, { status: 201 });
     }
 
     await db
       .prepare(`INSERT INTO vehicles (id, business_id, company_id, model_name, year_optional) VALUES (?, ?, ?, ?, ?)`)
       .bind(id, ctx.businessId, d.companyId, d.modelName, d.yearOptional ?? null)
       .run();
-    return NextResponse.json(
+    return Response.json(
       { data: { id, company_id: d.companyId, model_name: d.modelName, year_optional: d.yearOptional ?? null } },
       { status: 201 }
     );
   } catch (err) {
-    return NextResponse.json(
+    return Response.json(
       { error: err instanceof Error ? err.message : "Failed to create item" },
       { status: 400 }
     );

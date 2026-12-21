@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/perf/rate-limit";
@@ -30,7 +29,7 @@ export async function GET(request: Request) {
 
   const repo = new SalesRepository(db, ctx);
   const data = await repo.list(limit, offset);
-  return NextResponse.json({ data });
+  return Response.json({ data });
 }
 
 export async function POST(request: Request) {
@@ -47,16 +46,16 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateSaleSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   try {
     const result = await createSaleAtomic(db, ctx, parsed.data);
-    return NextResponse.json(result, { status: result.deduplicated ? 200 : 201 });
+    return Response.json(result, { status: result.deduplicated ? 200 : 201 });
   } catch (err) {
     if (err instanceof TransactionError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return Response.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

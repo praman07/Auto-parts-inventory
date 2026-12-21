@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import { SupplierRepository } from "@/lib/repositories/customers-suppliers";
@@ -22,7 +21,7 @@ export async function GET(request: Request) {
   const limit = Number(url.searchParams.get("limit") ?? 50);
   const offset = Number(url.searchParams.get("offset") ?? 0);
   const data = await new SupplierRepository(db, ctx).list(limit, offset);
-  return NextResponse.json({ data });
+  return Response.json({ data });
 }
 
 export async function POST(request: Request) {
@@ -32,7 +31,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateSupplierSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
@@ -53,7 +52,7 @@ export async function POST(request: Request) {
     )
     .run();
 
-  return NextResponse.json({ data: { id, ...parsed.data } }, { status: 201 });
+  return Response.json({ data: { id, ...parsed.data } }, { status: 201 });
 }
 
 export async function DELETE(request: Request) {
@@ -61,9 +60,9 @@ export async function DELETE(request: Request) {
   if (errorResponse) return errorResponse;
 
   const id = new URL(request.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 });
+  if (!id) return Response.json({ error: "id is required" }, { status: 400 });
 
   const deleted = await new SupplierRepository(db, ctx).delete(id);
-  if (!deleted) return NextResponse.json({ error: "Supplier not found" }, { status: 404 });
-  return NextResponse.json({ success: true });
+  if (!deleted) return Response.json({ error: "Supplier not found" }, { status: 404 });
+  return Response.json({ success: true });
 }

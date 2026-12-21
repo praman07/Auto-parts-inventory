@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 import { ProductRepository } from "@/lib/repositories/products";
 
@@ -19,5 +18,5 @@ export async function GET(request: Request) {
     cost_price: Number(p.cost_price_minor ?? 0) / 100,
     image_url: p.image_r2_key ?? null,
   }));
-  return NextResponse.json({ data });
+  return Response.json({ data });
 }

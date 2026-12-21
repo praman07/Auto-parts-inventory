@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import { BarcodeError, BarcodeService } from "@/lib/barcode/service";
@@ -29,10 +28,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   try {
     const data = await new BarcodeService(db, ctx).listForProduct(id);
-    return NextResponse.json({ data });
+    return Response.json({ data });
   } catch (err) {
-    if (err instanceof BarcodeError) return NextResponse.json({ error: err.message }, { status: err.status });
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    if (err instanceof BarcodeError) return Response.json({ error: err.message }, { status: err.status });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
@@ -44,7 +43,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const body = await request.json().catch(() => null);
   const parsed = AssignSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   try {
@@ -58,10 +57,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             parsed.data.symbology ?? "EAN-13",
             parsed.data.setPrimary
           );
-    return NextResponse.json({ data: created }, { status: 201 });
+    return Response.json({ data: created }, { status: 201 });
   } catch (err) {
-    if (err instanceof BarcodeError) return NextResponse.json({ error: err.message }, { status: err.status });
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    if (err instanceof BarcodeError) return Response.json({ error: err.message }, { status: err.status });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
@@ -73,7 +72,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const body = await request.json().catch(() => null);
   const parsed = PatchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    return Response.json({ error: "Invalid input" }, { status: 400 });
   }
 
   try {
@@ -83,10 +82,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     } else {
       await service.updateBarcode(id, parsed.data.barcodeId, parsed.data.barcode, parsed.data.symbology);
     }
-    return NextResponse.json({ success: true });
+    return Response.json({ success: true });
   } catch (err) {
-    if (err instanceof BarcodeError) return NextResponse.json({ error: err.message }, { status: err.status });
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    if (err instanceof BarcodeError) return Response.json({ error: err.message }, { status: err.status });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
@@ -96,13 +95,13 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const { id } = await context.params;
   const barcodeId = new URL(request.url).searchParams.get("barcodeId");
-  if (!barcodeId) return NextResponse.json({ error: "barcodeId is required" }, { status: 400 });
+  if (!barcodeId) return Response.json({ error: "barcodeId is required" }, { status: 400 });
 
   try {
     await new BarcodeService(db, ctx).deleteBarcode(id, barcodeId);
-    return NextResponse.json({ success: true });
+    return Response.json({ success: true });
   } catch (err) {
-    if (err instanceof BarcodeError) return NextResponse.json({ error: err.message }, { status: err.status });
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    if (err instanceof BarcodeError) return Response.json({ error: err.message }, { status: err.status });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

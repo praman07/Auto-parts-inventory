@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCloudflareDB, requireAuth } from "@/lib/auth-helpers";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/perf/rate-limit";
@@ -18,18 +17,18 @@ const CreateBusinessSchema = z.object({
 export async function GET(request: Request) {
   const { session, errorResponse } = await requireAuth(request.headers);
   if (errorResponse || !session?.user) {
-    return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return errorResponse ?? Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const db = await getCloudflareDB();
   const businesses = await listUserBusinesses(db, session.user.id);
-  return NextResponse.json({ data: businesses });
+  return Response.json({ data: businesses });
 }
 
 export async function POST(request: Request) {
   const { session, errorResponse } = await requireAuth(request.headers);
   if (errorResponse || !session?.user) {
-    return errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return errorResponse ?? Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const db = await getCloudflareDB();
@@ -43,7 +42,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateBusinessSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
+    return Response.json(
       { error: "Invalid business details", details: parsed.error.flatten() },
       { status: 400 }
     );
@@ -52,9 +51,9 @@ export async function POST(request: Request) {
   try {
     // User ID and role_owner are enforced server-side from the Better Auth session
     const created = await createBusinessWithOwner(db, session.user.id, parsed.data);
-    return NextResponse.json({ data: created }, { status: 201 });
+    return Response.json({ data: created }, { status: 201 });
   } catch (err) {
     console.error("Failed to create business:", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Failed to create business" }, { status: 500 });
+    return Response.json({ error: "Failed to create business" }, { status: 500 });
   }
 }

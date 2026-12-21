@@ -1,8 +1,8 @@
 "use client";
 
 import { useCart } from "@/context/cart-context";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { usePathname } from "@/lib/navigation";
+import Link from "@/components/ui/app-link";
 import { ShoppingBag, ArrowRight, Calendar, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";

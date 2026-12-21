@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizePlatformAdmin, recordPlatformAuditLog } from "@/lib/platform-admin";
 
@@ -15,7 +14,7 @@ export async function GET(request: Request) {
   if (errorResponse) return errorResponse;
 
   const res = await db.prepare(`SELECT key, value_json, updated_by, updated_at FROM platform_configuration`).all();
-  return NextResponse.json({ data: res.results ?? [] });
+  return Response.json({ data: res.results ?? [] });
 }
 
 export async function PUT(request: Request) {
@@ -25,7 +24,7 @@ export async function PUT(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = ConfigUpdateSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid payload", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid payload", details: parsed.error.flatten() }, { status: 400 });
   }
 
   await db
@@ -49,5 +48,5 @@ export async function PUT(request: Request) {
     ipAddress: request.headers.get("cf-connecting-ip"),
   });
 
-  return NextResponse.json({ success: true, key: parsed.data.key });
+  return Response.json({ success: true, key: parsed.data.key });
 }

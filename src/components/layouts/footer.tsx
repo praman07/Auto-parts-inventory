@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { Phone, MapPin, MessageCircle, ArrowUpRight, Bike } from "lucide-react";
 
 export function Footer({ className }: { className?: string }) {

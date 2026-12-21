@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +25,7 @@ export async function GET(
     .first();
 
   if (!sale) {
-    return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    return Response.json({ error: "Order not found" }, { status: 404 });
   }
 
   const itemsRes = await db
@@ -40,7 +39,7 @@ export async function GET(
     .bind(id, ctx.businessId)
     .all();
 
-  return NextResponse.json({
+  return Response.json({
     data: {
       ...sale,
       items: itemsRes.results ?? [],

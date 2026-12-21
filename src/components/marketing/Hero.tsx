@@ -24,8 +24,8 @@ import {
     ThumbsUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/animated-button";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/components/ui/app-link";
+import Image from "@/components/ui/app-image";
 import { supabase } from "@/lib/supabase";
 import { motion, useScroll, useTransform, useSpring, useInView, useMotionValueEvent } from "framer-motion";
 

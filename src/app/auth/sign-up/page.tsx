@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams } from "@/lib/navigation";
 import { Button } from "@/components/ui/animated-button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/animated-card";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserPlus, Phone, Key, ChevronLeft, ChevronRight, Check, Mail, MapPin, Eye, EyeOff } from "lucide-react";

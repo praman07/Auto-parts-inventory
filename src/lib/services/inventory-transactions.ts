@@ -133,6 +133,14 @@ export async function adjustStockAtomic(
     throw new TransactionError("Concurrent stock conflict or insufficient stock", 409);
   }
 
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
+
   return { ...resultPayload, deduplicated: false };
 }
 
@@ -242,6 +250,13 @@ export async function createSaleAtomic(
   );
 
   await db.batch(statements);
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
   return { ...resultPayload, deduplicated: false };
 }
 
@@ -323,5 +338,12 @@ export async function cancelSaleAtomic(
   );
 
   await db.batch(statements);
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
   return { ...resultPayload, deduplicated: false };
 }

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 import { getCloudflareR2, StorageError, uploadTenantObject, type R2FileType } from "@/lib/storage/r2";
 
@@ -13,7 +12,7 @@ export async function POST(request: Request) {
   const fileType = (formData?.get("fileType") as R2FileType) || "product_image";
 
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: "file is required" }, { status: 400 });
+    return Response.json({ error: "file is required" }, { status: 400 });
   }
 
   try {
@@ -27,12 +26,12 @@ export async function POST(request: Request) {
       fileName: file.name,
       body: await file.arrayBuffer(),
     });
-    return NextResponse.json({ data: result }, { status: 201 });
+    return Response.json({ data: result }, { status: 201 });
   } catch (err) {
     if (err instanceof StorageError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return Response.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
@@ -41,21 +40,21 @@ export async function GET(request: Request) {
   if (errorResponse) return errorResponse;
 
   const key = new URL(request.url).searchParams.get("key")?.trim();
-  if (!key) return NextResponse.json({ error: "key is required" }, { status: 400 });
+  if (!key) return Response.json({ error: "key is required" }, { status: 400 });
 
   const meta = await db
     .prepare(`SELECT object_key, mime_type FROM r2_objects WHERE object_key = ? AND business_id = ? LIMIT 1`)
     .bind(key, ctx.businessId)
     .first<{ object_key: string; mime_type: string }>();
 
-  if (!meta) return NextResponse.json({ error: "Object not found" }, { status: 404 });
+  if (!meta) return Response.json({ error: "Object not found" }, { status: 404 });
 
   const r2 = await getCloudflareR2();
   const obj = await r2.get(meta.object_key);
-  if (!obj) return NextResponse.json({ error: "Object not found in R2" }, { status: 404 });
+  if (!obj) return Response.json({ error: "Object not found in R2" }, { status: 404 });
 
   const disposition = meta.mime_type === "application/pdf" ? "attachment" : "inline";
-  return new NextResponse(obj.body as unknown as BodyInit, {
+  return new Response(obj.body as unknown as BodyInit, {
     headers: {
       "Content-Type": meta.mime_type,
       "Content-Disposition": disposition,

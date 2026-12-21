@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import { adjustStockAtomic, TransactionError } from "@/lib/services/inventory-transactions";
@@ -20,16 +19,16 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = AdjustSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   try {
     const result = await adjustStockAtomic(db, ctx, parsed.data);
-    return NextResponse.json(result);
+    return Response.json(result);
   } catch (err) {
     if (err instanceof TransactionError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return Response.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return Response.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

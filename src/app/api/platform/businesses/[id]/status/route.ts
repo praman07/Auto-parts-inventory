@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizePlatformAdmin, recordPlatformAuditLog } from "@/lib/platform-admin";
 
@@ -23,7 +22,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   const parsed = StatusSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid payload", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid payload", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const res = await db
@@ -34,7 +33,7 @@ export async function PATCH(
     .run();
 
   if ((res.meta?.changes ?? 0) === 0) {
-    return NextResponse.json({ error: "Business not found" }, { status: 404 });
+    return Response.json({ error: "Business not found" }, { status: 404 });
   }
 
   await recordPlatformAuditLog(db, {
@@ -46,5 +45,5 @@ export async function PATCH(
     ipAddress: request.headers.get("cf-connecting-ip"),
   });
 
-  return NextResponse.json({ success: true, businessId: id, status: parsed.data.status });
+  return Response.json({ success: true, businessId: id, status: parsed.data.status });
 }
