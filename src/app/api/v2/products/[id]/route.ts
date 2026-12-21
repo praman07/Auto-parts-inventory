@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 import { ProductRepository } from "@/lib/repositories/products";
@@ -29,7 +28,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   const parsed = UpdateProductSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const d = parsed.data;
@@ -67,9 +66,16 @@ export async function PATCH(
     .run();
 
   if ((res.meta?.changes ?? 0) === 0) {
-    return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    return Response.json({ error: "Product not found" }, { status: 404 });
   }
-  return NextResponse.json({ success: true });
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
+  return Response.json({ success: true });
 }
 
 export async function DELETE(
@@ -81,6 +87,13 @@ export async function DELETE(
 
   const { id } = await context.params;
   const ok = await new ProductRepository(db, ctx).delete(id);
-  if (!ok) return NextResponse.json({ error: "Product not found" }, { status: 404 });
-  return NextResponse.json({ success: true });
+  if (!ok) return Response.json({ error: "Product not found" }, { status: 404 });
+  // Bump cache version to invalidate product list caches for this business
+  await db
+    .prepare(
+      `INSERT INTO sync_meta (key, value) VALUES ('products_cache_version:${ctx.businessId}', '1')
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT)`
+    )
+    .run();
+  return Response.json({ success: true });
 }

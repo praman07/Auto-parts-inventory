@@ -1,5 +1,4 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { NextResponse } from "next/server";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -54,8 +53,8 @@ export async function checkRateLimit(
   }
 }
 
-export function rateLimitExceededResponse(retryAfterSeconds: number): NextResponse {
-  return NextResponse.json(
+export function rateLimitExceededResponse(retryAfterSeconds: number): Response {
+  return Response.json(
     { error: "Too many requests. Please retry later." },
     {
       status: 429,

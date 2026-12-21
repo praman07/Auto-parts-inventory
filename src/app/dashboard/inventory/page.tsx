@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState, useEffect, useCallback, Suspense } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react"
+import { useSearchParams, useRouter } from "@/lib/navigation"
 import {
     Plus,
     Import,
@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { useTenant } from "@/context/tenant-context"
-import dynamic from "next/dynamic"
+import { useProducts } from "@/lib/api-hooks"
+import dynamic from "@/lib/lazy-component"
 
 const ProductSheet = dynamic(() => import("./product-sheet").then(mod => mod.ProductSheet), { ssr: false })
 const StockArrivalSheet = dynamic(() => import("./stock-arrival-sheet").then(mod => mod.StockArrivalSheet), { ssr: false })
@@ -56,9 +57,49 @@ interface ProductRow {
 
 export function InventoryContent() {
     const { activeBusiness } = useTenant()
-    const [products, setProducts] = useState<ProductRow[]>([])
     const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
-    const [loading, setLoading] = useState(true)
+    const {
+        data: productsResponse,
+        isLoading: loading,
+        isError: productsError,
+        error: productsErrorObj,
+        refetch: refetchProducts,
+    } = useProducts(200)
+
+    useEffect(() => {
+        if (productsError && productsErrorObj) {
+            console.error("Detailed Fetch Error:", productsErrorObj)
+            toast.error(`Error fetching products: ${productsErrorObj.message}`)
+        }
+    }, [productsError, productsErrorObj])
+
+    const products: ProductRow[] = useMemo(() => {
+        const prods = productsResponse?.data || []
+        return prods.map((p: any) => ({
+            id: p.id,
+            name: p.name,
+            sku: p.sku,
+            part_number: p.part_number,
+            cost_price: Number(p.cost_price_minor ?? p.cost_price ?? 0) / (p.cost_price_minor !== undefined ? 100 : 1),
+            selling_price: Number(p.selling_price_minor ?? p.selling_price ?? 0) / (p.selling_price_minor !== undefined ? 100 : 1),
+            stock_quantity: Number(p.stock_quantity ?? 0),
+            low_stock_threshold: Number(p.low_stock_threshold ?? 5),
+            description: p.description,
+            category_id: p.category_id,
+            category_name: p.category_name || p.categories?.name || "Uncategorized",
+            subcategory_id: p.subcategory_id,
+            subcategory_name: p.subcategory_name || p.subcategories?.name || "None",
+            supplier_id: p.supplier_id,
+            supplier_name: p.supplier_name || p.suppliers?.name || "None",
+            is_universal: !!p.is_universal,
+            compatibility: [],
+            image_url: p.image_r2_key || p.image_url || null,
+        })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    }, [productsResponse])
+
+    const fetchData = useCallback(async () => {
+        await refetchProducts()
+    }, [refetchProducts])
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
@@ -107,57 +148,6 @@ export function InventoryContent() {
             setSheetOpen(false)
         }
     }, [searchParams])
-
-    const fetchData = useCallback(async () => {
-        if (!activeBusiness) return
-        try {
-            const res = await fetch("/api/v2/products?limit=200", {
-                cache: "no-store",
-                headers: { "x-business-id": activeBusiness.id },
-            });
-            const response = await res.json();
-
-            if (!res.ok || response.error) {
-                toast.error(`Error fetching products: ${response.error || res.status}`)
-                setLoading(false)
-                return
-            }
-
-            const prods = response.data || [];
-
-            const mapped: ProductRow[] = prods.map((p: any) => ({
-                id: p.id,
-                name: p.name,
-                sku: p.sku,
-                part_number: p.part_number,
-                cost_price: Number(p.cost_price_minor ?? p.cost_price ?? 0) / (p.cost_price_minor !== undefined ? 100 : 1),
-                selling_price: Number(p.selling_price_minor ?? p.selling_price ?? 0) / (p.selling_price_minor !== undefined ? 100 : 1),
-                stock_quantity: Number(p.stock_quantity ?? 0),
-                low_stock_threshold: Number(p.low_stock_threshold ?? 5),
-                description: p.description,
-                category_id: p.category_id,
-                category_name: p.category_name || p.categories?.name || "Uncategorized",
-                subcategory_id: p.subcategory_id,
-                subcategory_name: p.subcategory_name || p.subcategories?.name || "None",
-                supplier_id: p.supplier_id,
-                supplier_name: p.supplier_name || p.suppliers?.name || "None",
-                is_universal: !!p.is_universal,
-                compatibility: [],
-                image_url: p.image_r2_key || p.image_url || null,
-            })).sort((a: any, b: any) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-
-            setProducts(mapped)
-        } catch (error: any) {
-            console.error("Detailed Fetch Error:", error)
-            toast.error(`Error fetching products: ${error.message}`)
-        } finally {
-            setLoading(false)
-        }
-    }, [activeBusiness])
-
-    useEffect(() => {
-        fetchData()
-    }, [fetchData])
 
     const selectedProduct = products.find((p) => p.id === selectedId)
 

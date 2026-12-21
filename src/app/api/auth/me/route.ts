@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-helpers";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +6,7 @@ export async function GET(request: Request) {
   const { session, errorResponse } = await requireAuth(request.headers);
   if (errorResponse) return errorResponse;
 
-  return NextResponse.json({
+  return Response.json({
     user: {
       id: session!.user.id,
       name: session!.user.name,

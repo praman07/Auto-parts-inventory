@@ -1,6 +1,5 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { betterAuth } from "better-auth";
-import { nextCookies } from "better-auth/next-js";
 import { D1Dialect } from "kysely-d1";
 
 export function createAuth(db: D1Database, env?: Record<string, string | undefined>) {
@@ -43,6 +42,6 @@ export function createAuth(db: D1Database, env?: Record<string, string | undefin
         clientSecret: googleClientSecret,
       },
     },
-    plugins: [nextCookies()],
+    plugins: [],
   });
 }

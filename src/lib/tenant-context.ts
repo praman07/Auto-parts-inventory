@@ -1,5 +1,4 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { NextResponse } from "next/server";
 import { getCloudflareDB, requireAuth } from "./auth-helpers";
 
 export interface TenantContext {
@@ -26,14 +25,14 @@ export async function resolveTenantContext(
   dbOverride?: D1Database
 ): Promise<
   | { ctx: TenantContext; db: D1Database; errorResponse: null }
-  | { ctx: null; db: null; errorResponse: NextResponse }
+  | { ctx: null; db: null; errorResponse: Response }
 > {
   const { session, errorResponse } = await requireAuth(request.headers);
   if (errorResponse || !session?.user) {
     return {
       ctx: null,
       db: null,
-      errorResponse: errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      errorResponse: errorResponse ?? Response.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
 
@@ -67,7 +66,7 @@ export async function resolveTenantContext(
     return {
       ctx: null,
       db: null,
-      errorResponse: NextResponse.json(
+      errorResponse: Response.json(
         { error: "Forbidden: no active membership for this business" },
         { status: 403 }
       ),
@@ -94,14 +93,14 @@ export async function requirePlatformAdmin(
   dbOverride?: D1Database
 ): Promise<
   | { admin: PlatformAdminContext; db: D1Database; errorResponse: null }
-  | { admin: null; db: null; errorResponse: NextResponse }
+  | { admin: null; db: null; errorResponse: Response }
 > {
   const { session, errorResponse } = await requireAuth(request.headers);
   if (errorResponse || !session?.user) {
     return {
       admin: null,
       db: null,
-      errorResponse: errorResponse ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      errorResponse: errorResponse ?? Response.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
 
@@ -117,7 +116,7 @@ export async function requirePlatformAdmin(
     return {
       admin: null,
       db: null,
-      errorResponse: NextResponse.json(
+      errorResponse: Response.json(
         { error: "Forbidden: platform admin access required" },
         { status: 403 }
       ),

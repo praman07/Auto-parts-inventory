@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +6,7 @@ export const dynamic = "force-dynamic";
  * Authentication is handled exclusively by Better Auth (/api/auth/*).
  */
 export async function POST() {
-  return NextResponse.json(
+  return Response.json(
     {
       success: false,
       error: "Legacy password authentication is disabled. Sign in with Google OAuth via /api/auth.",

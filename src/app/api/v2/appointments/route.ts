@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 
@@ -35,7 +34,7 @@ export async function GET(request: Request) {
     .bind(ctx.businessId)
     .all();
 
-  return NextResponse.json({ data: res.results ?? [] });
+  return Response.json({ data: res.results ?? [] });
 }
 
 export async function POST(request: Request) {
@@ -45,7 +44,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = CreateJobSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
@@ -64,7 +63,7 @@ export async function POST(request: Request) {
     )
     .run();
 
-  return NextResponse.json({ data: { id, status: "pending" } }, { status: 201 });
+  return Response.json({ data: { id, status: "pending" } }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
@@ -74,7 +73,7 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = UpdateJobStatusSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    return Response.json({ error: "Invalid input" }, { status: 400 });
   }
 
   const res = await db
@@ -87,7 +86,7 @@ export async function PATCH(request: Request) {
     .run();
 
   if ((res.meta?.changes ?? 0) === 0) {
-    return NextResponse.json({ error: "Appointment/job not found" }, { status: 404 });
+    return Response.json({ error: "Appointment/job not found" }, { status: 404 });
   }
-  return NextResponse.json({ success: true });
+  return Response.json({ success: true });
 }

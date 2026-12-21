@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -102,7 +101,7 @@ export async function GET(request: Request) {
     dailyCountMap.set(day, (dailyCountMap.get(day) ?? 0) + 1);
   }
 
-  return NextResponse.json({
+  return Response.json({
     data: {
       todaySales,
       yesterdaySales,

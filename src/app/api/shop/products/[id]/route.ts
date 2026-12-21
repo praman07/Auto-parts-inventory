@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 import { ProductRepository } from "@/lib/repositories/products";
 
@@ -14,9 +13,9 @@ export async function GET(
   const { id } = await context.params;
   const p = await new ProductRepository(db, ctx).getById(id);
   if (!p) {
-    return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    return Response.json({ error: "Product not found" }, { status: 404 });
   }
-  return NextResponse.json({
+  return Response.json({
     data: {
       ...p,
       selling_price: Number(p.selling_price_minor ?? 0) / 100,

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizePlatformAdmin } from "@/lib/platform-admin";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +17,7 @@ export async function GET(request: Request) {
     db.prepare(`SELECT COALESCE(SUM(size_bytes), 0) AS totalBytes FROM r2_objects`),
   ]);
 
-  return NextResponse.json({
+  return Response.json({
     businesses: bizStats.results?.[0] ?? { total: 0, active: 0, suspended: 0 },
     users: userStats.results?.[0] ?? { total: 0 },
     storage: storageStats.results?.[0] ?? { totalBytes: 0 },

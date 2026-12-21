@@ -1,113 +1,126 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, ShoppingCart, Box, Import } from "lucide-react";
+import Link from "@/components/ui/app-link";
+import { usePathname, useSearchParams, useRouter } from "@/lib/navigation";
+import { useEffect } from "react";
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  Box,
+  Import,
+} from "lucide-react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export function AdminBottomNav() {
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const router = useRouter();
-    const action = searchParams.get("action");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const action = searchParams.get("action");
 
-    const handleNavigate = (e: React.SyntheticEvent, href: string) => {
-        e.preventDefault();
-        if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
-            document.activeElement.blur();
-        }
-        router.push(href);
-    };
+  const handleNavigate = (e: React.SyntheticEvent, href: string) => {
+    e.preventDefault();
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+    router.push(href);
+  };
 
-    const navItems = [
-        {
-            title: "Dashboard",
-            href: "/dashboard",
-            icon: LayoutDashboard,
-            isActive: pathname === "/dashboard",
-        },
-        {
-            title: "Inventory",
-            href: "/dashboard/inventory",
-            icon: Package,
-            isActive: pathname === "/dashboard/inventory" && !action,
-        },
-        {
-            title: "Quick Sale",
-            href: "/dashboard/sale",
-            icon: ShoppingCart,
-            isActive: pathname === "/dashboard/sale",
-            isCenter: true,
-        },
-        {
-            title: "Restock",
-            href: "/dashboard/inventory?action=restock",
-            icon: Box,
-            isActive: pathname === "/dashboard/inventory" && action === "restock",
-        },
-        {
-            title: "Arrivals",
-            href: "/dashboard/inventory?action=update-stock",
-            icon: Import,
-            isActive: pathname === "/dashboard/inventory" && action === "update-stock",
-        },
-    ];
+  const navItems = [
+    {
+      title: "Home",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      isActive: pathname === "/dashboard",
+    },
+    {
+      title: "Items",
+      href: "/dashboard/inventory",
+      icon: Package,
+      isActive: pathname === "/dashboard/inventory" && !action,
+    },
+    {
+      title: "Sale",
+      href: "/dashboard/sale",
+      icon: ShoppingCart,
+      isActive: pathname === "/dashboard/sale",
+    },
+    {
+      title: "Restock",
+      href: "/dashboard/inventory?action=restock",
+      icon: Box,
+      isActive: pathname === "/dashboard/inventory" && action === "restock",
+    },
+    {
+      title: "Stock In",
+      href: "/dashboard/inventory?action=update-stock",
+      icon: Import,
+      isActive: pathname === "/dashboard/inventory" && action === "update-stock",
+    },
+  ];
 
-    return (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.08] shadow-2xl select-none">
-            <div className="grid grid-cols-5 w-full items-stretch justify-items-stretch">
-                {navItems.map((item) => {
-                    const Icon = item.icon;
+  // Prefetch frequently visited routes on mount so navigation feels instant
+  useEffect(() => {
+    if (typeof router.prefetch === "function") {
+      const routes = ["/dashboard", "/dashboard/inventory", "/dashboard/sale"];
+      routes.forEach((r) => void router.prefetch(r));
+    }
+  }, [router]);
 
-                    if (item.isCenter) {
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onPointerDown={(e) => handleNavigate(e, item.href)}
-                                onClick={(e) => handleNavigate(e, item.href)}
-                                className="flex flex-col items-center justify-center w-full h-full pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] text-center transition-all active:scale-95 relative"
-                            >
-                                <div className={cn(
-                                    "w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-all border -mt-2",
-                                    item.isActive
-                                        ? "bg-orange-500 border-orange-400 text-white shadow-orange-500/20"
-                                        : "bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 border-zinc-800 dark:border-white/90"
-                                )}>
-                                    <Icon className="w-5 h-5 stroke-[2.2px]" />
-                                </div>
-                                <span className={cn(
-                                    "text-[9px] font-extrabold tracking-wide uppercase mt-0.5",
-                                    item.isActive ? "text-orange-600 dark:text-orange-500" : "text-zinc-500 dark:text-white/40"
-                                )}>
-                                    {item.title}
-                                </span>
-                            </Link>
-                        );
-                    }
-
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            onPointerDown={(e) => handleNavigate(e, item.href)}
-                            onClick={(e) => handleNavigate(e, item.href)}
-                            className={cn(
-                                "flex flex-col items-center justify-center w-full h-full pt-2.5 pb-[calc(0.6rem+env(safe-area-inset-bottom,0px))] gap-0.5 text-center transition-all active:scale-95",
-                                item.isActive ? "text-orange-600 dark:text-orange-500 bg-zinc-100/50 dark:bg-white/[0.03]" : "text-zinc-500 dark:text-white/40"
-                            )}
-                        >
-                            <Icon className={cn("w-5 h-5", item.isActive ? "stroke-[2.2px]" : "stroke-[1.8px]")} />
-                            <span className={cn(
-                                "text-[9px] font-extrabold tracking-wide uppercase",
-                                item.isActive ? "text-orange-600 dark:text-orange-500" : "text-zinc-500/80 dark:text-white/35"
-                            )}>
-                                {item.title}
-                            </span>
-                        </Link>
-                    );
-                })}
-            </div>
-        </nav>
-    );
+  return (
+    <nav
+      aria-label="Mobile navigation"
+      className="taste-scope fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-[100] mx-auto max-w-md select-none md:hidden"
+    >
+      <div className="grid grid-cols-5 items-center gap-1 rounded-full border border-black/[0.08] bg-white/88 p-1.5 backdrop-blur-[12px] shadow-[0_8px_24px_-6px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.04)]">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onPointerDown={(e) => handleNavigate(e, item.href)}
+              onClick={(e) => handleNavigate(e, item.href)}
+              className={cn(
+                "relative flex flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3074fe]",
+                item.isActive
+                  ? "text-white"
+                  : "text-[#71717a] hover:bg-[#f7f7f7] hover:text-[#202020]"
+              )}
+            >
+              {item.isActive && (
+                <motion.span
+                  layoutId="mobile-bottom-nav-glider"
+                  transition={{
+                    type: "spring",
+                    stiffness: 420,
+                    damping: 32,
+                  }}
+                  aria-hidden="true"
+                  className="absolute inset-0 z-0 rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, #4b87ff 0%, #3074fe 100%)",
+                    boxShadow:
+                      "inset 0 1px 0 rgba(255,255,255,0.32), 0 2px 6px -1px rgba(48,116,254,0.34), 0 1px 2px rgba(0,0,0,0.10)",
+                  }}
+                />
+              )}
+              <Icon
+                className="relative z-10 h-4 w-4 shrink-0"
+                strokeWidth={item.isActive ? 2 : 1.6}
+              />
+              <span className="relative z-10 whitespace-nowrap text-[10.5px] font-medium leading-tight tracking-[-0.01em]">
+                {item.title}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
 }

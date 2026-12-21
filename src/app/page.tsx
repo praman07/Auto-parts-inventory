@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import dynamic from "@/lib/lazy-component";
 import { Hero } from "@/components/marketing/Hero";
 import { UserHeader } from "@/components/layouts/user-header";
 import { UserSecurity } from "@/components/UserSecurity";

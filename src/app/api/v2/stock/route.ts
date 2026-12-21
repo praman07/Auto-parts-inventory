@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -22,5 +21,5 @@ export async function GET(request: Request) {
     .bind(ctx.businessId)
     .all();
 
-  return NextResponse.json({ data: res.results ?? [] });
+  return Response.json({ data: res.results ?? [] });
 }

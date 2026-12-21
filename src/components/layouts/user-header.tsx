@@ -8,13 +8,13 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/ui/app-link";
+import { usePathname, useRouter } from "@/lib/navigation";
 import { userNavItems } from "./user-nav-config";
 import { useCart } from "@/context/cart-context";
 import { useTenant } from "@/context/tenant-context";
 import { motion } from "framer-motion";
-import Image from "next/image";
+import Image from "@/components/ui/app-image";
 
 interface UserHeaderProps {
     className?: string;

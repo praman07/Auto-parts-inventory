@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +50,7 @@ export async function GET(request: Request) {
   const last = page[page.length - 1];
   const nextCursor = last ? `${last.updated_at}|${last.id}` : `${updatedAt}|${id}`;
 
-  return NextResponse.json({
+  return Response.json({
     products: page,
     hasMore,
     nextCursor,

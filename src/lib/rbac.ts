@@ -1,5 +1,4 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { NextResponse } from "next/server";
 import { resolveTenantContext, type TenantContext } from "./tenant-context";
 
 export type BusinessRoleId = "role_owner" | "role_manager" | "role_staff";
@@ -116,7 +115,7 @@ export async function authorizeRequest(
   dbOverride?: D1Database
 ): Promise<
   | { ctx: TenantContext; db: D1Database; errorResponse: null }
-  | { ctx: null; db: null; errorResponse: NextResponse }
+  | { ctx: null; db: null; errorResponse: Response }
 > {
   const resolved = await resolveTenantContext(request, dbOverride);
   if (resolved.errorResponse || !resolved.ctx || !resolved.db) {
@@ -127,7 +126,7 @@ export async function authorizeRequest(
     return {
       ctx: null,
       db: null,
-      errorResponse: NextResponse.json(
+      errorResponse: Response.json(
         { error: `Forbidden: missing permission '${permission}'` },
         { status: 403 }
       ),

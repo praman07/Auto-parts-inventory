@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense, useMemo } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "@/lib/navigation";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/animated-button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/components/ui/app-link";
+import Image from "@/components/ui/app-image";
 
 // ─── Calendar ────────────────────────────────────────────────────────────────
 function getTomorrow() {

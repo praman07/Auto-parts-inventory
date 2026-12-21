@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRequest } from "@/lib/rbac";
 
@@ -29,7 +28,7 @@ export async function GET(request: Request) {
     .bind(ctx.businessId)
     .first();
 
-  return NextResponse.json({ data: data ?? null });
+  return Response.json({ data: data ?? null });
 }
 
 export async function PUT(request: Request) {
@@ -39,7 +38,7 @@ export async function PUT(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = UpdateSettingsSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid settings", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json({ error: "Invalid settings", details: parsed.error.flatten() }, { status: 400 });
   }
 
   const d = parsed.data;
@@ -72,5 +71,5 @@ export async function PUT(request: Request) {
   }
 
   await db.batch(statements);
-  return NextResponse.json({ success: true });
+  return Response.json({ success: true });
 }

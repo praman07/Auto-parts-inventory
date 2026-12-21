@@ -44,7 +44,12 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
   const refreshSessionAndBusinesses = useCallback(async () => {
     setLoading(true);
     try {
-      const meRes = await fetch("/api/auth/me", { cache: "no-store" });
+      // Fetch session and businesses in parallel — both are independent
+      const [meRes, bizRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/v2/businesses", { cache: "no-store" }),
+      ]);
+
       if (!meRes.ok) {
         setUser(null);
         setBusinesses([]);
@@ -55,7 +60,6 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
       const meData = (await meRes.json()) as { user: AuthUser };
       setUser(meData.user);
 
-      const bizRes = await fetch("/api/v2/businesses", { cache: "no-store" });
       if (bizRes.ok) {
         const bizData = (await bizRes.json()) as { data: UserBusiness[] };
         const list = bizData.data ?? [];
@@ -71,6 +75,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         if (chosen && typeof window !== "undefined") {
           localStorage.setItem(ACTIVE_BIZ_STORAGE_KEY, chosen.id);
         }
+      } else {
+        setBusinesses([]);
+        setActiveBusinessId(null);
       }
     } finally {
       setLoading(false);

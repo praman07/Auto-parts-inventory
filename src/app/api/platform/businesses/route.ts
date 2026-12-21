@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { authorizePlatformAdmin } from "@/lib/platform-admin";
 
 export const dynamic = "force-dynamic";
@@ -21,5 +20,5 @@ export async function GET(request: Request) {
     .bind(limit, offset)
     .all();
 
-  return NextResponse.json({ data: res.results ?? [], limit, offset });
+  return Response.json({ data: res.results ?? [], limit, offset });
 }

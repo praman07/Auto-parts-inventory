@@ -1,653 +1,848 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import dynamic from "next/dynamic"
-import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase"
+import { useState, useEffect } from "react";
+import dynamic from "@/lib/lazy-component";
+import { useRouter } from "@/lib/navigation";
+import { supabase } from "@/lib/supabase";
 import {
-    DollarSign,
-    TrendingUp,
-    Package,
-    AlertTriangle,
-    Zap,
-    Plus,
-    ShoppingCart,
-    ArrowUpRight,
-    ArrowDownRight,
-    ChevronRight,
-    Loader2,
-    BarChart3,
-    Layers,
-    Truck,
-} from "lucide-react"
-import { motion } from "framer-motion"
+  DollarSign,
+  TrendingUp,
+  Package,
+  AlertTriangle,
+  Zap,
+  Plus,
+  ArrowUpRight,
+  ArrowDownRight,
+  Loader2,
+  BarChart3,
+  Layers,
+  Truck,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { DashboardSection } from "@/components/dashboard/dashboard-section";
+import {
+  MorphingLabel,
+  TasteGoldBadge,
+  TastePillTrack,
+} from "@/components/ui/taste-primitives";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Progress } from "@/components/ui/progress";
 
-// ─── Types ──────────────────────────────────────────────────────────────────────
 interface DashboardData {
-    todaySales: number
-    yesterdaySales: number
-    monthRevenue: number
-    inventoryValue: number
-    totalSKUs: number
-    lowStockCount: number
-    fastMovers: { name: string; detail: string; value: string }[]
-    deadStock: { name: string; detail: string; value: string }[]
-    lowStockItems: { name: string; qty: number }[]
-    dailySales: number[]
-    dailySalesMap: { date: string; count: number }[]
-    // New Detailed Data
-    hourlySales: { hour: string; total: number }[]
-    inventoryByCategory: { name: string; count: number; value: number }[]
-    monthlyActivity: { month: string; count: number; revenue: number }[]
-    allSales: { id: string; total: number; date: string }[]
+  todaySales: number;
+  yesterdaySales: number;
+  monthRevenue: number;
+  inventoryValue: number;
+  totalSKUs: number;
+  lowStockCount: number;
+  fastMovers: { name: string; detail: string; value: string }[];
+  deadStock: { name: string; detail: string; value: string }[];
+  lowStockItems: { name: string; qty: number }[];
+  dailySales: number[];
+  dailySalesMap: { date: string; count: number }[];
+  hourlySales: { hour: string; total: number }[];
+  inventoryByCategory: { name: string; count: number; value: number }[];
+  monthlyActivity: { month: string; count: number; revenue: number }[];
+  allSales: { id: string; total: number; date: string }[];
 }
 
-import { DashboardSection } from "@/components/dashboard/dashboard-section"
+type DashboardViewFilter = "all" | "sales" | "inventory" | "activity";
 
 const StreakHeatmap = dynamic(
-    () => import("@/components/dashboard/streak-heatmap").then(mod => mod.StreakHeatmap),
-    {
-        ssr: false,
-        loading: () => (
-            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-md border border-zinc-200 dark:border-white/[0.04] animate-pulse">
-                <p className="text-xs text-zinc-400 dark:text-white/20 font-bold uppercase tracking-widest">Loading Activity Heatmap...</p>
-            </div>
-        )
-    }
-)
+  () =>
+    import("@/components/dashboard/streak-heatmap").then(
+      (mod) => mod.StreakHeatmap
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-44 animate-pulse items-center justify-center rounded-[0.625rem] bg-[#f7f7f7]">
+        <p className="text-[12px] font-medium text-[#71717a]">
+          Loading activity…
+        </p>
+      </div>
+    ),
+  }
+);
 
 const DailySalesModal = dynamic(
-    () => import("@/components/dashboard/daily-sales-modal").then(mod => mod.DailySalesModal),
-    { ssr: false }
-)
+  () =>
+    import("@/components/dashboard/daily-sales-modal").then(
+      (mod) => mod.DailySalesModal
+    ),
+  { ssr: false }
+);
 
 const SalesTrendChart = dynamic(
-    () => import("@/components/dashboard/sales-trend-chart").then(mod => mod.SalesTrendChart),
-    {
-        ssr: false,
-        loading: () => (
-            <div className="h-44 flex items-center justify-center bg-white/40 dark:bg-white/[0.02] rounded-md border border-zinc-200 dark:border-white/[0.04] animate-pulse">
-                <p className="text-xs text-zinc-400 dark:text-white/20 font-bold uppercase tracking-widest">Loading Revenue Velocity...</p>
-            </div>
-        )
-    }
-)
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow
-} from "@/components/ui/table"
-import { Progress } from "@/components/ui/progress"
+  () =>
+    import("@/components/dashboard/sales-trend-chart").then(
+      (mod) => mod.SalesTrendChart
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-44 animate-pulse items-center justify-center rounded-[0.625rem] bg-[#f7f7f7]">
+        <p className="text-[12px] font-medium text-[#71717a]">
+          Loading revenue velocity…
+        </p>
+      </div>
+    ),
+  }
+);
 
-// ─── Executive Metric Card ─────────────────────────────────────────────────────
 function MetricCard({
-    label,
-    value,
-    sub,
-    icon: Icon,
-    trend,
-    gradient,
+  label,
+  value,
+  sub,
+  icon: Icon,
+  trend,
+  featured,
 }: {
-    label: string
-    value: string
-    sub: string
-    icon: React.ElementType
-    trend?: { value: string; up: boolean }
-    gradient: string
+  label: string;
+  value: string;
+  sub: string;
+  icon: React.ElementType;
+  trend?: { value: string; up: boolean };
+  featured?: boolean;
 }) {
-    return (
-        <div className="rounded-xl p-3.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-md dark:shadow-black/20 transition-all hover:scale-[1.01] duration-200">
-            <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-white/50">
-                    {label}
-                </span>
-                <div className="rounded-lg bg-zinc-50 dark:bg-white/[0.04] p-1.5 border border-zinc-100 dark:border-white/[0.05]">
-                    <Icon className="h-3.5 w-3.5 text-zinc-500 dark:text-white/50" strokeWidth={1.5} />
-                </div>
-            </div>
-            <div className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white leading-none">
-                {value}
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5">
-                {trend && (
-                    <span
-                        className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${
-                            trend.up ? "text-emerald-600 dark:text-emerald-400" : "text-red-650 dark:text-red-400"
-                        }`}
-                    >
-                        {trend.up ? (
-                            <ArrowUpRight className="h-3 w-3" />
-                        ) : (
-                            <ArrowDownRight className="h-3 w-3" />
-                        )}
-                        {trend.value}
-                    </span>
-                )}
-                <span className="text-[11px] text-zinc-400 dark:text-white/30">{sub}</span>
-            </div>
+  return (
+    <div className="taste-card taste-card-interactive relative p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="text-[11.5px] font-medium text-[#71717a]">
+          {label}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {featured && <TasteGoldBadge label="Primary metric" />}
+          <div className="grid h-7 w-7 place-items-center rounded-[0.5rem] bg-[#f7f7f7] text-[#202020]">
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
+          </div>
         </div>
-    )
+      </div>
+
+      <div className="text-[20px] font-semibold leading-none tracking-[-0.02em] text-[#202020] tabular-nums">
+        {value}
+      </div>
+
+      <div className="mt-2.5 flex items-center gap-1.5">
+        {trend && (
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums ${
+              trend.up
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-amber-50 text-amber-700"
+            }`}
+          >
+            {trend.up ? (
+              <ArrowUpRight className="h-3 w-3" />
+            ) : (
+              <ArrowDownRight className="h-3 w-3" />
+            )}
+            {trend.value}
+          </span>
+        )}
+        <span className="truncate text-[11px] text-[#71717a]">{sub}</span>
+      </div>
+    </div>
+  );
 }
 
-
-
-// ─── Detail Views ──────────────────────────────────────────────────────────────
-
 function RevenueDetails({ data }: { data: DashboardData }) {
-    return (
-        <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-zinc-50 dark:bg-white/5 rounded-2xl p-4 border border-zinc-200 dark:border-white/5 shadow-sm dark:shadow-none">
-                    <p className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-white/30 mb-1">Today's Total</p>
-                    <p className="text-2xl font-bold text-zinc-900 dark:text-white">₹{data.todaySales.toLocaleString()}</p>
-                </div>
-                <div className="bg-zinc-50 dark:bg-white/5 rounded-2xl p-4 border border-zinc-200 dark:border-white/5 shadow-sm dark:shadow-none">
-                    <p className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-white/30 mb-1">Transactions</p>
-                    <p className="text-2xl font-bold text-zinc-900 dark:text-white">{data.allSales.length}</p>
-                </div>
-                <div className="bg-zinc-50 dark:bg-white/5 rounded-2xl p-4 border border-zinc-200 dark:border-white/5 shadow-sm dark:shadow-none">
-                    <p className="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-white/30 mb-1">Avg Sale</p>
-                    <p className="text-2xl font-bold text-zinc-900 dark:text-white">₹{data.allSales.length > 0 ? Math.round(data.todaySales / data.allSales.length).toLocaleString() : 0}</p>
-                </div>
-            </div>
-
-            <div>
-                <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400 mb-6 flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Intraday Dynamic Volume
-                </h4>
-                <div className="flex items-end gap-1.5 h-32 bg-white dark:bg-white/[0.01] rounded-2xl p-6 border border-zinc-200 dark:border-white/[0.03] relative overflow-hidden shadow-sm dark:shadow-none">
-                    {/* Inner Shadow Bevel */}
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zinc-200 dark:via-white/10 to-transparent" />
-
-                    {data.hourlySales.map((h, i) => {
-                        const max = Math.max(...data.hourlySales.map(hs => hs.total), 1)
-                        return (
-                            <div key={i} className="flex-1 group relative h-full flex items-end">
-                                <motion.div
-                                    initial={{ height: 0 }}
-                                    animate={{ height: h.total > 0 ? `${Math.max((h.total / max) * 100, 6)}%` : "0%" }}
-                                    transition={{ type: "spring", stiffness: 150, damping: 15 }}
-                                    className="w-full bg-gradient-to-t from-emerald-500 via-cyan-400 to-white rounded-t-sm transition-all shadow-[0_0_15px_rgba(52,211,153,0.3)]"
-                                />
-                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] font-black text-emerald-600 dark:text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity bg-white dark:bg-zinc-950 px-2 py-0.5 rounded border border-emerald-500/20 shadow-xl whitespace-nowrap z-50">
-                                    {h.total > 0 ? `₹${h.total.toLocaleString()}` : ""}
-                                </div>
-                            </div>
-                        )
-                    })}
-                </div>
-                <div className="flex justify-between mt-2 px-1 text-[9px] text-zinc-400 dark:text-white/20">
-                    <span>00:00</span>
-                    <span>12:00</span>
-                    <span>23:00</span>
-                </div>
-            </div>
-
-            <div className="bg-white dark:bg-white/[0.02] rounded-2xl border border-zinc-200 dark:border-white/[0.04] overflow-hidden shadow-sm dark:shadow-none">
-                <Table>
-                    <TableHeader className="bg-zinc-50 dark:bg-white/[0.02]">
-                        <TableRow className="hover:bg-transparent border-zinc-200 dark:border-white/[0.05]">
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold">Transaction ID</TableHead>
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold">Time</TableHead>
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold text-right">Amount</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {data.allSales.length === 0 ? (
-                            <TableRow><TableCell colSpan={3} className="text-center text-xs text-zinc-400 dark:text-white/20 py-8">No sales today yet</TableCell></TableRow>
-                        ) : (
-                            data.allSales.map((sale) => (
-                                <TableRow key={sale.id} className="border-zinc-100 dark:border-white/[0.03] hover:bg-zinc-50 dark:hover:bg-white/[0.01]">
-                                    <TableCell className="text-xs font-mono text-zinc-500 dark:text-white/50">{sale.id.slice(0, 12)}...</TableCell>
-                                    <TableCell className="text-xs text-zinc-600 dark:text-white/60">
-                                        {new Date(sale.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </TableCell>
-                                    <TableCell className="text-xs font-bold text-zinc-900 dark:text-white text-right">₹{sale.total.toLocaleString()}</TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="rounded-[0.625rem] bg-[#f7f7f7] p-4">
+          <p className="mb-1 text-[11px] font-medium text-[#71717a]">
+            Today&apos;s Total
+          </p>
+          <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#202020] tabular-nums">
+            ₹{data.todaySales.toLocaleString("en-IN")}
+          </p>
         </div>
-    )
+        <div className="rounded-[0.625rem] bg-[#f7f7f7] p-4">
+          <p className="mb-1 text-[11px] font-medium text-[#71717a]">
+            Transactions
+          </p>
+          <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#202020] tabular-nums">
+            {data.allSales.length}
+          </p>
+        </div>
+        <div className="rounded-[0.625rem] bg-[#f7f7f7] p-4">
+          <p className="mb-1 text-[11px] font-medium text-[#71717a]">
+            Avg Sale
+          </p>
+          <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#202020] tabular-nums">
+            ₹
+            {data.allSales.length > 0
+              ? Math.round(data.todaySales / data.allSales.length).toLocaleString(
+                  "en-IN"
+                )
+              : 0}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h4 className="mb-4 text-[12px] font-medium text-[#202020]">
+          Intraday Volume
+        </h4>
+        <div className="relative flex h-32 items-end gap-1.5 rounded-[0.625rem] border border-black/[0.08] bg-[#f7f7f7] p-5">
+          {data.hourlySales.map((h, i) => {
+            const max = Math.max(...data.hourlySales.map((hs) => hs.total), 1);
+            return (
+              <div
+                key={i}
+                className="group relative flex h-full flex-1 items-end"
+              >
+                <motion.div
+                  initial={{ height: 0 }}
+                  animate={{
+                    height:
+                      h.total > 0
+                        ? `${Math.max((h.total / max) * 100, 6)}%`
+                        : "0%",
+                  }}
+                  transition={{ type: "spring", stiffness: 180, damping: 18 }}
+                  className="w-full rounded-t-[4px] bg-[#3074fe]"
+                />
+                {h.total > 0 && (
+                  <div className="pointer-events-none absolute -top-7 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-black/[0.08] bg-white px-2 py-0.5 text-[10px] font-medium text-[#202020] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                    ₹{h.total.toLocaleString("en-IN")}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-2 flex justify-between px-1 text-[10px] text-[#71717a] tabular-nums">
+          <span>00:00</span>
+          <span>12:00</span>
+          <span>23:00</span>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-[0.625rem] border border-black/[0.08]">
+        <Table>
+          <TableHeader className="bg-[#f7f7f7]">
+            <TableRow className="border-black/[0.08] hover:bg-transparent">
+              <TableHead className="text-[11px] font-medium text-[#71717a]">
+                Transaction ID
+              </TableHead>
+              <TableHead className="text-[11px] font-medium text-[#71717a]">
+                Time
+              </TableHead>
+              <TableHead className="text-right text-[11px] font-medium text-[#71717a]">
+                Amount
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.allSales.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={3}
+                  className="py-8 text-center text-[12px] text-[#71717a]"
+                >
+                  No sales today yet
+                </TableCell>
+              </TableRow>
+            ) : (
+              data.allSales.map((sale) => (
+                <TableRow
+                  key={sale.id}
+                  className="border-black/[0.06] hover:bg-[#f7f7f7]"
+                >
+                  <TableCell className="font-mono text-[12px] text-[#71717a]">
+                    {sale.id.slice(0, 12)}…
+                  </TableCell>
+                  <TableCell className="text-[12px] text-[#202020]">
+                    {new Date(sale.date).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </TableCell>
+                  <TableCell className="text-right text-[12px] font-semibold text-[#202020] tabular-nums">
+                    ₹{sale.total.toLocaleString("en-IN")}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
 }
 
 function InventoryDetails({ data }: { data: DashboardData }) {
-    return (
-        <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-4">
-                    <h4 className="text-[11px] font-bold uppercase tracking-widest text-sky-400/50">Category Distribution (By Est. Value)</h4>
-                    <div className="space-y-3">
-                        {data.inventoryByCategory.map((cat) => {
-                            const totalValue = data.inventoryByCategory.reduce((acc, c) => acc + c.value, 0)
-                            const percentage = (cat.value / (totalValue || 1)) * 100
-                            return (
-                                <div key={cat.name} className="space-y-1.5">
-                                    <div className="flex justify-between text-[11px]">
-                                        <span className="text-zinc-700 dark:text-white/70">{cat.name}</span>
-                                        <span className="text-zinc-500 dark:text-white/40">₹{cat.value.toLocaleString()} ({cat.count} items)</span>
-                                    </div>
-                                    <Progress value={percentage} className="h-1 bg-zinc-100 dark:bg-white/5" indicatorClassName="bg-sky-500" />
-                                </div>
-                            )
-                        })}
-                    </div>
+  const totalValue = data.inventoryByCategory.reduce(
+    (acc, c) => acc + c.value,
+    0
+  );
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="space-y-3">
+          <h4 className="text-[12px] font-medium text-[#202020]">
+            Category Distribution
+          </h4>
+          {data.inventoryByCategory.map((cat) => {
+            const percentage = (cat.value / (totalValue || 1)) * 100;
+            return (
+              <div key={cat.name} className="space-y-1.5">
+                <div className="flex justify-between text-[12px]">
+                  <span className="text-[#202020]">{cat.name}</span>
+                  <span className="text-[#71717a] tabular-nums">
+                    ₹{cat.value.toLocaleString("en-IN")} ({cat.count})
+                  </span>
                 </div>
-                <div className="bg-sky-50 dark:bg-sky-500/5 rounded-2xl p-6 border border-sky-200 dark:border-sky-500/10 flex flex-col justify-center items-center text-center shadow-sm dark:shadow-none">
-                    <p className="text-[11px] uppercase tracking-widest text-sky-400/40 mb-2">Total Warehouse Value</p>
-                    <p className="text-4xl font-black text-zinc-900 dark:text-white">₹{data.inventoryValue.toLocaleString()}</p>
-                    <p className="text-[11px] text-zinc-500 dark:text-white/30 mt-2">Calculated across {data.totalSKUs} unique products</p>
-                </div>
-            </div>
-
-            <div className="pt-4">
-                <h4 className="text-[11px] font-bold uppercase tracking-widest text-amber-400/50 mb-4">Urgent Low Stock Items</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {data.lowStockItems.map((item, i) => (
-                        <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.05] shadow-sm dark:shadow-none">
-                            <span className="text-xs text-zinc-800 dark:text-white/70 font-medium">{item.name}</span>
-                            <span className="text-xs font-bold text-amber-600 dark:text-amber-500">{item.qty} units left</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                <Progress
+                  value={percentage}
+                  className="h-1.5 bg-[#f7f7f7]"
+                  indicatorClassName="bg-[#3074fe]"
+                />
+              </div>
+            );
+          })}
         </div>
-    )
+
+        <div className="flex flex-col items-center justify-center rounded-[0.625rem] bg-[#f7f7f7] p-6 text-center">
+          <p className="mb-1 text-[11.5px] font-medium text-[#71717a]">
+            Total Warehouse Value
+          </p>
+          <p className="text-[26px] font-semibold tracking-[-0.02em] text-[#202020] tabular-nums">
+            ₹{data.inventoryValue.toLocaleString("en-IN")}
+          </p>
+          <p className="mt-1.5 text-[12px] text-[#71717a]">
+            Across {data.totalSKUs} unique SKUs
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h4 className="mb-3 text-[12px] font-medium text-[#202020]">
+          Low Stock Items
+        </h4>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {data.lowStockItems.map((item, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between rounded-[0.625rem] border border-black/[0.08] bg-white px-3.5 py-2.5"
+            >
+              <span className="text-[12.5px] font-medium text-[#202020]">
+                {item.name}
+              </span>
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 tabular-nums">
+                {item.qty} left
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ActivityDetails({ data }: { data: DashboardData }) {
-    return (
-        <div className="space-y-8">
-            <h4 className="text-[11px] font-bold uppercase tracking-widest text-violet-400/50">Annual Growth & Sales Volume</h4>
-            <div className="bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.04] rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
-                <Table>
-                    <TableHeader className="bg-zinc-50 dark:bg-white/[0.02]">
-                        <TableRow className="hover:bg-transparent border-zinc-200 dark:border-white/[0.05]">
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold">Month</TableHead>
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold">Transactions</TableHead>
-                            <TableHead className="text-[10px] uppercase text-zinc-500 dark:text-white/30 font-bold text-right">Volume (₹)</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {data.monthlyActivity.map((month) => (
-                            <TableRow key={month.month} className="border-zinc-100 dark:border-white/[0.03] hover:bg-zinc-50 dark:hover:bg-white/[0.01]">
-                                <TableCell className="text-xs font-bold text-zinc-800 dark:text-white/80">{month.month}</TableCell>
-                                <TableCell className="text-xs text-zinc-500 dark:text-white/50">{month.count} Sales</TableCell>
-                                <TableCell className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400/80 text-right">₹{month.revenue.toLocaleString()}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-        </div>
-    )
+  return (
+    <div className="space-y-4">
+      <h4 className="text-[12px] font-medium text-[#202020]">
+        Annual Growth &amp; Sales Volume
+      </h4>
+      <div className="overflow-hidden rounded-[0.625rem] border border-black/[0.08]">
+        <Table>
+          <TableHeader className="bg-[#f7f7f7]">
+            <TableRow className="border-black/[0.08] hover:bg-transparent">
+              <TableHead className="text-[11px] font-medium text-[#71717a]">
+                Month
+              </TableHead>
+              <TableHead className="text-[11px] font-medium text-[#71717a]">
+                Transactions
+              </TableHead>
+              <TableHead className="text-right text-[11px] font-medium text-[#71717a]">
+                Volume (₹)
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.monthlyActivity.map((month) => (
+              <TableRow
+                key={month.month}
+                className="border-black/[0.06] hover:bg-[#f7f7f7]"
+              >
+                <TableCell className="text-[12.5px] font-medium text-[#202020]">
+                  {month.month}
+                </TableCell>
+                <TableCell className="text-[12px] text-[#71717a] tabular-nums">
+                  {month.count} sales
+                </TableCell>
+                <TableCell className="text-right text-[12.5px] font-semibold text-[#3074fe] tabular-nums">
+                  ₹{month.revenue.toLocaleString("en-IN")}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
 }
 
 function RankingDetails({ data }: { data: DashboardData }) {
-    return (
-        <div className="space-y-12">
-            <div>
-                <h4 className="text-[11px] font-bold uppercase tracking-widest text-emerald-400/50 mb-6 flex items-center gap-2">
-                    <TrendingUp className="w-3.5 h-3.5" /> High Velocity Inventory
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                    {data.fastMovers.map((item, i) => (
-                        <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-white/[0.04]">
-                            <div className="flex items-center gap-3">
-                                <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 w-4">{i + 1}</span>
-                                <div>
-                                    <p className="text-xs font-medium text-zinc-800 dark:text-white/80">{item.name}</p>
-                                    <p className="text-[10px] text-zinc-500 dark:text-white/30">{item.detail}</p>
-                                </div>
-                            </div>
-                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400/80">{item.value}</span>
-                        </div>
-                    ))}
+  return (
+    <div className="space-y-8">
+      <div>
+        <h4 className="mb-4 flex items-center gap-2 text-[12px] font-medium text-[#202020]">
+          <TrendingUp className="h-3.5 w-3.5 text-[#3074fe]" />
+          High Velocity Inventory
+        </h4>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
+          {data.fastMovers.map((item, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between border-b border-black/[0.06] py-2"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-4 text-[11px] font-medium text-[#71717a] tabular-nums">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="text-[12.5px] font-medium text-[#202020]">
+                    {item.name}
+                  </p>
+                  <p className="text-[11px] text-[#71717a]">{item.detail}</p>
                 </div>
+              </div>
+              <span className="text-[12px] font-semibold text-[#202020] tabular-nums">
+                {item.value}
+              </span>
             </div>
-
-            <div>
-                <h4 className="text-[11px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 px-1 mb-6 flex items-center gap-2">
-                    <Package className="w-3.5 h-3.5" /> Static Stock (No Sales)
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                    {data.deadStock.map((item, i) => (
-                        <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-white/[0.04]">
-                            <div className="flex items-center gap-3">
-                                <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 w-4">{i + 1}</span>
-                                <div>
-                                    <p className="text-xs font-medium text-zinc-600 dark:text-white/60">{item.name}</p>
-                                    <p className="text-[10px] text-zinc-500 dark:text-white/30">Cost Value: {item.value}</p>
-                                </div>
-                            </div>
-                            <span className="text-[10px] font-bold text-zinc-400 dark:text-white/20 uppercase tracking-tighter">Needs Attention</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+          ))}
         </div>
-    )
+      </div>
+
+      <div>
+        <h4 className="mb-4 flex items-center gap-2 text-[12px] font-medium text-[#202020]">
+          <Package className="h-3.5 w-3.5 text-[#71717a]" />
+          Static Stock (No Sales)
+        </h4>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
+          {data.deadStock.map((item, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between border-b border-black/[0.06] py-2"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-4 text-[11px] font-medium text-[#71717a] tabular-nums">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="text-[12.5px] font-medium text-[#202020]">
+                    {item.name}
+                  </p>
+                  <p className="text-[11px] text-[#71717a]">
+                    Cost Value: {item.value}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-[#f7f7f7] px-2 py-0.5 text-[10.5px] font-medium text-[#71717a]">
+                Review
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
-// ─── Ranked List Panel ──────────────────────────────────────────────────────────
 function RankedPanel({
-    title,
-    subtitle,
-    items,
-    icon: Icon
+  items,
 }: {
-    title: string
-    subtitle: string
-    items: { name: string; detail: string; value: string }[]
-    icon?: any
+  items: { name: string; detail: string; value: string }[];
 }) {
-    return (
-        <div className="space-y-0">
-            {items.length === 0 ? (
-                <p className="text-xs text-zinc-500 dark:text-white/20 text-center py-4">No data yet</p>
-            ) : (
-                items.slice(0, 5).map((item, i) => (
-                    <div
-                        key={i}
-                        className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-white/[0.04] last:border-0"
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <span className="text-[10px] font-semibold text-zinc-400 dark:text-white/15 w-4 text-right tabular-nums">
-                                {i + 1}
-                            </span>
-                            <div>
-                                <p className="text-xs font-medium text-zinc-900 dark:text-white/70">
-                                    {item.name}
-                                </p>
-                                <p className="text-[10px] text-zinc-500 dark:text-white/30">
-                                    {item.detail}
-                                </p>
-                            </div>
-                        </div>
-                        <span className="text-xs font-semibold text-zinc-700 dark:text-white/50 tabular-nums">
-                            {item.value}
-                        </span>
-                    </div>
-                ))
-            )}
-        </div>
-    )
+  return (
+    <div className="space-y-0">
+      {items.length === 0 ? (
+        <p className="py-5 text-center text-[12px] text-[#71717a]">
+          No data yet
+        </p>
+      ) : (
+        items.slice(0, 5).map((item, i) => (
+          <div
+            key={i}
+            className="flex items-center justify-between border-b border-black/[0.06] py-2.5 last:border-0"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="w-4 shrink-0 text-right text-[11px] font-medium text-[#71717a] tabular-nums">
+                {i + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[12.5px] font-medium text-[#202020]">
+                  {item.name}
+                </p>
+                <p className="truncate text-[11px] text-[#71717a]">
+                  {item.detail}
+                </p>
+              </div>
+            </div>
+            <span className="ml-3 shrink-0 text-[12px] font-semibold text-[#202020] tabular-nums">
+              {item.value}
+            </span>
+          </div>
+        ))
+      )}
+    </div>
+  );
 }
 
-// Module-level in-memory cache to prevent loading spinners on page navigation
 let cachedDashboardData: DashboardData | null = null;
 
-// ─── Data Fetching ──────────────────────────────────────────────────────────────
 async function fetchDashboardData(): Promise<DashboardData> {
-    const bizId = typeof window !== "undefined" ? localStorage.getItem("bhogal_active_business_id") : null;
-    const res = await fetch("/api/dashboard", {
-        cache: "no-store",
-        headers: bizId ? { "x-business-id": bizId } : undefined,
-    });
-    const json = await res.json();
-    const raw = json?.data ?? {};
-    const totalRevenue = Number(raw?.sales?.totalRevenueMinor ?? 0) / 100;
-    const normalized: DashboardData = {
-        todaySales: Number(raw.todaySales ?? totalRevenue ?? 0),
-        yesterdaySales: Number(raw.yesterdaySales ?? 0),
-        monthRevenue: Number(raw.monthRevenue ?? totalRevenue ?? 0),
-        inventoryValue: Number(raw.inventoryValue ?? 0),
-        totalSKUs: Number(raw.totalSKUs ?? 0),
-        lowStockCount: Number(raw?.inventory?.lowStockCount ?? raw.lowStockCount ?? 0),
-        fastMovers: Array.isArray(raw.fastMovers) ? raw.fastMovers : [],
-        deadStock: Array.isArray(raw.deadStock) ? raw.deadStock : [],
-        lowStockItems: Array.isArray(raw.lowStockItems) ? raw.lowStockItems : [],
-        dailySales: Array.isArray(raw.dailySales) ? raw.dailySales : [],
-        dailySalesMap: Array.isArray(raw.dailySalesMap) ? raw.dailySalesMap : [],
-        hourlySales: Array.isArray(raw.hourlySales) ? raw.hourlySales : [],
-        inventoryByCategory: Array.isArray(raw.inventoryByCategory) ? raw.inventoryByCategory : [],
-        monthlyActivity: Array.isArray(raw.monthlyActivity) ? raw.monthlyActivity : [],
-        allSales: Array.isArray(raw.allSales) ? raw.allSales : [],
-    };
-    cachedDashboardData = normalized;
-    return normalized;
+  const bizId =
+    typeof window !== "undefined"
+      ? localStorage.getItem("bhogal_active_business_id")
+      : null;
+  const res = await fetch("/api/dashboard", {
+    cache: "no-store",
+    headers: bizId ? { "x-business-id": bizId } : undefined,
+  });
+  const json = await res.json();
+  const raw = json?.data ?? {};
+  const totalRevenue = Number(raw?.sales?.totalRevenueMinor ?? 0) / 100;
+  const normalized: DashboardData = {
+    todaySales: Number(raw.todaySales ?? totalRevenue ?? 0),
+    yesterdaySales: Number(raw.yesterdaySales ?? 0),
+    monthRevenue: Number(raw.monthRevenue ?? totalRevenue ?? 0),
+    inventoryValue: Number(raw.inventoryValue ?? 0),
+    totalSKUs: Number(raw.totalSKUs ?? 0),
+    lowStockCount: Number(
+      raw?.inventory?.lowStockCount ?? raw.lowStockCount ?? 0
+    ),
+    fastMovers: Array.isArray(raw.fastMovers) ? raw.fastMovers : [],
+    deadStock: Array.isArray(raw.deadStock) ? raw.deadStock : [],
+    lowStockItems: Array.isArray(raw.lowStockItems) ? raw.lowStockItems : [],
+    dailySales: Array.isArray(raw.dailySales) ? raw.dailySales : [],
+    dailySalesMap: Array.isArray(raw.dailySalesMap) ? raw.dailySalesMap : [],
+    hourlySales: Array.isArray(raw.hourlySales) ? raw.hourlySales : [],
+    inventoryByCategory: Array.isArray(raw.inventoryByCategory)
+      ? raw.inventoryByCategory
+      : [],
+    monthlyActivity: Array.isArray(raw.monthlyActivity)
+      ? raw.monthlyActivity
+      : [],
+    allSales: Array.isArray(raw.allSales) ? raw.allSales : [],
+  };
+  cachedDashboardData = normalized;
+  return normalized;
 }
 
-import { toast } from "sonner"
-
-// ─── Main Dashboard ─────────────────────────────────────────────────────────────
 export default function DashboardPage() {
-    const router = useRouter()
-    const [data, setData] = useState<DashboardData | null>(cachedDashboardData)
-    const [loading, setLoading] = useState(!cachedDashboardData)
-    const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const router = useRouter();
+  const [data, setData] = useState<DashboardData | null>(cachedDashboardData);
+  const [loading, setLoading] = useState(!cachedDashboardData);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [viewFilter, setViewFilter] = useState<DashboardViewFilter>("all");
+  const [launchingSale, setLaunchingSale] = useState(false);
 
-    const loadData = () => {
-        fetchDashboardData()
-            .then(newData => {
-                setData(newData)
-            })
-            .catch((err) => {
-                console.error(err)
-                if (err.message?.includes("fetch failed") || err.code === "PGRST301") {
-                    toast.error("Database Connection Failed. Check if Supabase is active.")
-                }
-            })
-            .finally(() => setLoading(false))
-    }
-
-    useEffect(() => {
-        loadData()
-
-        // Listen for database changes on sales & products tables
-        const salesChannel = supabase
-            .channel("dashboard-realtime")
-            .on("postgres_changes", { event: "*", schema: "public", table: "sales" }, () => {
-                loadData()
-            })
-            .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => {
-                loadData()
-            })
-            .subscribe()
-
-        return () => {
-            supabase.removeChannel(salesChannel)
+  const loadData = () => {
+    fetchDashboardData()
+      .then((newData) => setData(newData))
+      .catch((err) => {
+        console.error(err);
+        if (err.message?.includes("fetch failed") || err.code === "PGRST301") {
+          toast.error(
+            "Database Connection Failed. Check if Supabase is active."
+          );
         }
-    }, [])
+      })
+      .finally(() => setLoading(false));
+  };
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <Loader2 className="h-6 w-6 text-zinc-500 dark:text-white/30 animate-spin" />
-            </div>
-        )
-    }
+  useEffect(() => {
+    loadData();
 
-    if (!data) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <p className="text-zinc-500 dark:text-white/30 text-sm">Failed to load dashboard data</p>
-            </div>
-        )
-    }
+    const salesChannel = supabase
+      .channel("dashboard-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "sales" },
+        () => loadData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        () => loadData()
+      )
+      .subscribe();
 
-    const salesTrend = data.yesterdaySales > 0
-        ? ((data.todaySales - data.yesterdaySales) / data.yesterdaySales * 100).toFixed(1)
-        : "0"
-    const salesTrendUp = data.todaySales >= data.yesterdaySales
+    return () => {
+      supabase.removeChannel(salesChannel);
+    };
+  }, []);
 
+  if (loading) {
     return (
-        <div className="space-y-6 max-w-6xl">
-            {/* Heatmap Section (Top priority on mobile and desktop) */}
-            <DashboardSection
-                title="System Activity"
-                subtitle="Annual transaction consistency"
-                icon={Zap}
-                className="w-full"
-                details={<ActivityDetails data={data} />}
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-[#71717a]" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-[13.5px] text-[#71717a]">
+          Failed to load dashboard data
+        </p>
+      </div>
+    );
+  }
+
+  const salesTrend =
+    data.yesterdaySales > 0
+      ? (
+          ((data.todaySales - data.yesterdaySales) / data.yesterdaySales) *
+          100
+        ).toFixed(1)
+      : "0";
+  const salesTrendUp = data.todaySales >= data.yesterdaySales;
+
+  const showSales = viewFilter === "all" || viewFilter === "sales";
+  const showInventory = viewFilter === "all" || viewFilter === "inventory";
+  const showActivity = viewFilter === "all" || viewFilter === "activity";
+
+  return (
+    <div className="taste-scope space-y-8">
+      {/* Filter Pills with Spring Glider */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <TastePillTrack
+          value={viewFilter}
+          onChange={setViewFilter}
+          options={[
+            { value: "all", label: "All" },
+            { value: "sales", label: "Sales" },
+            { value: "inventory", label: "Inventory" },
+            { value: "activity", label: "Activity" },
+          ]}
+        />
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#f7f7f7] px-3 py-1 text-[11.5px] font-medium text-[#71717a]">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Live sync active
+        </span>
+      </div>
+
+      {/* 25/75 Editorial Intro + KPI Vitals Grid */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
+        <div className="min-w-0 space-y-4">
+          <h1 className="text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-[#202020] text-balance">
+            Workshop overview
+          </h1>
+          <p className="text-[14px] leading-[1.5] text-[#71717a] text-pretty">
+            Live revenue velocity, stock health, and daily transaction consistency.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setLaunchingSale(true);
+                router.push("/dashboard/sale");
+              }}
+              className="taste-btn-primary inline-flex min-h-[28px] cursor-pointer items-center px-3 py-1.5 text-[12.5px] font-medium"
             >
-                <StreakHeatmap data={data.dailySalesMap} onDayClick={setSelectedDate} />
-            </DashboardSection>
-
-            {/* ── Header (Desktop Only) ─────────────────────────────────────── */}
-            <div className="hidden md:flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                        Executive Dashboard
-                    </h1>
-                    <p className="text-[12px] text-zinc-500 dark:text-white/30 mt-1">
-                        Consolidated overview of shop performance and inventory health.
-                    </p>
-                </div>
-                <div className="px-3 py-1.5 rounded-full bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/5 flex items-center gap-2 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[10px] font-bold text-zinc-700 dark:text-white/40 uppercase tracking-widest leading-none">Live System Online</span>
-                </div>
-            </div>
-
-            {/* ── Row 1: Quick Actions (Desktop Only) ───────────────────── */}
-            <div className="hidden md:flex flex-wrap gap-2">
-                <button
-                    onClick={() => router.push("/dashboard/sale")}
-                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
-                >
-                    <Zap className="h-3.5 w-3.5 text-emerald-500 fill-emerald-500" />
-                    Launch Quick Sale
-                </button>
-                <button
-                    onClick={() => router.push("/dashboard/inventory")}
-                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
-                >
-                    <Plus className="h-3.5 w-3.5 text-sky-500" />
-                    New Entry
-                </button>
-                <button
-                    onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-                    className="flex items-center gap-1.5 rounded-lg border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-[0_2px_6px_rgba(0,0,0,0.06)] active:scale-[0.98]"
-                >
-                    <Truck className="h-3.5 w-3.5 text-amber-500" />
-                    Incoming Stock
-                </button>
-            </div>
-
-            {/* ── Row 2: Performance Vitals ───────────────────── */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <MetricCard
-                    label="Revenue Today"
-                    value={`₹${data.todaySales.toLocaleString("en-IN")}`}
-                    sub="vs yesterday"
-                    icon={DollarSign}
-                    trend={{ value: `${salesTrendUp ? "+" : ""}${salesTrend}%`, up: salesTrendUp }}
-                    gradient=""
-                />
-                <MetricCard
-                    label="Period Growth"
-                    value={`₹${data.monthRevenue.toLocaleString("en-IN")}`}
-                    sub="this month"
-                    icon={TrendingUp}
-                    gradient=""
-                />
-                <MetricCard
-                    label="Inventory Value"
-                    value={`₹${data.inventoryValue.toLocaleString("en-IN")}`}
-                    sub={`${data.totalSKUs} unique SKUs`}
-                    icon={Package}
-                    gradient=""
-                />
-                <MetricCard
-                    label="Critical Alerts"
-                    value={String(data.lowStockCount)}
-                    sub="low stock items"
-                    icon={AlertTriangle}
-                    trend={data.lowStockCount > 0 ? { value: "Action Req", up: false } : undefined}
-                    gradient=""
-                />
-            </div>
-
-            {/* ── Main Grid ──────────────────────────────────────── */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-                {/* Analytics Snapshot */}
-                <DashboardSection
-                    title="Revenue & Growth Dynamics"
-                    subtitle="30-day transaction analysis"
-                    icon={BarChart3}
-                    className="lg:col-span-3 hidden lg:block"
-                    details={<RevenueDetails data={data} />}
-                >
-                    <SalesTrendChart data={data.dailySales} total={data.monthRevenue} />
-                </DashboardSection>
-
-                {/* Performance Ranking */}
-                <DashboardSection
-                    title="High-Velocity Items"
-                    subtitle="Top movers by volume"
-                    icon={TrendingUp}
-                    className="lg:col-span-2"
-                    details={<RankingDetails data={data} />}
-                >
-                    <RankedPanel
-                        title="Fast Moving Items"
-                        subtitle="Highest turnover"
-                        items={data.fastMovers}
-                        icon={TrendingUp}
-                    />
-                </DashboardSection>
-
-                {/* Dead Stock / Alert Section */}
-                <DashboardSection
-                    title="Depleted & Static Inventory"
-                    subtitle="Items requiring immediate review"
-                    icon={AlertTriangle}
-                    className="lg:col-span-2"
-                    details={<InventoryDetails data={data} />}
-                >
-                    <div className="space-y-4">
-                        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/5 border border-amber-200 dark:border-amber-500/10 mb-4">
-                            <p className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-500/50 mb-1">Stock Warning</p>
-                            <p className="text-xs text-amber-900/70 dark:text-amber-200/70">{data.lowStockCount} items have reached their reorder threshold.</p>
-                        </div>
-                        <RankedPanel
-                            title="Slow Moving"
-                            subtitle="Zero sales recorded"
-                            items={data.deadStock}
-                            icon={Package}
-                        />
-                    </div>
-                </DashboardSection>
-
-                {/* Inventory Snapshot */}
-                <DashboardSection
-                    title="Category distribution"
-                    subtitle="Warehouse value allocation"
-                    icon={Layers}
-                    className="lg:col-span-3"
-                    details={<InventoryDetails data={data} />}
-                >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-3">
-                            {data.inventoryByCategory.slice(0, 4).map((cat) => (
-                                <div key={cat.name} className="flex justify-between items-center text-[11px] py-1 border-b border-zinc-200 dark:border-white/[0.04]">
-                                    <span className="text-zinc-600 dark:text-white/50">{cat.name}</span>
-                                    <span className="text-zinc-900 dark:text-white/80 font-bold">₹{cat.value.toLocaleString()}</span>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="flex flex-col justify-center items-center p-4 bg-white/40 dark:bg-white/[0.02] rounded-xl border border-white/60 dark:border-white/[0.05] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
-                            <p className="text-[10px] uppercase tracking-widest text-zinc-500 dark:text-white/30 mb-1">Total Items</p>
-                            <p className="text-2xl font-black text-zinc-900 dark:text-white">{data.totalSKUs}</p>
-                            <button
-                                onClick={() => router.push("/dashboard/inventory")}
-                                className="mt-3 text-[10px] font-bold text-sky-400/80 hover:text-sky-400 transition-colors uppercase tracking-widest"
-                            >
-                                View Inventory
-                            </button>
-                        </div>
-                    </div>
-                </DashboardSection>
-            </div>
-
-            <DailySalesModal date={selectedDate} onClose={() => setSelectedDate(null)} />
+              <MorphingLabel
+                active={launchingSale}
+                idle={
+                  <>
+                    <Zap className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>Quick Sale</span>
+                  </>
+                }
+                done={<span>Opening…</span>}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/inventory")}
+              className="taste-btn-secondary inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-medium"
+            >
+              <Plus className="h-3.5 w-3.5 text-[#71717a]" strokeWidth={1.75} />
+              <span>New Entry</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                router.push("/dashboard/inventory?action=update-stock")
+              }
+              className="taste-btn-secondary inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-medium"
+            >
+              <Truck className="h-3.5 w-3.5 text-[#71717a]" strokeWidth={1.75} />
+              <span>Stock In</span>
+            </button>
+          </div>
         </div>
-    )
+
+        <div className="grid min-w-0 grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Revenue Today"
+            value={`₹${data.todaySales.toLocaleString("en-IN")}`}
+            sub="vs yesterday"
+            icon={DollarSign}
+            featured
+            trend={{
+              value: `${salesTrendUp ? "+" : ""}${salesTrend}%`,
+              up: salesTrendUp,
+            }}
+          />
+          <MetricCard
+            label="Monthly Revenue"
+            value={`₹${data.monthRevenue.toLocaleString("en-IN")}`}
+            sub="this month"
+            icon={TrendingUp}
+          />
+          <MetricCard
+            label="Inventory Value"
+            value={`₹${data.inventoryValue.toLocaleString("en-IN")}`}
+            sub={`${data.totalSKUs} SKUs`}
+            icon={Package}
+          />
+          <MetricCard
+            label="Low Stock"
+            value={String(data.lowStockCount)}
+            sub="items to reorder"
+            icon={AlertTriangle}
+            trend={
+              data.lowStockCount > 0
+                ? { value: "Review", up: false }
+                : undefined
+            }
+          />
+        </div>
+      </div>
+
+      {/* Activity Heatmap */}
+      {showActivity && (
+        <DashboardSection
+          title="System Activity"
+          subtitle="Annual transaction consistency"
+          icon={Zap}
+          className="w-full"
+          details={<ActivityDetails data={data} />}
+        >
+          <StreakHeatmap
+            data={data.dailySalesMap}
+            onDayClick={setSelectedDate}
+          />
+        </DashboardSection>
+      )}
+
+      {/* Main Bento Grid */}
+      {(showSales || showInventory) && (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+          {showSales && (
+            <>
+              <DashboardSection
+                title="Revenue & Growth Dynamics"
+                subtitle="30-day transaction analysis"
+                icon={BarChart3}
+                className="lg:col-span-3"
+                details={<RevenueDetails data={data} />}
+              >
+                <SalesTrendChart
+                  data={data.dailySales}
+                  total={data.monthRevenue}
+                />
+              </DashboardSection>
+
+              <DashboardSection
+                title="High-Velocity Items"
+                subtitle="Top movers by volume"
+                icon={TrendingUp}
+                className="lg:col-span-2"
+                details={<RankingDetails data={data} />}
+              >
+                <RankedPanel items={data.fastMovers} />
+              </DashboardSection>
+            </>
+          )}
+
+          {showInventory && (
+            <>
+              <DashboardSection
+                title="Depleted & Static Inventory"
+                subtitle="Items requiring review"
+                icon={AlertTriangle}
+                className="lg:col-span-2"
+                details={<InventoryDetails data={data} />}
+              >
+                <div className="space-y-4">
+                  <div className="rounded-[0.625rem] bg-[#f7f7f7] p-3.5">
+                    <p className="text-[11px] font-medium text-[#202020]">
+                      Reorder Threshold
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[#71717a]">
+                      {data.lowStockCount} items have reached their minimum
+                      stock level.
+                    </p>
+                  </div>
+                  <RankedPanel items={data.deadStock} />
+                </div>
+              </DashboardSection>
+
+              <DashboardSection
+                title="Category Distribution"
+                subtitle="Warehouse value allocation"
+                icon={Layers}
+                className="lg:col-span-3"
+                details={<InventoryDetails data={data} />}
+              >
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="space-y-2.5">
+                    {data.inventoryByCategory.slice(0, 4).map((cat) => (
+                      <div
+                        key={cat.name}
+                        className="flex items-center justify-between border-b border-black/[0.06] py-1.5 text-[12.5px] last:border-0"
+                      >
+                        <span className="text-[#71717a]">{cat.name}</span>
+                        <span className="font-semibold text-[#202020] tabular-nums">
+                          ₹{cat.value.toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-col items-center justify-center rounded-[0.625rem] bg-[#f7f7f7] p-5 text-center">
+                    <p className="text-[11.5px] font-medium text-[#71717a]">
+                      Total SKUs
+                    </p>
+                    <p className="mt-1 text-[24px] font-semibold tracking-[-0.02em] text-[#202020] tabular-nums">
+                      {data.totalSKUs}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => router.push("/dashboard/inventory")}
+                      className="taste-btn-secondary mt-3 cursor-pointer px-3 py-1 text-[12px] font-medium"
+                    >
+                      View Inventory
+                    </button>
+                  </div>
+                </div>
+              </DashboardSection>
+            </>
+          )}
+        </div>
+      )}
+
+      <DailySalesModal
+        date={selectedDate}
+        onClose={() => setSelectedDate(null)}
+      />
+    </div>
+  );
 }

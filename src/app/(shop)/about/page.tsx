@@ -2,7 +2,7 @@
 "use client";
 
 import { Sparkles, ShieldCheck, Wrench, Package, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 
 export default function AboutPage() {
     return (

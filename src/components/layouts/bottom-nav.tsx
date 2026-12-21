@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/ui/app-link";
+import { usePathname } from "@/lib/navigation";
 import { Home, ShoppingBag, Wrench, ShoppingCart, Phone } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { cn } from "@/lib/utils";

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Loader2, CalendarDays, Bike, Wrench, ChevronUp, ChevronDown } from "lucide-react";
 
 function getTomorrow(): string {
