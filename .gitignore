@@ -36,6 +36,11 @@ yarn-error.log*
 !.dev.vars.example
 !.env.example
 
+# local databases - never commit runtime/user data
+*.db
+*.sqlite
+*.sqlite3
+
 # Cloudflare / Wrangler / OpenNext local artifacts
 .wrangler/
 .open-next/
