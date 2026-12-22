@@ -37,8 +37,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import jsPDF from "jspdf"
-import autoTable from "jspdf-autotable"
+// jsPDF & jspdf-autotable are dynamically imported on PDF export to keep initial bundle light
 // import * as XLSX from "xlsx" // Removed due to install issues
 
 interface RestockSheetProps {
@@ -185,6 +184,10 @@ export function RestockSheet({ open, onOpenChange, products, onOrderGenerated }:
 
                 // 3. Generate File
                 if (format === 'pdf') {
+                    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+                        import("jspdf"),
+                        import("jspdf-autotable"),
+                    ])
                     const doc = new jsPDF()
 
                     // Header

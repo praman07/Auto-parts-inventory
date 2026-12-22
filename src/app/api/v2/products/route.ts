@@ -31,26 +31,21 @@ export async function GET(request: Request) {
   const { ctx, db, errorResponse } = await authorizeRequest(request, "inventory.read");
   if (errorResponse) return errorResponse;
 
-  const rl = await checkRateLimit(db, {
-    key: `rl:products:read:${ctx.businessId}:${ctx.userId}`,
-    limit: 120,
-    windowSeconds: 60,
-  });
-  if (!rl.allowed) {
-    logApiMetric({ route: "/api/v2/products", businessId: ctx.businessId, durationMs: performance.now() - start, rateLimited: true, status: 429 });
-    return rateLimitExceededResponse(rl.retryAfterSeconds);
-  }
-
   const url = new URL(request.url);
   const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") ?? 100)), 200);
   const cursor = url.searchParams.get("cursor") ?? undefined;
 
-  // Use syncMeta cache version for invalidation (bumped on create/delete mutations)
-  const cacheVerRow = await db
-    .prepare(`SELECT value FROM sync_meta WHERE key = ?`)
-    .bind(`products_cache_version:${ctx.businessId}`)
-    .first<{ value: string }>();
-  const cacheVersion = Number(cacheVerRow?.value ?? 0);
+  // Use sync_meta cache version if present; fall back safely to 0 if table is absent in D1
+  let cacheVersion = 0;
+  try {
+    const cacheVerRow = await db
+      .prepare(`SELECT value FROM sync_meta WHERE key = ?`)
+      .bind(`products_cache_version:${ctx.businessId}`)
+      .first<{ value: string }>();
+    cacheVersion = Number(cacheVerRow?.value ?? 0);
+  } catch {
+    cacheVersion = 0;
+  }
 
   const cacheKey = buildTenantCacheKey({
     businessId: ctx.businessId,
@@ -101,10 +96,10 @@ export async function GET(request: Request) {
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;
   const last = page[page.length - 1];
-  const nextCursor = last ? `${last.updated_at}|${last.id}` : undefined;
+  const nextCursor = hasMore && last ? `${last.updated_at}|${last.id}` : undefined;
 
   const payload = { data: page, limit, nextCursor, hasMore };
-  await putCachedTenantJson(cacheKey, payload, 30);
+  void putCachedTenantJson(cacheKey, payload, 30);
 
   logApiMetric({ route: "/api/v2/products", businessId: ctx.businessId, durationMs: performance.now() - start, cacheHit: false, status: 200 });
   return Response.json(payload, { headers: { "Cache-Control": "private, max-age=30" } });

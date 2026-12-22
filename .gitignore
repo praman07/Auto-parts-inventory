@@ -34,8 +34,6 @@ yarn-error.log*
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
-.env
-.env.*
 !.env.example
 
 # Cloudflare / Wrangler / OpenNext local artifacts

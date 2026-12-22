@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node -e \"const fs=require('fs'); if(fs.existsSync('dist/server/server.mjs')) fs.copyFileSync('dist/server/server.mjs','dist/server/server.js')\"",
     "start": "vite preview",
     "lint": "eslint"
   },

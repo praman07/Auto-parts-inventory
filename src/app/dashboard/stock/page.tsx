@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Boxes, Plus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Boxes, Plus, ScanBarcode } from "lucide-react";
 import { useRouter } from "@/lib/navigation";
 import { useTenant } from "@/context/tenant-context";
 import {
   PageContainer,
   PageHeader,
   PrimaryButton,
+  SecondaryButton,
   SearchField,
   FilterBar,
   StatusBadge,
@@ -96,13 +97,22 @@ export default function StockMovementsPage() {
         title="Stock"
         description="Track every item added, sold, adjusted, or returned."
         action={
-          <PrimaryButton
-            type="button"
-            onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-          >
-            <Plus className="h-4 w-4" />
-            <span>Receive Stock</span>
-          </PrimaryButton>
+          <>
+            <SecondaryButton
+              type="button"
+              onClick={() => router.push("/dashboard/stock/scan")}
+            >
+              <ScanBarcode className="h-4 w-4" />
+              <span>Scan to Order</span>
+            </SecondaryButton>
+            <PrimaryButton
+              type="button"
+              onClick={() => router.push("/dashboard/inventory?action=update-stock")}
+            >
+              <Plus className="h-4 w-4" />
+              <span>Receive Stock</span>
+            </PrimaryButton>
+          </>
         }
       />
 
