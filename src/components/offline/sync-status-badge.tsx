@@ -20,12 +20,14 @@ export function SyncStatusBadge() {
 
   const refreshCounts = useCallback(async () => {
     if (!activeBusiness) return;
-    const ops = await offlineDb.outbox
-      .where("businessId")
-      .equals(activeBusiness.id)
-      .toArray();
-    setPendingCount(ops.filter((o) => o.status === "pending" || o.status === "failed").length);
-    setConflictCount(ops.filter((o) => o.status === "conflict").length);
+    if (typeof document !== "undefined" && document.hidden) return;
+    const [pending, failed, conflicts] = await Promise.all([
+      offlineDb.outbox.where("businessId").equals(activeBusiness.id).filter((o) => o.status === "pending").count(),
+      offlineDb.outbox.where("businessId").equals(activeBusiness.id).filter((o) => o.status === "failed").count(),
+      offlineDb.outbox.where("businessId").equals(activeBusiness.id).filter((o) => o.status === "conflict").count(),
+    ]);
+    setPendingCount(pending + failed);
+    setConflictCount(conflicts);
   }, [activeBusiness]);
 
   useEffect(() => {

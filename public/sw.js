@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "bhogal-auto-v3";
+﻿const CACHE_NAME = "bhogal-auto-v4";
 const CACHE_PREFIX = "bhogal-auto-";
 
 const SHELL_ROUTES = [
@@ -125,8 +125,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Content-hashed Next.js build chunks: Strict cache-first (no background revalidation)
-  const isImmutableNextAsset = url.pathname.startsWith("/_next/static/");
+  // Content-hashed build chunks (Vite /assets/* & legacy /_next/static/*): Strict cache-first (no background revalidation)
+  const isImmutableNextAsset =
+    url.pathname.startsWith("/assets/") || url.pathname.startsWith("/_next/static/");
   if (isImmutableNextAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {

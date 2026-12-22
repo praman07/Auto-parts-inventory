@@ -43,6 +43,7 @@ import { Route as ApiV2BusinessesRouteImport } from './routes/api/v2/businesses'
 import { Route as ApiV2CatalogRouteImport } from './routes/api/v2/catalog'
 import { Route as ApiV2CustomersRouteImport } from './routes/api/v2/customers'
 import { Route as ApiV2ProductsRouteImport } from './routes/api/v2/products'
+import { Route as ApiV2PurchaseOrdersRouteImport } from './routes/api/v2/purchase-orders'
 import { Route as ApiV2ReportsRouteImport } from './routes/api/v2/reports'
 import { Route as ApiV2SalesRouteImport } from './routes/api/v2/sales'
 import { Route as ApiV2StockRouteImport } from './routes/api/v2/stock'
@@ -75,6 +76,7 @@ import { Route as ApiV2SyncPushRouteImport } from './routes/api/v2/sync/push'
 import { Route as DashboardInventoryNewIndexRouteImport } from './routes/dashboard/inventory/new/index'
 import { Route as DashboardOrdersIdIndexRouteImport } from './routes/dashboard/orders/$id/index'
 import { Route as DashboardOrdersRequestsIndexRouteImport } from './routes/dashboard/orders/requests/index'
+import { Route as DashboardStockScanIndexRouteImport } from './routes/dashboard/stock/scan/index'
 import { Route as ApiPlatformBusinessesIdStatusRouteImport } from './routes/api/platform/businesses/$id/status'
 import { Route as ApiV2ProductsIdBarcodesRouteImport } from './routes/api/v2/products/$id/barcodes'
 import { Route as ApiV2SalesIdCancelRouteImport } from './routes/api/v2/sales/$id/cancel'
@@ -248,6 +250,11 @@ const ApiV2ProductsRoute = ApiV2ProductsRouteImport.update({
   path: '/api/v2/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV2PurchaseOrdersRoute = ApiV2PurchaseOrdersRouteImport.update({
+  id: '/api/v2/purchase-orders',
+  path: '/api/v2/purchase-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV2ReportsRoute = ApiV2ReportsRouteImport.update({
   id: '/api/v2/reports',
   path: '/api/v2/reports',
@@ -412,6 +419,11 @@ const DashboardOrdersRequestsIndexRoute =
     path: '/orders/requests/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardStockScanIndexRoute = DashboardStockScanIndexRouteImport.update({
+  id: '/stock/scan/',
+  path: '/stock/scan/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const ApiPlatformBusinessesIdStatusRoute =
   ApiPlatformBusinessesIdStatusRouteImport.update({
     id: '/$id/status',
@@ -455,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/api/v2/catalog': typeof ApiV2CatalogRoute
   '/api/v2/customers': typeof ApiV2CustomersRoute
   '/api/v2/products': typeof ApiV2ProductsRouteWithChildren
+  '/api/v2/purchase-orders': typeof ApiV2PurchaseOrdersRoute
   '/api/v2/reports': typeof ApiV2ReportsRoute
   '/api/v2/sales': typeof ApiV2SalesRouteWithChildren
   '/api/v2/stock': typeof ApiV2StockRoute
@@ -495,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/inventory/new/': typeof DashboardInventoryNewIndexRoute
   '/dashboard/orders/$id/': typeof DashboardOrdersIdIndexRoute
   '/dashboard/orders/requests/': typeof DashboardOrdersRequestsIndexRoute
+  '/dashboard/stock/scan/': typeof DashboardStockScanIndexRoute
   '/api/platform/businesses/$id/status': typeof ApiPlatformBusinessesIdStatusRoute
   '/api/v2/products/$id/barcodes': typeof ApiV2ProductsIdBarcodesRoute
   '/api/v2/sales/$id/cancel': typeof ApiV2SalesIdCancelRoute
@@ -524,6 +538,7 @@ export interface FileRoutesByTo {
   '/api/v2/catalog': typeof ApiV2CatalogRoute
   '/api/v2/customers': typeof ApiV2CustomersRoute
   '/api/v2/products': typeof ApiV2ProductsRouteWithChildren
+  '/api/v2/purchase-orders': typeof ApiV2PurchaseOrdersRoute
   '/api/v2/reports': typeof ApiV2ReportsRoute
   '/api/v2/sales': typeof ApiV2SalesRouteWithChildren
   '/api/v2/stock': typeof ApiV2StockRoute
@@ -564,6 +579,7 @@ export interface FileRoutesByTo {
   '/dashboard/inventory/new': typeof DashboardInventoryNewIndexRoute
   '/dashboard/orders/$id': typeof DashboardOrdersIdIndexRoute
   '/dashboard/orders/requests': typeof DashboardOrdersRequestsIndexRoute
+  '/dashboard/stock/scan': typeof DashboardStockScanIndexRoute
   '/api/platform/businesses/$id/status': typeof ApiPlatformBusinessesIdStatusRoute
   '/api/v2/products/$id/barcodes': typeof ApiV2ProductsIdBarcodesRoute
   '/api/v2/sales/$id/cancel': typeof ApiV2SalesIdCancelRoute
@@ -596,6 +612,7 @@ export interface FileRoutesById {
   '/api/v2/catalog': typeof ApiV2CatalogRoute
   '/api/v2/customers': typeof ApiV2CustomersRoute
   '/api/v2/products': typeof ApiV2ProductsRouteWithChildren
+  '/api/v2/purchase-orders': typeof ApiV2PurchaseOrdersRoute
   '/api/v2/reports': typeof ApiV2ReportsRoute
   '/api/v2/sales': typeof ApiV2SalesRouteWithChildren
   '/api/v2/stock': typeof ApiV2StockRoute
@@ -636,6 +653,7 @@ export interface FileRoutesById {
   '/dashboard/inventory/new/': typeof DashboardInventoryNewIndexRoute
   '/dashboard/orders/$id/': typeof DashboardOrdersIdIndexRoute
   '/dashboard/orders/requests/': typeof DashboardOrdersRequestsIndexRoute
+  '/dashboard/stock/scan/': typeof DashboardStockScanIndexRoute
   '/api/platform/businesses/$id/status': typeof ApiPlatformBusinessesIdStatusRoute
   '/api/v2/products/$id/barcodes': typeof ApiV2ProductsIdBarcodesRoute
   '/api/v2/sales/$id/cancel': typeof ApiV2SalesIdCancelRoute
@@ -668,6 +686,7 @@ export interface FileRouteTypes {
     | '/api/v2/catalog'
     | '/api/v2/customers'
     | '/api/v2/products'
+    | '/api/v2/purchase-orders'
     | '/api/v2/reports'
     | '/api/v2/sales'
     | '/api/v2/stock'
@@ -708,6 +727,7 @@ export interface FileRouteTypes {
     | '/dashboard/inventory/new/'
     | '/dashboard/orders/$id/'
     | '/dashboard/orders/requests/'
+    | '/dashboard/stock/scan/'
     | '/api/platform/businesses/$id/status'
     | '/api/v2/products/$id/barcodes'
     | '/api/v2/sales/$id/cancel'
@@ -737,6 +757,7 @@ export interface FileRouteTypes {
     | '/api/v2/catalog'
     | '/api/v2/customers'
     | '/api/v2/products'
+    | '/api/v2/purchase-orders'
     | '/api/v2/reports'
     | '/api/v2/sales'
     | '/api/v2/stock'
@@ -777,6 +798,7 @@ export interface FileRouteTypes {
     | '/dashboard/inventory/new'
     | '/dashboard/orders/$id'
     | '/dashboard/orders/requests'
+    | '/dashboard/stock/scan'
     | '/api/platform/businesses/$id/status'
     | '/api/v2/products/$id/barcodes'
     | '/api/v2/sales/$id/cancel'
@@ -808,6 +830,7 @@ export interface FileRouteTypes {
     | '/api/v2/catalog'
     | '/api/v2/customers'
     | '/api/v2/products'
+    | '/api/v2/purchase-orders'
     | '/api/v2/reports'
     | '/api/v2/sales'
     | '/api/v2/stock'
@@ -848,6 +871,7 @@ export interface FileRouteTypes {
     | '/dashboard/inventory/new/'
     | '/dashboard/orders/$id/'
     | '/dashboard/orders/requests/'
+    | '/dashboard/stock/scan/'
     | '/api/platform/businesses/$id/status'
     | '/api/v2/products/$id/barcodes'
     | '/api/v2/sales/$id/cancel'
@@ -878,6 +902,7 @@ export interface RootRouteChildren {
   ApiV2CatalogRoute: typeof ApiV2CatalogRoute
   ApiV2CustomersRoute: typeof ApiV2CustomersRoute
   ApiV2ProductsRoute: typeof ApiV2ProductsRouteWithChildren
+  ApiV2PurchaseOrdersRoute: typeof ApiV2PurchaseOrdersRoute
   ApiV2ReportsRoute: typeof ApiV2ReportsRoute
   ApiV2SalesRoute: typeof ApiV2SalesRouteWithChildren
   ApiV2StockRoute: typeof ApiV2StockRoute
@@ -1132,6 +1157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV2ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v2/purchase-orders': {
+      id: '/api/v2/purchase-orders'
+      path: '/api/v2/purchase-orders'
+      fullPath: '/api/v2/purchase-orders'
+      preLoaderRoute: typeof ApiV2PurchaseOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v2/reports': {
       id: '/api/v2/reports'
       path: '/api/v2/reports'
@@ -1356,6 +1388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardOrdersRequestsIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/stock/scan/': {
+      id: '/dashboard/stock/scan/'
+      path: '/stock/scan'
+      fullPath: '/dashboard/stock/scan/'
+      preLoaderRoute: typeof DashboardStockScanIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/api/platform/businesses/$id/status': {
       id: '/api/platform/businesses/$id/status'
       path: '/$id/status'
@@ -1426,6 +1465,7 @@ interface DashboardRouteRouteChildren {
   DashboardInventoryNewIndexRoute: typeof DashboardInventoryNewIndexRoute
   DashboardOrdersIdIndexRoute: typeof DashboardOrdersIdIndexRoute
   DashboardOrdersRequestsIndexRoute: typeof DashboardOrdersRequestsIndexRoute
+  DashboardStockScanIndexRoute: typeof DashboardStockScanIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
@@ -1446,6 +1486,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardInventoryNewIndexRoute: DashboardInventoryNewIndexRoute,
   DashboardOrdersIdIndexRoute: DashboardOrdersIdIndexRoute,
   DashboardOrdersRequestsIndexRoute: DashboardOrdersRequestsIndexRoute,
+  DashboardStockScanIndexRoute: DashboardStockScanIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
@@ -1562,6 +1603,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV2CatalogRoute: ApiV2CatalogRoute,
   ApiV2CustomersRoute: ApiV2CustomersRoute,
   ApiV2ProductsRoute: ApiV2ProductsRouteWithChildren,
+  ApiV2PurchaseOrdersRoute: ApiV2PurchaseOrdersRoute,
   ApiV2ReportsRoute: ApiV2ReportsRoute,
   ApiV2SalesRoute: ApiV2SalesRouteWithChildren,
   ApiV2StockRoute: ApiV2StockRoute,

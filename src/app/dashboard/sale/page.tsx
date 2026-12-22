@@ -6,7 +6,11 @@ import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { getGstSettings, GST_EVENT_NAME } from "@/lib/gst-config"
 import { useTenant } from "@/context/tenant-context"
-import { BarcodeScannerPanel } from "@/components/barcode/barcode-scanner-dialog"
+import lazyComponent from "@/lib/lazy-component"
+const BarcodeScannerPanel = lazyComponent(
+  () => import("@/components/barcode/barcode-scanner-dialog").then((m) => m.BarcodeScannerPanel),
+  { ssr: false }
+)
 import { getLocalProducts, lookupLocalBarcode, queueOfflineSale } from "@/lib/offline/operations"
 import {
     Sheet,

@@ -18,6 +18,9 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  ssr: {
+    external: ["better-auth", "kysely-d1", "wrangler"],
+  },
   server: {
     port: 3000,
     host: true,
