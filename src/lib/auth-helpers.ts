@@ -1,29 +1,23 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { createAuth } from "./auth";
 
-let cachedProxyEnv: { DB: D1Database; env: Record<string, string | undefined> } | null = null;
-let proxyInitPromise: Promise<{ DB: D1Database; env: Record<string, string | undefined> }> | null = null;
-
+/**
+ * Worker bindings (D1, secrets, vars). Under @cloudflare/vite-plugin the server
+ * runs in workerd in dev too, so this is the same object locally and in prod.
+ */
 export async function getCloudflareEnv(): Promise<{
   DB: D1Database;
   env: Record<string, string | undefined>;
 }> {
-  if (cachedProxyEnv) return cachedProxyEnv;
-  if (!proxyInitPromise) {
-    proxyInitPromise = (async () => {
-      const { getPlatformProxy } = await import("wrangler");
-      const proxy = await getPlatformProxy({
-        persist: { path: ".wrangler/state/v3" },
-      });
-      const env = proxy.env as unknown as Record<string, unknown>;
-      cachedProxyEnv = {
-        DB: env.DB as D1Database,
-        env: env as Record<string, string | undefined>,
-      };
-      return cachedProxyEnv;
-    })();
+  const { env } = await import("cloudflare:workers");
+  const bindings = env as unknown as Record<string, unknown>;
+  if (!bindings.DB) {
+    throw new Error("D1 binding `DB` is missing: check d1_databases in wrangler.jsonc");
   }
-  return proxyInitPromise;
+  return {
+    DB: bindings.DB as D1Database,
+    env: bindings as Record<string, string | undefined>,
+  };
 }
 
 export async function getCloudflareDB(): Promise<D1Database> {
