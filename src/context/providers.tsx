@@ -4,8 +4,14 @@ import { CartProvider } from "@/context/cart-context";
 import { SecurityProvider } from "@/context/security-provider";
 import { TenantProvider } from "@/context/tenant-context";
 import { ThemeProvider } from "@/components/theme-provider";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { makeQueryClient } from "@/lib/query-client";
+import {
+    CACHE_BUSTER,
+    CACHE_MAX_AGE_MS,
+    createQueryPersister,
+    shouldPersistQuery,
+} from "@/lib/query-persist";
 import { useEffect, useMemo } from "react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -50,9 +56,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }, []);
 
     const queryClient = useMemo(() => makeQueryClient(), []);
+    const persister = useMemo(() => createQueryPersister(), []);
 
     return (
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider
+            client={queryClient}
+            persistOptions={{
+                persister,
+                buster: CACHE_BUSTER,
+                maxAge: CACHE_MAX_AGE_MS,
+                dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+            }}
+        >
             <ThemeProvider
                 attribute="class"
                 defaultTheme="system"
@@ -67,7 +82,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     </SecurityProvider>
                 </TenantProvider>
             </ThemeProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
     );
 }
 

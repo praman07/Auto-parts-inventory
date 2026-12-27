@@ -53,6 +53,7 @@ import { Route as AuthForgotPasswordIndexRouteImport } from './routes/auth/forgo
 import { Route as AuthLoginIndexRouteImport } from './routes/auth/login/index'
 import { Route as AuthSignUpIndexRouteImport } from './routes/auth/sign-up/index'
 import { Route as DashboardAppointmentsIndexRouteImport } from './routes/dashboard/appointments/index'
+import { Route as DashboardAssistantIndexRouteImport } from './routes/dashboard/assistant/index'
 import { Route as DashboardCustomersIndexRouteImport } from './routes/dashboard/customers/index'
 import { Route as DashboardGateIndexRouteImport } from './routes/dashboard/gate/index'
 import { Route as DashboardInventoryIndexRouteImport } from './routes/dashboard/inventory/index'
@@ -301,6 +302,11 @@ const DashboardAppointmentsIndexRoute =
     path: '/appointments/',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardAssistantIndexRoute = DashboardAssistantIndexRouteImport.update({
+  id: '/assistant/',
+  path: '/assistant/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardCustomersIndexRoute = DashboardCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -485,6 +491,7 @@ export interface FileRoutesByFullPath {
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/sign-up/': typeof AuthSignUpIndexRoute
   '/dashboard/appointments/': typeof DashboardAppointmentsIndexRoute
+  '/dashboard/assistant/': typeof DashboardAssistantIndexRoute
   '/dashboard/customers/': typeof DashboardCustomersIndexRoute
   '/dashboard/gate/': typeof DashboardGateIndexRoute
   '/dashboard/inventory/': typeof DashboardInventoryIndexRoute
@@ -556,6 +563,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/sign-up': typeof AuthSignUpIndexRoute
   '/dashboard/appointments': typeof DashboardAppointmentsIndexRoute
+  '/dashboard/assistant': typeof DashboardAssistantIndexRoute
   '/dashboard/customers': typeof DashboardCustomersIndexRoute
   '/dashboard/gate': typeof DashboardGateIndexRoute
   '/dashboard/inventory': typeof DashboardInventoryIndexRoute
@@ -630,6 +638,7 @@ export interface FileRoutesById {
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/sign-up/': typeof AuthSignUpIndexRoute
   '/dashboard/appointments/': typeof DashboardAppointmentsIndexRoute
+  '/dashboard/assistant/': typeof DashboardAssistantIndexRoute
   '/dashboard/customers/': typeof DashboardCustomersIndexRoute
   '/dashboard/gate/': typeof DashboardGateIndexRoute
   '/dashboard/inventory/': typeof DashboardInventoryIndexRoute
@@ -704,6 +713,7 @@ export interface FileRouteTypes {
     | '/auth/login/'
     | '/auth/sign-up/'
     | '/dashboard/appointments/'
+    | '/dashboard/assistant/'
     | '/dashboard/customers/'
     | '/dashboard/gate/'
     | '/dashboard/inventory/'
@@ -775,6 +785,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/sign-up'
     | '/dashboard/appointments'
+    | '/dashboard/assistant'
     | '/dashboard/customers'
     | '/dashboard/gate'
     | '/dashboard/inventory'
@@ -848,6 +859,7 @@ export interface FileRouteTypes {
     | '/auth/login/'
     | '/auth/sign-up/'
     | '/dashboard/appointments/'
+    | '/dashboard/assistant/'
     | '/dashboard/customers/'
     | '/dashboard/gate/'
     | '/dashboard/inventory/'
@@ -1227,6 +1239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAppointmentsIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/assistant/': {
+      id: '/dashboard/assistant/'
+      path: '/assistant'
+      fullPath: '/dashboard/assistant/'
+      preLoaderRoute: typeof DashboardAssistantIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/customers/': {
       id: '/dashboard/customers/'
       path: '/customers'
@@ -1450,6 +1469,7 @@ const shopRouteRouteWithChildren = shopRouteRoute._addFileChildren(
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardAppointmentsIndexRoute: typeof DashboardAppointmentsIndexRoute
+  DashboardAssistantIndexRoute: typeof DashboardAssistantIndexRoute
   DashboardCustomersIndexRoute: typeof DashboardCustomersIndexRoute
   DashboardGateIndexRoute: typeof DashboardGateIndexRoute
   DashboardInventoryIndexRoute: typeof DashboardInventoryIndexRoute
@@ -1471,6 +1491,7 @@ interface DashboardRouteRouteChildren {
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardAppointmentsIndexRoute: DashboardAppointmentsIndexRoute,
+  DashboardAssistantIndexRoute: DashboardAssistantIndexRoute,
   DashboardCustomersIndexRoute: DashboardCustomersIndexRoute,
   DashboardGateIndexRoute: DashboardGateIndexRoute,
   DashboardInventoryIndexRoute: DashboardInventoryIndexRoute,

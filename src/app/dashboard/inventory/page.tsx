@@ -14,6 +14,7 @@ import {
     Loader2,
     ChevronDown,
     Filter,
+    ScanBarcode,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { supabase } from "@/lib/supabase"
@@ -122,6 +123,12 @@ export function InventoryContent() {
     const searchParams = useSearchParams()
     const router = useRouter()
 
+    // Deep links (e.g. assistant citation chips) can pre-fill the search.
+    const qParam = searchParams.get("q")
+    useEffect(() => {
+        if (qParam) setSearchQuery(qParam)
+    }, [qParam])
+
     useEffect(() => {
         const action = searchParams.get("action")
         if (action === "update-stock") {
@@ -204,68 +211,138 @@ export function InventoryContent() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-[calc(100vh-100px)]">
-                <Loader2 className="h-6 w-6 text-slate-400 animate-spin" />
+            <div className="space-y-8 pt-2" aria-busy="true" aria-label="Loading products">
+                <div className="flex items-end justify-between gap-4">
+                    <div className="space-y-3">
+                        <div className="taste-shimmer h-8 w-40 rounded-[0.625rem]" />
+                        <div className="taste-shimmer h-4 w-56 rounded-full" />
+                    </div>
+                    <div className="taste-shimmer hidden h-11 w-32 rounded-[0.625rem] sm:block" />
+                </div>
+                <div className="space-y-2">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="taste-shimmer h-14 rounded-[0.625rem]" style={{ opacity: 1 - i * 0.12 }} />
+                    ))}
+                </div>
             </div>
         )
     }
 
+    if (productsError && products.length === 0) {
+        return (
+            <div className="taste-scope mx-auto mt-20 max-w-sm space-y-3 text-center">
+                <p className="text-[16px] font-medium text-[#202020]">Couldn&apos;t load your products</p>
+                <p className="text-[13.5px] text-[#71717a]">{productsErrorObj?.message ?? "Check your connection."}</p>
+                <button
+                    type="button"
+                    onClick={() => void refetchProducts()}
+                    className="taste-btn-secondary inline-flex min-h-[36px] cursor-pointer items-center px-3 text-[13px] font-medium active:scale-[0.97]"
+                >
+                    Try again
+                </button>
+            </div>
+        )
+    }
+
+    const healthTabs = [
+        { value: "all", label: "All", count: products.length },
+        { value: "low_stock", label: "Running low", count: lowStockCount },
+        { value: "out_of_stock", label: "Out of stock", count: outOfStockCount },
+    ]
+
     return (
-        <div className="flex flex-col h-[calc(100vh-60px)] -m-4 md:-m-5">
+        <div className="taste-scope flex flex-col gap-6 pt-2">
+            {/* Header: identity + primary action */}
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div className="min-w-0">
+                    <h1 className="text-[26px] font-medium leading-[1.1] tracking-[-0.02em] text-[#202020] sm:text-[30px]">Products</h1>
+                    <p className="mt-1.5 text-[14px] text-[#71717a]">
+                        {products.length} {products.length === 1 ? "part" : "parts"}
+                        {lowStockCount + outOfStockCount > 0 && (
+                            <> · <span className="text-amber-700">{lowStockCount + outOfStockCount} need restocking</span></>
+                        )}
+                    </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => router.push("/dashboard/stock/scan")}
+                        className="taste-btn-secondary inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 px-3.5 text-[13px] font-medium transition-transform active:scale-[0.97]"
+                    >
+                        <ScanBarcode className="h-4 w-4 text-[#71717a]" /> Scan in
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => router.push("/dashboard/inventory/new")}
+                        className="taste-btn-primary inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 px-3.5 text-[13px] font-medium transition-transform active:scale-[0.97]"
+                    >
+                        <Plus className="h-4 w-4" /> Add part
+                    </button>
+                </div>
+            </div>
+
             {/* Control Bar */}
-            <div className="flex flex-col border-b border-zinc-200 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-zinc-900/80 z-10">
-                <div className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col z-10">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Stock health">
+                        {healthTabs.map((t) => (
+                            <button
+                                key={t.value}
+                                type="button"
+                                role="tab"
+                                aria-selected={activeFilter === t.value}
+                                onClick={() => setActiveFilter(t.value)}
+                                className={cn(
+                                    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
+                                    activeFilter === t.value
+                                        ? "bg-[#202020] text-white"
+                                        : "text-[#71717a] hover:bg-black/[0.04] hover:text-[#202020]"
+                                )}
+                            >
+                                {t.label}
+                                <span className={cn("tabular-nums", activeFilter === t.value ? "text-white/70" : "text-[#a1a1aa]")}>{t.count}</span>
+                            </button>
+                        ))}
+                        <span className="mx-1 hidden h-4 w-px bg-black/[0.08] md:block" aria-hidden />
                         <button
-                            onClick={() => router.push("/dashboard/inventory/new")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-sm hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors shadow-sm dark:shadow-none"
+                            onClick={() => setShowFilters(!showFilters)}
+                            aria-expanded={showFilters}
+                            className={cn(
+                                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
+                                showFilters || activeFiltersCount > 0 ? "bg-[#3074fe]/10 text-[#3074fe]" : "text-[#71717a] hover:bg-black/[0.04] hover:text-[#202020]"
+                            )}
                         >
-                            <Plus className="w-3.5 h-3.5" />
-                            Add Product
+                            <Filter className="h-3.5 w-3.5" />
+                            Filters{activeFiltersCount > 0 ? ` · ${activeFiltersCount}` : ""}
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${showFilters ? "rotate-180" : ""}`} />
                         </button>
                         <button
                             onClick={() => router.push("/dashboard/inventory?action=update-stock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-[#71717a] transition-colors hover:bg-black/[0.04] hover:text-[#202020]"
                         >
-                            <ShoppingCart className="w-3.5 h-3.5" />
-                            Stock Arrival
+                            <ShoppingCart className="h-3.5 w-3.5" /> Stock arrival
                         </button>
                         <button
                             onClick={() => router.push("/dashboard/inventory?action=restock")}
-                            className="flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent rounded-sm hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors shadow-sm dark:shadow-none"
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-[#71717a] transition-colors hover:bg-black/[0.04] hover:text-[#202020]"
                         >
-                            <Package className="w-3.5 h-3.5" />
-                            Restock
-                        </button>
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className={`flex items-center gap-1.5 h-8 md:h-7 px-3 md:px-2.5 text-xs md:text-[11px] font-semibold rounded-sm transition-all shadow-sm dark:shadow-none ${showFilters
-                                ? "bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-400 border border-violet-200 dark:border-violet-500/30"
-                                : "border border-zinc-200 dark:border-white/15 text-zinc-600 dark:text-white/70 bg-white dark:bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white"
-                                }`}
-                        >
-                            <Filter className={`w-3.5 h-3.5 ${showFilters ? "fill-current" : ""}`} />
-                            {showFilters ? "Hide" : "Filter"}
-                            {!showFilters && activeFiltersCount > 0 && (
-                                <span className="px-1.5 py-0.2 bg-violet-600 text-white text-[9px] font-bold rounded-full">
-                                    {activeFiltersCount}
-                                </span>
-                            )}
-                            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${showFilters ? "rotate-180" : ""}`} />
+                            <Package className="h-3.5 w-3.5" /> Restock order
                         </button>
                     </div>
-                    <div className="relative w-full md:w-auto">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-white/40" />
+                    <div className="relative w-full md:w-72">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a1a1aa]" />
+                        <label htmlFor="product-search" className="sr-only">Search products</label>
                         <input
-                            type="text"
-                            placeholder="Search..."
+                            id="product-search"
+                            type="search"
+                            placeholder="Search name, SKU, part number"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full md:w-48 pl-8 pr-4 py-2 md:py-1.5 text-xs md:text-[12px] bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] rounded-lg text-zinc-900 dark:text-white/90 placeholder:text-zinc-400 dark:placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-white/10 shadow-sm dark:shadow-none"
+                            className="h-10 w-full rounded-[0.625rem] bg-white pl-9 pr-9 text-[14px] text-[#202020] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.03)] outline-none placeholder:text-[#a1a1aa] focus:shadow-[0_0_0_1px_#3074fe,0_0_0_4px_rgba(48,116,254,0.15)]"
                         />
                         {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/25 hover:text-zinc-900 dark:hover:text-white/50">
-                                <X className="h-3 w-3" />
+                            <button aria-label="Clear search" onClick={() => setSearchQuery("")} className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[#a1a1aa] hover:bg-black/[0.04] hover:text-[#202020]">
+                                <X className="h-3.5 w-3.5" />
                             </button>
                         )}
                     </div>
@@ -273,7 +350,7 @@ export function InventoryContent() {
 
                 {/* Extended Dropdown-based Filter Panel */}
                 {showFilters && (
-                    <div className="border-t border-zinc-200 dark:border-white/[0.04] p-3.5 md:p-4 bg-zinc-50 dark:bg-zinc-900/60 animate-in slide-in-from-top-2 duration-300">
+                    <div className="mt-3 rounded-[0.75rem] bg-white p-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)] md:p-4 dark:bg-zinc-900/60 animate-in fade-in slide-in-from-top-1 duration-200">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                             {/* Category Filter */}
                             <div className="space-y-1">
@@ -381,15 +458,29 @@ export function InventoryContent() {
                 )}
             </div>
 
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex min-h-0 overflow-hidden rounded-[0.75rem] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.03)] dark:bg-zinc-950">
                 {/* Data Grid */}
-                <div className="flex-1 overflow-auto bg-zinc-50 dark:bg-zinc-950">
+                <div className="max-h-[calc(100dvh-17rem)] flex-1 overflow-auto">
                     {filteredProducts.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full text-zinc-400 dark:text-white/20 gap-2">
-                            <Package className="h-10 w-10" strokeWidth={1} />
-                            <p className="text-xs text-zinc-500 dark:text-white/30">
-                                {products.length === 0 ? "No products yet — add your first product" : "No products match your filter"}
+                        <div className="flex flex-col items-center justify-center gap-3 px-6 py-20 text-center">
+                            <Package className="h-8 w-8 text-zinc-300" strokeWidth={1.25} />
+                            <p className="text-[14px] font-medium text-[#202020]">
+                                {products.length === 0 ? "No parts yet" : "Nothing matches"}
                             </p>
+                            <p className="max-w-xs text-[13px] text-[#71717a]">
+                                {products.length === 0
+                                    ? "Add your first part and we'll generate a barcode you can scan."
+                                    : "Try a different search or clear the filters."}
+                            </p>
+                            {products.length === 0 ? (
+                                <button type="button" onClick={() => router.push("/dashboard/inventory/new")} className="taste-btn-primary mt-1 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 px-3 text-[13px] font-medium">
+                                    <Plus className="h-4 w-4" /> Add part
+                                </button>
+                            ) : (
+                                <button type="button" onClick={() => { setSearchQuery(""); setActiveFilter("all"); setSelCat(null); setSelSub(null); setSelBrand(null); setSelModel(null) }} className="taste-btn-secondary mt-1 inline-flex min-h-[36px] cursor-pointer items-center px-3 text-[13px] font-medium">
+                                    Clear search &amp; filters
+                                </button>
+                            )}
                         </div>
                     ) : (
                         <>

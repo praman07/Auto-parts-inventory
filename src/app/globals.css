@@ -302,3 +302,39 @@
         @apply bg-background text-foreground;
     }
 }
+/* ── Motion utilities (transform/opacity only) ─────────────────────────── */
+.taste-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: var(--taste-surface-muted, #f4f4f5);
+}
+.taste-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    animation: taste-shimmer 1.4s var(--taste-ease, ease) infinite;
+}
+@keyframes taste-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+.taste-btn-primary,
+.taste-btn-secondary {
+    transition-property: background, background-color, box-shadow, transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+    .taste-shimmer::after {
+        animation: none;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

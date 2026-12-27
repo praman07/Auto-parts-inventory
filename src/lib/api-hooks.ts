@@ -1,7 +1,39 @@
 "use client";
 
-import { useQuery, useQueryClient, useMutation, UseQueryOptions } from "@tanstack/react-query";
+/**
+ * Tenant-scoped data layer for the dashboard.
+ *
+ * Every resource is described once as a `*Query(businessId)` options factory.
+ * The same factory is used by:
+ *   - the `use*` hooks below (components),
+ *   - `prefetchRoute()` in `src/lib/prefetch.ts` (navbar hover / idle prefetch),
+ *   - the localStorage persister (`src/lib/query-persist.ts`), which only
+ *     persists keys whose first segment is listed in `PERSISTED_QUERY_ROOTS`.
+ *
+ * Keys always start with `[resource, businessId, ...]` so switching business
+ * never shows another tenant's cached rows, and invalidation can target one
+ * business with `["products", businessId]`.
+ */
+
+import {
+  queryOptions,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import { useTenant } from "@/context/tenant-context";
+
+const MINUTE = 60_000;
+
+async function getJson<T>(url: string, businessId: string, label: string): Promise<T> {
+  const res = await fetch(url, {
+    headers: { "x-business-id": businessId },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Failed to fetch ${label} (${res.status})`);
+  return res.json() as Promise<T>;
+}
 
 // ─── Products (cursor-paginated) ─────────────────────────────────────────────
 
@@ -29,75 +61,49 @@ export interface ProductRow {
   supplier_name: string | null;
 }
 
-interface ProductsResponse {
+export interface ProductsResponse {
   data: ProductRow[];
   nextCursor?: string;
   hasMore: boolean;
   limit: number;
 }
 
+export const productsQuery = (businessId: string, limit = 200, cursor?: string) =>
+  queryOptions({
+    queryKey: cursor
+      ? ["products", businessId, limit, cursor]
+      : ["products", businessId, limit],
+    queryFn: () => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (cursor) params.set("cursor", cursor);
+      return getJson<ProductsResponse>(`/api/v2/products?${params}`, businessId, "products");
+    },
+    staleTime: 2 * MINUTE,
+  });
+
 export function useProducts(
-  limit = 100,
+  limit = 200,
   options?: Partial<UseQueryOptions<ProductsResponse, Error, ProductsResponse>>
 ) {
   const { activeBusiness } = useTenant();
-
-  return useQuery<ProductsResponse, Error, ProductsResponse>({
-    queryKey: ["products", activeBusiness?.id, limit],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const url = new URL("/api/v2/products", window.location.origin);
-      url.searchParams.set("limit", String(limit));
-      const res = await fetch(url.toString(), {
-        headers: { "x-business-id": activeBusiness.id },
-        // Revalidate in background; serve stale cache immediately
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch products: ${res.status}`);
-      return res.json();
-    },
+  return useQuery({
+    ...productsQuery(activeBusiness?.id ?? "", limit),
     enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 30,
     ...options,
-  });
+  } as UseQueryOptions<ProductsResponse, Error, ProductsResponse>);
 }
 
-export function useProductsNextPage(cursor: string | undefined, limit = 100) {
+export function useProductsNextPage(cursor: string | undefined, limit = 200) {
   const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-
-  return useQuery<ProductsResponse, Error, ProductsResponse>({
-    queryKey: ["products", activeBusiness?.id, limit, cursor],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const url = new URL("/api/v2/products", window.location.origin);
-      url.searchParams.set("limit", String(limit));
-      if (cursor) url.searchParams.set("cursor", cursor);
-      const res = await fetch(url.toString(), {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch products: ${res.status}`);
-      return res.json();
-    },
+  return useQuery({
+    ...productsQuery(activeBusiness?.id ?? "", limit, cursor),
     enabled: !!activeBusiness && !!cursor,
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 30,
   });
-}
-
-export function useInvalidateProducts() {
-  const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["products", activeBusiness?.id] });
-  };
 }
 
 // ─── Dashboard data ──────────────────────────────────────────────────────────
 
-interface DashboardData {
+export interface DashboardData {
   todaySales: number;
   yesterdaySales: number;
   monthRevenue: number;
@@ -115,41 +121,56 @@ interface DashboardData {
   allSales: { id: string; total: number; date: string }[];
 }
 
+const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+export function normalizeDashboard(raw: Record<string, unknown>): DashboardData {
+  return {
+    todaySales: Number(raw.todaySales ?? 0),
+    yesterdaySales: Number(raw.yesterdaySales ?? 0),
+    monthRevenue: Number(raw.monthRevenue ?? 0),
+    inventoryValue: Number(raw.inventoryValue ?? 0),
+    totalSKUs: Number(raw.totalSKUs ?? 0),
+    lowStockCount: Number(raw.lowStockCount ?? 0),
+    fastMovers: arr(raw.fastMovers),
+    deadStock: arr(raw.deadStock),
+    lowStockItems: arr(raw.lowStockItems),
+    dailySales: arr(raw.dailySales),
+    dailySalesMap: arr(raw.dailySalesMap),
+    hourlySales: arr(raw.hourlySales),
+    inventoryByCategory: arr(raw.inventoryByCategory),
+    monthlyActivity: arr(raw.monthlyActivity),
+    allSales: arr(raw.allSales),
+  };
+}
+
+export const dashboardQuery = (businessId: string) =>
+  queryOptions({
+    queryKey: ["dashboard", businessId],
+    queryFn: async () => {
+      const json = await getJson<{ data?: Record<string, unknown> }>(
+        "/api/dashboard",
+        businessId,
+        "dashboard"
+      );
+      return normalizeDashboard(json?.data ?? {});
+    },
+    staleTime: 1 * MINUTE,
+  });
+
 export function useDashboardData(
   options?: Partial<UseQueryOptions<DashboardData, Error, DashboardData>>
 ) {
   const { activeBusiness } = useTenant();
-
-  return useQuery<DashboardData, Error, DashboardData>({
-    queryKey: ["dashboard", activeBusiness?.id],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const res = await fetch("/api/dashboard", {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch dashboard: ${res.status}`);
-      const json = await res.json();
-      return json?.data ?? {};
-    },
+  return useQuery({
+    ...dashboardQuery(activeBusiness?.id ?? ""),
     enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 2, // 2 minutes — dashboard changes frequently
-    gcTime: 1000 * 60 * 30,
     ...options,
-  });
-}
-
-export function useInvalidateDashboard() {
-  const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["dashboard", activeBusiness?.id] });
-  };
+  } as UseQueryOptions<DashboardData, Error, DashboardData>);
 }
 
 // ─── Suppliers ───────────────────────────────────────────────────────────────
 
-interface SupplierRow {
+export interface SupplierRow {
   id: string;
   business_id: string;
   name: string;
@@ -162,41 +183,23 @@ interface SupplierRow {
   updated_at: string;
 }
 
-export function useSuppliers(
-  options?: Partial<UseQueryOptions<SupplierRow[], Error, SupplierRow[]>>
-) {
-  const { activeBusiness } = useTenant();
-
-  return useQuery<SupplierRow[], Error, SupplierRow[]>({
-    queryKey: ["suppliers", activeBusiness?.id],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const res = await fetch("/api/v2/suppliers", {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch suppliers: ${res.status}`);
-      const json = await res.json();
-      return json?.data ?? [];
-    },
-    enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 30,
-    ...options,
+export const suppliersQuery = (businessId: string) =>
+  queryOptions({
+    queryKey: ["suppliers", businessId],
+    queryFn: async () =>
+      (await getJson<{ data?: SupplierRow[] }>("/api/v2/suppliers", businessId, "suppliers"))
+        ?.data ?? [],
+    staleTime: 5 * MINUTE,
   });
-}
 
-export function useInvalidateSuppliers() {
+export function useSuppliers() {
   const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["suppliers", activeBusiness?.id] });
-  };
+  return useQuery({ ...suppliersQuery(activeBusiness?.id ?? ""), enabled: !!activeBusiness });
 }
 
 // ─── Stock movements ─────────────────────────────────────────────────────────
 
-interface StockMovementRow {
+export interface StockMovementRow {
   id: string;
   product_id: string;
   type: string;
@@ -209,41 +212,23 @@ interface StockMovementRow {
   user_name: string | null;
 }
 
-export function useStockMovements(
-  options?: Partial<UseQueryOptions<StockMovementRow[], Error, StockMovementRow[]>>
-) {
-  const { activeBusiness } = useTenant();
-
-  return useQuery<StockMovementRow[], Error, StockMovementRow[]>({
-    queryKey: ["stock", activeBusiness?.id],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const res = await fetch("/api/v2/stock", {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch stock: ${res.status}`);
-      const json = await res.json();
-      return json?.data ?? [];
-    },
-    enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 2,
-    gcTime: 1000 * 60 * 30,
-    ...options,
+export const stockQuery = (businessId: string) =>
+  queryOptions({
+    queryKey: ["stock", businessId],
+    queryFn: async () =>
+      (await getJson<{ data?: StockMovementRow[] }>("/api/v2/stock", businessId, "stock"))
+        ?.data ?? [],
+    staleTime: 1 * MINUTE,
   });
-}
 
-export function useInvalidateStock() {
+export function useStockMovements() {
   const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["stock", activeBusiness?.id] });
-  };
+  return useQuery({ ...stockQuery(activeBusiness?.id ?? ""), enabled: !!activeBusiness });
 }
 
 // ─── Sales history ───────────────────────────────────────────────────────────
 
-interface SaleRecord {
+export interface SaleRecord {
   id: string;
   business_id: string;
   user_id: string | null;
@@ -254,48 +239,33 @@ interface SaleRecord {
   created_at: string;
 }
 
-export function useSales(
-  limit = 50,
-  offset = 0,
-  options?: Partial<UseQueryOptions<SaleRecord[], Error, SaleRecord[]>>
-) {
-  const { activeBusiness } = useTenant();
-
-  return useQuery<SaleRecord[], Error, SaleRecord[]>({
-    queryKey: ["sales", activeBusiness?.id, limit, offset],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const url = new URL("/api/v2/sales", window.location.origin);
-      url.searchParams.set("limit", String(limit));
-      url.searchParams.set("offset", String(offset));
-      const res = await fetch(url.toString(), {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch sales: ${res.status}`);
-      const json = await res.json();
-      return json?.data ?? [];
-    },
-    enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 2,
-    gcTime: 1000 * 60 * 30,
-    ...options,
+export const salesQuery = (businessId: string, limit = 50, offset = 0) =>
+  queryOptions({
+    queryKey: ["sales", businessId, limit, offset],
+    queryFn: async () =>
+      (
+        await getJson<{ data?: SaleRecord[] }>(
+          `/api/v2/sales?limit=${limit}&offset=${offset}`,
+          businessId,
+          "sales"
+        )
+      )?.data ?? [],
+    staleTime: 1 * MINUTE,
   });
-}
 
-export function useInvalidateSales() {
+export function useSales(limit = 50, offset = 0) {
   const { activeBusiness } = useTenant();
-  const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["sales", activeBusiness?.id] });
-  };
+  return useQuery({
+    ...salesQuery(activeBusiness?.id ?? "", limit, offset),
+    enabled: !!activeBusiness,
+  });
 }
 
 // ─── Catalog (categories, subcategories, suppliers, companies, vehicles) ─────
 
-interface CatalogItem { id: string; name: string; }
-interface SubcategoryItem { id: string; category_id: string; name: string; }
-interface VehicleItem {
+export interface CatalogItem { id: string; name: string; }
+export interface SubcategoryItem { id: string; category_id: string; name: string; }
+export interface VehicleItem {
   id: string;
   company_id: string;
   model_name: string;
@@ -303,7 +273,7 @@ interface VehicleItem {
   company_name?: string;
 }
 
-interface CatalogData {
+export interface CatalogData {
   categories: CatalogItem[];
   subcategories: SubcategoryItem[];
   suppliers: CatalogItem[];
@@ -311,21 +281,11 @@ interface CatalogData {
   vehicles: VehicleItem[];
 }
 
-export function useCatalog(
-  options?: Partial<UseQueryOptions<CatalogData, Error, CatalogData>>
-) {
-  const { activeBusiness } = useTenant();
-
-  return useQuery<CatalogData, Error, CatalogData>({
-    queryKey: ["catalog", activeBusiness?.id],
-    queryFn: async () => {
-      if (!activeBusiness) throw new Error("No active business");
-      const res = await fetch("/api/v2/catalog", {
-        headers: { "x-business-id": activeBusiness.id },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`Failed to fetch catalog: ${res.status}`);
-      const json = await res.json();
+export const catalogQuery = (businessId: string) =>
+  queryOptions({
+    queryKey: ["catalog", businessId],
+    queryFn: async (): Promise<CatalogData> => {
+      const json = await getJson<Partial<CatalogData>>("/api/v2/catalog", businessId, "catalog");
       return {
         categories: json?.categories ?? [],
         subcategories: json?.subcategories ?? [],
@@ -334,17 +294,70 @@ export function useCatalog(
         vehicles: json?.vehicles ?? [],
       };
     },
-    enabled: !!activeBusiness,
-    staleTime: 1000 * 60 * 10, // 10 minutes — catalog changes infrequently
-    gcTime: 1000 * 60 * 30,
-    ...options,
+    staleTime: 10 * MINUTE,
   });
+
+export function useCatalog() {
+  const { activeBusiness } = useTenant();
+  return useQuery({ ...catalogQuery(activeBusiness?.id ?? ""), enabled: !!activeBusiness });
 }
 
-export function useInvalidateCatalog() {
+// ─── Invalidation after mutations ────────────────────────────────────────────
+
+/**
+ * Which cached resources a mutation makes stale. Product writes change the
+ * dashboard KPIs and the stock ledger too, so they fan out.
+ */
+const INVALIDATION_MAP = {
+  products: ["products", "dashboard", "stock"],
+  stock: ["stock", "products", "dashboard"],
+  sales: ["sales", "dashboard", "products", "stock"],
+  suppliers: ["suppliers", "catalog"],
+  catalog: ["catalog"],
+  dashboard: ["dashboard"],
+} as const;
+
+export type MutatedResource = keyof typeof INVALIDATION_MAP;
+
+export function invalidateAfterMutation(
+  queryClient: QueryClient,
+  businessId: string | undefined,
+  resource: MutatedResource
+) {
+  if (!businessId) return;
+  for (const root of INVALIDATION_MAP[resource]) {
+    void queryClient.invalidateQueries({ queryKey: [root, businessId] });
+  }
+}
+
+export function useInvalidate() {
   const { activeBusiness } = useTenant();
   const queryClient = useQueryClient();
-  return () => {
-    queryClient.invalidateQueries({ queryKey: ["catalog", activeBusiness?.id] });
-  };
+  return (resource: MutatedResource) =>
+    invalidateAfterMutation(queryClient, activeBusiness?.id, resource);
+}
+
+export function useInvalidateProducts() {
+  const invalidate = useInvalidate();
+  return () => invalidate("products");
+}
+export function useInvalidateDashboard() {
+  const invalidate = useInvalidate();
+  return () => invalidate("dashboard");
+}
+export function useInvalidateSuppliers() {
+  const invalidate = useInvalidate();
+  return () => invalidate("suppliers");
+}
+export function useInvalidateStock() {
+  const invalidate = useInvalidate();
+  return () => invalidate("stock");
+}
+export function useInvalidateSales() {
+  const invalidate = useInvalidate();
+  return () => invalidate("sales");
+}
+export function useInvalidateCatalog() {
+  const invalidate = useInvalidate();
+  return () => invalidate("catalog");
 }

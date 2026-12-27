@@ -3,6 +3,53 @@ export interface ScannedLine {
   name: string;
   barcode: string;
   quantity: number;
+  /** Units the most recent scan of this line counted for (1, or 5 with the ×5 boost). */
+  lastScanUnits?: number;
+  sellingPriceMinor?: number;
+  stockQuantity?: number;
+}
+
+export const SCAN_MULTIPLIER = 5;
+
+/** Add one scan of `product` to `lines` (duplicate scans increment quantity). */
+export function applyScan(
+  lines: ScannedLine[],
+  product: Omit<ScannedLine, "quantity" | "lastScanUnits">
+): ScannedLine[] {
+  const idx = lines.findIndex((l) => l.productId === product.productId);
+  if (idx === -1) {
+    return [{ ...product, quantity: 1, lastScanUnits: 1 }, ...lines];
+  }
+  const next = [...lines];
+  const line = next[idx];
+  next[idx] = {
+    ...line,
+    ...product,
+    quantity: line.quantity + 1,
+    lastScanUnits: 1,
+  };
+  return next;
+}
+
+/**
+ * Toggle the ×5 boost on the most recent scan of a line: 1 → 5 adds
+ * (SCAN_MULTIPLIER - 1) units, 5 → 1 takes them back. Never drops below 1.
+ */
+export function toggleMultiplier(lines: ScannedLine[], productId: string): ScannedLine[] {
+  return lines.map((l) => {
+    if (l.productId !== productId) return l;
+    const boosted = (l.lastScanUnits ?? 1) === SCAN_MULTIPLIER;
+    const delta = SCAN_MULTIPLIER - 1;
+    return boosted
+      ? { ...l, quantity: Math.max(1, l.quantity - delta), lastScanUnits: 1 }
+      : { ...l, quantity: l.quantity + delta, lastScanUnits: SCAN_MULTIPLIER };
+  });
+}
+
+/** Internal codes are generated upper-case (INT-XXXXXXXXXXXX); tolerate typed lower-case. */
+export function normalizeScannedCode(raw: string): string {
+  const code = raw.trim();
+  return /^int-/i.test(code) ? code.toUpperCase() : code;
 }
 
 export interface PersistedScanSession {
