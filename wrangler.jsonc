@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bhogal-auto-saas",
+  "name": "bhogalautosaas",
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -18,14 +18,6 @@
       "bucket_name": "bhogal-saas-storage-dev"
     }
   ],
-  "queues": {
-    "producers": [
-      {
-        "binding": "INGESTION_QUEUE",
-        "queue": "bhogal-rag-ingestion-dev"
-      }
-    ]
-  },
   "env": {
     "staging": {
       "name": "bhogal-auto-saas-staging",
@@ -42,15 +34,7 @@
           "binding": "STORAGE",
           "bucket_name": "bhogal-saas-storage-staging"
         }
-      ],
-      "queues": {
-        "producers": [
-          {
-            "binding": "INGESTION_QUEUE",
-            "queue": "bhogal-rag-ingestion-staging"
-          }
-        ]
-      }
+      ]
     },
     "production": {
       "name": "bhogal-auto-saas-prod",
@@ -67,15 +51,7 @@
           "binding": "STORAGE",
           "bucket_name": "bhogal-saas-storage-prod"
         }
-      ],
-      "queues": {
-        "producers": [
-          {
-            "binding": "INGESTION_QUEUE",
-            "queue": "bhogal-rag-ingestion-prod"
-          }
-        ]
-      }
+      ]
     }
   }
   // Reserved for Stage 13 (Future RAG Activation):
