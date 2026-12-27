@@ -3,25 +3,6 @@
 import { useQuery, useQueryClient, useMutation, UseQueryOptions } from "@tanstack/react-query";
 import { useTenant } from "@/context/tenant-context";
 
-// ─── Tenant-scoped fetch helper ──────────────────────────────────────────────
-
-async function tenantFetch(input: RequestInfo | URL, init?: RequestInit) {
-  const { activeBusiness } = useTenant();
-  // This helper is only used inside hooks where activeBusiness is already checked
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (activeBusiness?.id) {
-    headers["x-business-id"] = activeBusiness.id;
-  }
-  const res = await fetch(input, { ...init, headers: { ...init?.headers, ...headers } });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(errText || `Request failed with status ${res.status}`);
-  }
-  return res.json();
-}
-
 // ─── Products (cursor-paginated) ─────────────────────────────────────────────
 
 export interface ProductRow {
