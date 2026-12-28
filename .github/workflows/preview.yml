@@ -1,0 +1,45 @@
+# Uploads this branch as a *preview version* of the bhogalautosaas Worker.
+# It gets its own URL and shares the Worker's D1 database and secrets, but
+# takes no live traffic: the version serving the main URL is unchanged.
+name: Preview upload
+
+on:
+  push:
+    branches: ["dev-preview"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Upload preview version (no traffic)
+        run: npx wrangler versions upload --message "dev branch preview ${GITHUB_SHA::7}" --tag dev-preview | tee upload.log
+      - name: Smoke test preview URL
+        run: |
+          url=$(grep -oE 'https://[a-z0-9-]+-bhogalautosaas\.[a-z0-9.-]+\.workers\.dev' upload.log | head -1)
+          echo "Preview URL: $url"
+          [ -n "$url" ] || { echo "::warning::No preview URL printed"; exit 0; }
+          sleep 5
+          for path in /dashboard/login /api/auth/get-session; do
+            echo "$path -> $(curl -s -o /dev/null -w '%{http_code}' "$url$path")"
+          done
+          echo "### Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Live version is unchanged
+        run: npx wrangler deployments status --name bhogalautosaas

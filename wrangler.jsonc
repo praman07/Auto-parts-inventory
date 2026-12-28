@@ -7,6 +7,7 @@
   "account_id": "8f7e9c24ca9a2c9b79936ec0f7479f2c",
   // Keep vars/secrets set in the Cloudflare dashboard (e.g. BETTER_AUTH_URL) on deploy.
   "keep_vars": true,
+  "preview_urls": true,
   "d1_databases": [
     {
       "binding": "DB",
