@@ -52,7 +52,11 @@ export function detectMimeTypeFromBytes(buffer: ArrayBuffer): string | null {
 export async function getCloudflareR2(): Promise<R2Bucket> {
   const { getCloudflareEnv } = await import("@/lib/auth-helpers");
   const { env } = await getCloudflareEnv();
-  return (env as unknown as { STORAGE: R2Bucket }).STORAGE;
+  const bucket = (env as unknown as { STORAGE?: R2Bucket }).STORAGE;
+  if (!bucket) {
+    throw new StorageError("File uploads are not enabled yet (R2 storage is not configured)", 503);
+  }
+  return bucket;
 }
 
 export async function uploadTenantObject(params: {

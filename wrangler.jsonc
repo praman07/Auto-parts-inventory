@@ -4,20 +4,20 @@
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],
+  "account_id": "8f7e9c24ca9a2c9b79936ec0f7479f2c",
+  // Keep vars/secrets set in the Cloudflare dashboard (e.g. BETTER_AUTH_URL) on deploy.
+  "keep_vars": true,
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "bhogal-saas-dev",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "bhogal-saas-prod",
+      "database_id": "f5490e27-904f-455d-bbb9-f576d2595b79",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "STORAGE",
-      "bucket_name": "bhogal-saas-storage-dev"
-    }
-  ],
+  // R2 is not enabled on this account yet. To turn on uploads: enable R2 in the
+  // dashboard, `wrangler r2 bucket create bhogal-saas-storage-prod`, then add:
+  // "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "bhogal-saas-storage-prod" }],
   "env": {
     "staging": {
       "name": "bhogal-auto-saas-staging",
