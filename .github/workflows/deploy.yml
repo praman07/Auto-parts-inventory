@@ -10,6 +10,11 @@ name: CI / Deploy
 on:
   push:
     branches: ["**"]
+    # Workflow-only or docs-only pushes don't redeploy the site.
+    paths-ignore:
+      - ".github/**"
+      - "docs/**"
+      - "**/*.md"
   pull_request:
   workflow_dispatch:
 
